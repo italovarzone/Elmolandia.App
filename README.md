@@ -42,7 +42,7 @@ Gerar o APK:
 flutter build apk --release
 ```
 
-O APK também é gerado automaticamente pelo GitHub Actions a cada push na `main` (artefato `elmolandia-apk`).
+O GitHub Actions só confere o código (análise e testes); o APK não fica guardado no GitHub.
 
 ## Servidor
 
