@@ -1,0 +1,49 @@
+# Elmolandia
+
+Versão para celular de **Elmos Lendários**, o RPG de ação 2D em pixel art, reescrita em **Flutter/Dart** a partir do jogo web (Phaser + TypeScript).
+
+Cada capacete é um herói diferente: **Guerreiro**, **Arqueiro** e **Mago**, com 21 fases (6 áreas cada), 5 chefes, 15 poderes, atributos, equipamentos em kits, inventário, banco, loja, bestiário e multijogador com chat.
+
+## O que mudou em relação à versão web
+
+- **Controles de toque**: analógico à esquerda; atacar (segure para continuar), pular, esquiva e os poderes **K · R · F** à direita; atalhos de item **1 · 2** no rodapé. Perto de portais e mercadores aparece um botão de interação.
+- **Mira automática** em todos os ataques e poderes (no celular não há mouse).
+- **Modo offline**: crie heróis e jogue sem servidor; o progresso fica salvo no aparelho.
+- **Modo online**: informe o endereço do servidor do Elmos Lendários na tela de login. O formato do save e o protocolo do WebSocket são os mesmos da versão web, então o mesmo personagem pode ser jogado no navegador e no celular.
+- **Tela deitada, tela cheia e tela sempre acesa** durante o jogo. O jogo salva sozinho quando o app vai para segundo plano.
+- A largura visível acompanha a proporção da tela (a altura lógica é sempre 540), sem faixas pretas em celulares compridos.
+- Painéis (inventário, equipamento, atributos, poderes, bestiário, loja, banco e portal) pensados para toque: tocar seleciona, botões grandes, sem arrastar.
+- Teclado físico continua funcionando (útil no navegador e em tablets com teclado).
+
+## Estrutura
+
+```
+lib/
+  core/   regras do jogo (classes, fases, monstros, poderes, itens, equipamentos, save)
+  art/    toda a arte gerada em código (personagens, monstros, cenários, itens)
+  game/   motor (física, câmera, animações), herói, inimigos e o mundo (Flame)
+  net/    API REST, modo offline e tempo real (WebSocket)
+  ui/     telas, HUD, controles de toque e painéis
+test/     testes de paridade com a versão web (gerador aleatório, fases, poderes...)
+```
+
+Bibliotecas: `flame` (laço do jogo), `http`, `web_socket_channel`, `shared_preferences` (save local) e `wakelock_plus` (tela acesa).
+
+## Rodando
+
+```bash
+flutter pub get
+flutter run
+```
+
+Gerar o APK:
+
+```bash
+flutter build apk --release
+```
+
+O APK também é gerado automaticamente pelo GitHub Actions a cada push na `main` (artefato `elmolandia-apk`).
+
+## Servidor
+
+O modo online usa o servidor do projeto web (Node + MongoDB). No emulador Android, `10.0.2.2:3001` aponta para o computador. Em um celular, use o IP da máquina na rede local (ex.: `192.168.0.10:3001`) ou o domínio onde o servidor está publicado.
