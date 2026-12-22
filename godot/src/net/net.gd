@@ -16,6 +16,7 @@ signal mob_moved(list: Array)
 signal mob_effect(kind: String, i: int)
 signal acted(id: int, a: Dictionary)
 signal ground_changed
+signal drop_refused
 signal got(item: String, qty: int)
 signal social(kind: String, name: String)
 signal trade_open(partner: String)
@@ -179,7 +180,9 @@ func _on(m: Dictionary) -> void:
 		"mp": mob_moved.emit(m.p)
 		"fx": mob_effect.emit(m.k, int(m.i))
 		"act": acted.emit(int(m.id), m)
-		"error": failed.emit(Db.server_text(m.error))
+		"error":
+			if str(m.error).begins_with("Chão cheio"): drop_refused.emit()
+			failed.emit(Db.server_text(m.error))
 		"gi":
 			ground[m.g.gid] = m.g
 			ground_changed.emit()

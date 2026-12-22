@@ -97,6 +97,8 @@ var _ground := {}
 var _asked := {}
 var _ignored := {}
 var _last_drop := {}
+var _refund := {} ## item largado que o servidor ainda não confirmou
+var _drop_at := 0.0
 var _ground_warn := 0.0
 var _cam_y := 395.0
 var _look := 0.0
@@ -1415,6 +1417,7 @@ func _net() -> void:
 	Net.acted.connect(_other_act)
 	Net.ground_changed.connect(_sync_ground)
 	Net.got.connect(_got)
+	Net.drop_refused.connect(_drop_back)
 	Net.chatted.connect(func(id, _n, text):
 		if id == Net.my_id:
 			if is_instance_valid(_bubble): _bubble.queue_free()
@@ -1592,12 +1595,26 @@ func drop_slot(i: int) -> void:
 	if not Net.online:
 		State.say(t("Sem conexão: não dá para largar itens agora."), "#ff9f8a")
 		return
+	# o servidor ignora itens largados rápido demais: espera antes de tirar da mochila
+	if now < _drop_at:
+		State.say(t("Espere um instante para largar outro item."), "#ff9f8a")
+		return
 	var s = State.take_slot(i)
 	if s == null: return
+	_drop_at = now + 1200
+	_refund = s
 	Net.send({"t": "drop", "item": s.id, "qty": s.qty, "x": roundi(player.px + player.facing * 36), "y": roundi(player.py - 8)})
 	_last_drop = {"item": s.id, "qty": s.qty, "at": now}
 	Sfx.play("unequip")
 	State.say(t("Você largou {n}× {name} no chão.", {"n": s.qty, "name": Db.items[s.id].name}), "#cccccc")
+
+## O servidor recusou (chão cheio): o item volta para a mochila, ou para o cofre se não couber mais.
+func _drop_back() -> void:
+	if _refund.is_empty(): return
+	var s := _refund
+	_refund = {}
+	_last_drop = {}
+	State.give_back(s.id, s.qty)
 
 func _sync_ground() -> void:
 	for g in _ground.keys():
@@ -1612,6 +1629,7 @@ func _sync_ground() -> void:
 		if _last_drop and _last_drop.item == g.item and _last_drop.qty == int(g.qty) and now - _last_drop.at < 3000:
 			_ignored[g.gid] = true
 			_last_drop = {}
+			_refund = {}
 		var tw := n.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 		tw.tween_property(n, "position:y", g.y - 20.0, 0.7)
 		tw.tween_property(n, "position:y", g.y - 14.0, 0.7)

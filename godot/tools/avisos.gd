@@ -66,6 +66,17 @@ func provas() -> void:
 	check("recompensa uma vez: +%d" % (State.data.gold - gold), State.data.gold - gold == int(q.reward.gold) and State.data.quests.count == 1 and toasts() == 0)
 	for i in 6: g.hud.toast("x%d" % i, "", [["OK", "verde", Callable()]])
 	check("no maximo 3 avisos", toasts() == 3)
+	# largar item: recusado volta para a mochila; rápido demais nem sai
+	var gel := State.count_item("gel_gosma")
+	var slot: int = range(24).filter(func(i): return State.data.inventory[i] and State.data.inventory[i].id == "gel_gosma")[0]
+	g.world.drop_slot(slot)
+	check("largou", State.count_item("gel_gosma") == 0)
+	var full := State.count_item("pocao_vida")
+	g.world.drop_slot(0)
+	check("segundo rapido demais nao sai", State.count_item("pocao_vida") == full)
+	Net._on({"t": "error", "error": "Chão cheio aqui: pegue alguns itens antes de largar mais."})
+	Net._on({"t": "error", "error": "Chão cheio aqui: pegue alguns itens antes de largar mais."})
+	check("recusado volta uma vez", State.count_item("gel_gosma") == gel)
 	# conexão
 	Net.online = false
 	g._down = Game.GRACE

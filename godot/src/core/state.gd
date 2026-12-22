@@ -583,6 +583,12 @@ func add_item(id: String, qty := 1) -> int:
 		touch()
 	return left
 
+func give_back(id: String, qty: int) -> void:
+	var left := _fill(data.inventory, id, qty)
+	if left > 0: _fill(data.bank.items, id, left)
+	save()
+	touch()
+
 func remove_item(id: String, qty := 1) -> bool:
 	if count_item(id) < qty:
 		return false
