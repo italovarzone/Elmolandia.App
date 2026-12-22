@@ -24,8 +24,8 @@ func extras() -> Array:
 func build() -> Control:
 	tabs = [
 		{"id": "atributos", "text": t("Atributos"), "icon": "atributos", "badge": State.attr_points},
-		{"id": "poderes", "text": t("Poderes"), "icon": "poderes", "badge": State.power_points},
-		{"id": "equipamento", "text": t("Equipamento"), "icon": "equipamento"},
+		{"id": "poderes", "text": t("Poderes"), "icon": "poderes", "badge": State.power_points if State.can_learn() else 0},
+		{"id": "equipamento", "text": t("Equipamento"), "icon": "equipamento", "badge": State.best_gear().size()},
 		{"id": "inventario", "text": t("Inventário"), "icon": "inventario"},
 		{"id": "bestiario", "text": t("Bestiário"), "icon": "bestiario"},
 	]
@@ -44,9 +44,15 @@ func render() -> void:
 
 func _points(n: int, text: String, powers: bool) -> Control:
 	var cost := Db.respec_cost(State.levels_gained)
+	var all := Ui.btn(t("Melhorar tudo"), "verde", func():
+		var got := State.learn_all() if powers else State.spread_points()
+		var names := {}
+		for a in Db.attributes: names[a.id] = a.name
+		say(" · ".join(got.keys().map(func(id): return "%s +%d" % [Db.powers[id].name if powers else names[id], got[id]]))))
+	all.disabled = not State.can_learn() if powers else n <= 0
 	return Ui.row([
 		Ui.label("★ %d" % n, 20, Ui.GOLD if n else Ui.MUTED, false, true),
-		Ui.hint((t("ponto livre") if n == 1 else t("pontos livres")) + " · " + text),
+		Ui.hint((t("ponto livre") if n == 1 else t("pontos livres")) + " · " + text), all,
 		Ui.btn(t("Redistribuir (● {cost})", {"cost": Db.num(cost)}), "madeira", func():
 			var kind := t("Poderes").to_lower() if powers else t("Atributos").to_lower()
 			if await Ui.ask(t("Devolver todos os pontos de {kind} por {cost} moedas?", {"kind": kind, "cost": Db.num(cost)}), t("Redistribuir"), "roxo"):
@@ -119,7 +125,7 @@ func _equipment() -> Control:
 	var sum := {}
 	for k in ["atk", "hp", "mp", "def", "speed", "crit"]: sum[k] = State.gear_sum(k)
 	var total := Ui.gear_stats(sum)
-	var left := Ui.col([hero, Ui.row(slots, 6), Ui.hint(total if total else t("Sem bônus de equipamento."), 14, Ui.OK if total else Ui.MUTED)], 8, false)
+	var left := Ui.col([hero, Ui.row(slots, 6), _best_btn(true), Ui.hint(total if total else t("Sem bônus de equipamento."), 14, Ui.OK if total else Ui.MUTED)], 8, false)
 	left.custom_minimum_size.x = 340
 	var list := []
 	var worn = eq.get(_slot)
@@ -160,6 +166,16 @@ func _equipment() -> Control:
 	r.set_meta("fixo", true)
 	return r
 
+## Botão "Equipar melhor"; sem nada melhor na mochila, some (ou fica apagado, com always).
+func _best_btn(always := false) -> Control:
+	var n := State.best_gear().size()
+	if n == 0 and not always: return null
+	var b := Ui.btn(t("Equipar melhor") if n else t("Você já usa as melhores peças"), "verde", func():
+		_sel = -1
+		say(State.wear_best()))
+	b.disabled = n == 0
+	return b
+
 func _piece(id: String, sub: String, b: Control, border := Ui.WOOD3) -> Control:
 	var g: Dictionary = Db.gear[id]
 	b.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -168,8 +184,14 @@ func _piece(id: String, sub: String, b: Control, border := Ui.WOOD3) -> Control:
 func _bag() -> Control:
 	var inv: Array = State.data.inventory
 	var cells := []
+	var best := State.best_gear()
 	for i in inv.size():
-		cells.append(Ui.slot(inv[i], func(): _tap(i), 58, i == _sel))
+		var c := Ui.slot(inv[i], func(): _tap(i), 58, i == _sel)
+		if i in best:
+			var up := Ui.stroke(Ui.label("▲", 17, Ui.OK, false, true), 6)
+			up.position = Vector2(3, -2)
+			c.add_child(up)
+		cells.append(c)
 	var used := inv.filter(func(s): return s != null).size()
 	var quick := []
 	for q in 2:
@@ -203,7 +225,7 @@ func _tap(i: int) -> void:
 
 func _item_info() -> Control:
 	var s = State.data.inventory[_sel] if _sel >= 0 else null
-	if s == null: return Ui.hint(t("Toque num item para ver os detalhes. Depois, toque num espaço vazio para mover."))
+	if s == null: return Ui.col([_best_btn(), Ui.hint(t("Toque num item para ver os detalhes. Depois, toque num espaço vazio para mover."))], 12)
 	var d: Dictionary = Db.items[s.id]
 	var kids := [Ui.row([Ui.image(Art.item_icon(s.id), 64), Ui.col([Ui.label(d.name, 19, Ui.rarity(s.id).lightened(0.35) if Db.gear.has(s.id) else Ui.GOLD, true, true),
 		Ui.hint({"consumivel": t("Consumível"), "equipamento": t("Equipamento"), "material": t("Material")}.get(d.kind, "") + (" ×%d" % s.qty if s.qty > 1 else ""))], 0)], 12),

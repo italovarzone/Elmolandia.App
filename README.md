@@ -34,6 +34,7 @@ Com janela (precisam de vídeo):
 | Cena | O que confere |
 | --- | --- |
 | `tools/tela.tscn` | telas e controles, com toques simulados |
+| `tools/ajudas.tscn` | mira, ataque e poção automáticos, pontos, equipamento e cartão da missão |
 | `tools/avisos.tscn` | avisos de missão (aceitar e receber uma vez só), perda de conexão, ajuste de resolução |
 | `tools/online.tscn` | dois jogadores num servidor: conta, chat, amizade, troca, banca, item no chão, save |
 | `tools/queda.tscn` | a rede cai e volta no meio da partida |
@@ -49,6 +50,7 @@ Cada capacete é um herói diferente: **Guerreiro**, **Arqueiro** e **Mago**, co
 - **Mira automática** em todos os ataques e poderes (no celular não há mouse).
 - **Sempre online**: o endereço do servidor é fixo (`SERVER` em `godot/src/net/api.gd`). Se a conexão cair, a partida para e volta sozinha quando o servidor responder. O save e o protocolo são os mesmos da versão web: o mesmo personagem serve no navegador e no celular.
 - **Resolução automática**: o mundo é desenhado numa resolução que se ajusta para acompanhar a tela (60, 90 ou 120 Hz); a interface é sempre nítida (`godot/src/game/pace.gd`).
+- **Ajudas de celular**: o herói se vira para o monstro mais perto, ataca sozinho e usa a poção do atalho com a vida baixa (os dois últimos desligam em Opções). "Melhorar tudo" gasta os pontos conforme a classe (`PLAN` em `godot/src/core/state.gd`), "Equipar melhor" veste as melhores peças da mochila, e o cartão da missão mostra o progresso e o lado para onde ir (`godot/src/game/guide.gd`).
 - **Tela deitada, tela cheia e tela sempre acesa** durante o jogo. O jogo salva sozinho quando o app vai para segundo plano.
 - A largura visível acompanha a proporção da tela (a altura lógica é sempre 540), sem faixas pretas em celulares compridos.
 - Painéis (inventário, equipamento, atributos, poderes, bestiário, loja, banco e portal) pensados para toque: tocar seleciona, botões grandes, sem arrastar.

@@ -100,6 +100,9 @@ var _last_drop := {}
 var _refund := {} ## item largado que o servidor ainda não confirmou
 var _drop_at := 0.0
 var _ground_warn := 0.0
+var _touched := 0.0 ## última vez que a pessoa mexeu nos controles
+var _potion_at := 0.0
+var _potion_warn := 0.0
 var _cam_y := 395.0
 var _look := 0.0
 var _shadow: Img
@@ -547,6 +550,7 @@ func _physics_process(_d: float) -> void:
 			_set_hint("")
 		else: _handle(delta)
 	taps.clear()
+	_auto_potion()
 	phys.step(player.b, 1.0 / 60)
 	player.position = Vector2(player.px, player.py)
 	_shadow_tick()
@@ -598,7 +602,9 @@ func _handle(delta: float) -> void:
 	if taps.has("dash") and player.dash():
 		_combo = -1
 		_share("dash", {})
+	if taps.size() or input.values().has(true): _touched = now
 	if input.attack: _attack()
+	else: _auto_attack()
 	for k in ["K", "R", "F"]:
 		if taps.has(k): _cast(k)
 	for q in 2:
@@ -684,6 +690,61 @@ func _aim(reach: float) -> Variant:
 			best = c
 	return best
 
+## Monstro vivo mais perto. side 0 = dos dois lados; senão só para aquele lado.
+func _target(reach: float, high: float, side := 0, clear := false) -> Enemy:
+	var best: Enemy = null
+	var bd := INF
+	var from := Vector2(player.px, player.py - 22)
+	for e in enemies:
+		if not e.alive: continue
+		var d := e.b.center() - from
+		if absf(d.x) > reach or absf(d.y) > high or (side != 0 and d.x * side < -8) or d.length() >= bd: continue
+		if clear and not phys.clear_line(from, e.b.center()): continue
+		bd = d.length()
+		best = e
+	return best
+
+## Sem empurrar o analógico, o herói se vira para o monstro mais perto antes de golpear.
+func _face(reach: float, high: float) -> void:
+	if input.left or input.right or player.dashing or now < player.locked_until: return
+	var e := _target(reach, high)
+	if e and absf(e.px - player.px) > 6: player.facing = 1 if e.px > player.px else -1
+
+const AUTO_REST := 20000.0
+
+## Ataque automático: só com a pessoa jogando (para depois de 20 s sem toque), e só em quem dá para acertar.
+func _auto_attack() -> void:
+	if not Settings.auto_attack or now - _touched > AUTO_REST or _in_safe(): return
+	if now < _next_attack or player.dashing or now < player.locked_until: return
+	var side := int(input.right) - int(input.left)
+	if State.data.current == "guerreiro":
+		if _target(62, 50, side) == null: return
+		# o terceiro golpe avança: na beira de um buraco, recomeça a sequência
+		var ahead := player.px + player.facing * 90
+		if _combo == 1 and phys.ground_below(ahead, player.py, INF) == INF: _combo_until = 0
+	else:
+		if _target(380, 130, side, true) == null: return
+		# o mago guarda um pouco de mana para os poderes
+		if State.data.current == "mago" and State.mp < maxf(6, State.max_mp * 0.2): return
+	_attack()
+
+const LOW_HP := 0.35
+
+func _auto_potion() -> void:
+	if not Settings.auto_potion or not player.active or leaving or now < _potion_at or now < next_item: return
+	if State.hp <= 0 or State.hp > State.max_hp * LOW_HP or _in_safe(): return
+	var heals := range(2).filter(func(q):
+		var id = State.data.quick[q]
+		return id != null and (Db.items[id].get("heal", 0) or Db.items[id].get("healPct", 0)))
+	for q in heals:
+		if State.count_item(State.data.quick[q]) > 0:
+			_potion_at = now + 2500
+			_quick(q)
+			return
+	if now >= _potion_warn:
+		_potion_warn = now + 60000
+		State.say(t("Vida baixa e sem poção de vida nos atalhos!"), "#ff9f8a")
+
 func _act(ms: float, fn: Callable) -> void:
 	later(ms, func():
 		if player.active and not leaving: fn.call())
@@ -692,6 +753,8 @@ func _attack() -> void:
 	var p := player
 	if now < _next_attack or p.dashing or now < p.locked_until: return
 	var h: Dictionary = State.helmet
+	if h.id == "guerreiro": _face(90, 60)
+	else: _face(ARROW_RANGE if h.id == "arqueiro" else FIRE_RANGE, 260)
 	if h.id == "guerreiro":
 		_combo = (_combo + 1) % 3 if now < _combo_until else 0
 		var s := _combo
@@ -774,6 +837,7 @@ func _cast(key: String) -> void:
 		State.say(t("Mana insuficiente para {name} ({n} MP).", {"name": def.name, "n": cost}), "#9fb8ff")
 		Sfx.play("noMana")
 		return
+	_face(320.0 if def.helmet == "guerreiro" else ARROW_RANGE if def.helmet == "arqueiro" else FIRE_RANGE, 80.0 if def.helmet == "guerreiro" else 260.0)
 	cd_until[def.id] = now + st.cooldown
 	cd_total[def.id] = st.cooldown
 	fx.say(p.position + Vector2(0, -74), def.name, Art.rgb(int(def.color)), 13)
@@ -1262,7 +1326,6 @@ func celebrate() -> void:
 	Settings.buzz(80)
 	fx.number(p.position + Vector2(0, -74), t("NÍVEL {n}!", {"n": State.level}), Color("#ffcf5a"), 26)
 	State.say(t("{name} subiu para o nível {n}! Vida e mana restauradas.", {"name": State.helmet.name, "n": State.level}), "#ffcf5a")
-	State.say(t("+3 pontos de atributo e +3 pontos de poder: use os botões Personagem e Poderes."), "#ffe9a3")
 	fx.burst(p.position + Vector2(0, -20), Color("#ffcf5a"), 26, 60)
 	fx.ring(p.position + Vector2(0, -20), Color("#ffe9a3"), 0.2, 1.4, 600)
 	var beam := fx.img(Art.glow(), p.position + Vector2(0, -90), 95, {"add": true, "tint": Color(1, 0.85, 0.4, 0.9), "scale": Vector2(1.2, 6)})

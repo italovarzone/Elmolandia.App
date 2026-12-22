@@ -18,6 +18,7 @@ var _perks := []
 var _ready_quests := {} ## missão pronta -> aviso
 var _offers := {} ## missão oferecida -> aviso
 var _leaving := false
+var _level_toast: Control
 var _down := 0.0 ## segundos sem servidor
 var _lost: Control
 var _lost_text: Label
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade_layer.add_child(_fade)
 	hud.open.connect(open)
+	hud.claim.connect(_claim)
 	State.quest_offer.connect(_offer)
 	State.changed.connect(_quests)
 	Net.social.connect(_social)
@@ -58,6 +60,14 @@ func _ready() -> void:
 	if spot is Dictionary and spot.has("x"): o = {"spot": Vector2(spot.x, spot.y)}
 	_enter(State.data.zone, o)
 	_check_shop()
+	if not Settings.auto_seen:
+		hud.toast(t("Seu herói agora ataca quem está perto e usa a poção do atalho quando a vida baixa. Você pode desligar em Opções."), t("Ajuda automática"), [[t("Entendi"), "verde", _auto_ok], [t("Opções"), "madeira", func():
+			_auto_ok()
+			open("opcoes")]], 0)
+
+func _auto_ok() -> void:
+	Settings.auto_seen = true
+	Settings.save()
 
 func _enter(id: String, o: Dictionary) -> void:
 	hud.touch.release()
@@ -69,6 +79,7 @@ func _enter(id: String, o: Dictionary) -> void:
 	pace.view.add_child(world)
 	world.setup(id, o)
 	world.travel.connect(travel)
+	world.level_up.connect(_level_up)
 	world.panel.connect(_panel)
 	world.hint_changed.connect(hud.touch.set_hint)
 	hud.world = world
@@ -219,6 +230,16 @@ func _close_chat() -> void:
 		_chat.queue_free()
 		_chat = null
 		if is_instance_valid(world) and not busy(): world.ui_open = false
+
+# ---------- nível ----------
+
+func _level_up() -> void:
+	hud.dismiss(_level_toast)
+	if State.attr_points <= 0 and not State.can_learn(): return
+	_level_toast = hud.toast(t("Você tem pontos para gastar em atributos e poderes."), t("NÍVEL {n}!", {"n": State.level}), [[t("Melhorar tudo"), "verde", func():
+		State.spread_points()
+		State.learn_all()
+		State.say(t("Pontos distribuídos para {name}. Ataque {a}, vida {b}.", {"name": State.helmet.name, "a": roundi(State.attack * State.damage_mult), "b": Db.num(State.max_hp)}), "#c6f5c2")], [t("Depois"), "madeira", Callable()]], 12)
 
 # ---------- missões ----------
 

@@ -81,6 +81,7 @@ func start(cls := "guerreiro", lv := 30, zone := "fase_1_1", col := 8.0) -> void
 	State.data.quests.active = {Db.quest("g1_caca_12").id: 3, Db.quest("g1_coleta_7").id: 0}
 	State.set_quick(0, "pocao_vida")
 	State.full_restore()
+	Settings.auto_seen = true
 	m._play()
 	Net.online = true # finge a conexão: sem ela o jogo para
 	await wait(40)

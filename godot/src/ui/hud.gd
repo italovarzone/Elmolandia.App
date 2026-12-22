@@ -3,10 +3,12 @@ class_name Hud extends Control
 
 signal open(what: String)
 signal shown
+signal claim(q: Dictionary)
 
 var world: World
 var touch := TouchPad.new()
 var _card := HeroCard.new()
+var _quest := QuestCard.new()
 var _log: VBoxContainer
 var _menu: HBoxContainer
 var _zone: Label
@@ -86,6 +88,67 @@ class HeroCard extends Control:
 		Sheet.pill(self, Rect2(at, Vector2(wd, full.y)), c)
 		if h > 8 and wd > 14: Sheet.pill(self, Rect2(at + Vector2(4, 2), Vector2(wd - 8, h * 0.24)), Color(1, 1, 1, 0.22))
 
+## A missão da vez, com progresso e a direção. Pronta, um toque aqui recebe a recompensa.
+class QuestCard extends Control:
+	var g := {}
+	var _last := []
+	var _blink := 0.0
+	func _init() -> void:
+		size = Vector2(300, 46)
+		mouse_filter = MOUSE_FILTER_STOP
+		visible = false
+	func update(w: World) -> void:
+		g = Guide.current(w)
+		visible = not g.is_empty()
+		if not visible: return
+		var now := [g.q.id, g.n, g.dir, g.zone, g.here]
+		if now != _last:
+			_last = now
+			queue_redraw()
+	func _process(d: float) -> void:
+		# pronta: brilha para chamar o toque
+		if not visible or g.is_empty() or not g.ready:
+			modulate = Color.WHITE
+			return
+		_blink += d * 4
+		modulate = Color.WHITE.lerp(Color(1.35, 1.25, 0.95), 0.5 + 0.5 * sin(_blink))
+	func _draw() -> void:
+		if g.is_empty(): return
+		var q: Dictionary = g.q
+		draw_style_box(DONE if g.ready else HeroCard.FRAME, Rect2(0, 0, 300, 44))
+		var ic: Texture2D = Art.item_icon(q.item) if q.item else Art.tex(q.monsters[0] + "_0") if q.monsters.size() else Art.tex("moeda") if q.kind == "ouro" else Art.icon("missoes")
+		var s := ic.get_size()
+		s *= 32.0 / maxf(s.x, s.y)
+		draw_texture_rect(ic, Rect2(Vector2(25, 22) - s / 2, s), false)
+		var f := Ui.bold()
+		var what: String = Db.items[q.item].name if q.item else Db.monsters[q.monsters[0]].name if q.monsters.size() == 1 else QuestPanel.kind(q.kind)
+		if g.ready:
+			_text(f, what, Vector2(48, 18), 240, Ui.TEXT)
+			_text(f, Db.t("Toque para receber a recompensa"), Vector2(48, 36), 244, Ui.GOLD)
+			return
+		var room := 200.0 if g.dir else 240.0
+		var count := "%s/%s" % [Db.num(g.n), Db.num(q.goal)]
+		var cw := f.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		_text(f, what, Vector2(48, 19), room - cw - 8, Ui.TEXT)
+		_text(f, count, Vector2(48 + room - cw, 19), cw + 2, Ui.GOLD)
+		if g.zone: _text(f, Db.zone_name(g.zone), Vector2(48, 37), room, Ui.SKY)
+		else:
+			Sheet.pill(self, Rect2(48, 27, room, 9), Color(0.05, 0.03, 0.03, 0.95))
+			var v := clampf(float(g.n) / q.goal, 0, 1)
+			if v > 0.02: Sheet.pill(self, Rect2(48, 27, maxf(9, room * v), 9), Ui.GOLD)
+		if g.dir:
+			var c := Vector2(273, 22)
+			var d: float = g.dir
+			Sheet.put(self, Sheet.DISC, c, 17, Ui.BORDER)
+			draw_colored_polygon([c + Vector2(10 * d, 0), c + Vector2(-5 * d, -9), c + Vector2(-5 * d, 9)], Color.WHITE)
+	## Texto numa linha: diminui a letra até caber.
+	func _text(f: Font, s: String, at: Vector2, w: float, c: Color) -> void:
+		var z := 15
+		while z > 10 and f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x > w: z -= 1
+		draw_string_outline(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, w, z, 4, Color(0, 0, 0, 0.75))
+		draw_string(f, at, s, HORIZONTAL_ALIGNMENT_LEFT, w, z, c)
+	static var DONE := Ui.box(Color(0.3, 0.2, 0.05, 0.9), Ui.GOLD, 3, 14, 0)
+
 func _init() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -96,6 +159,12 @@ func _ready() -> void:
 	add_child(touch)
 	add_child(_card)
 	_card.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: open.emit("atributos"))
+	add_child(_quest)
+	_quest.gui_input.connect(func(e):
+		if not e is InputEventMouseButton or not e.pressed or _quest.g.is_empty(): return
+		Settings.buzz(12)
+		if _quest.g.ready: claim.emit(_quest.g.q)
+		else: open.emit("missoes"))
 	_log = Ui.col([], 1, false)
 	add_child(_log)
 	_menu = Ui.row([], 8)
@@ -124,7 +193,8 @@ func _ready() -> void:
 func _place() -> void:
 	var s := Ui.safe(self)
 	_card.position = Vector2(s.x, 8)
-	_log.position = Vector2(s.x + 4, 112)
+	_quest.position = Vector2(s.x, 104)
+	_log.position = Vector2(s.x + 4, 156 if _quest.visible else 112)
 	_log.size.x = 440
 	_menu.reset_size()
 	_menu.position = Vector2(size.x - s.y - _menu.get_combined_minimum_size().x, 8)
@@ -155,7 +225,7 @@ func badges() -> void:
 	_btns.loja.visible = shop_on
 	var ready := 0
 	for id in State.data.quests.active: if State.quest_status(Db.quest(id)) == "pronta": ready += 1
-	for x in [["missoes", ready if ready else State.data.quests.active.size()], ["poderes", State.power_points], ["inventario", State.attr_points]]:
+	for x in [["missoes", ready if ready else State.data.quests.active.size()], ["poderes", State.power_points if State.can_learn() else 0], ["inventario", State.attr_points + State.best_gear().size()]]:
 		var b: Button = _btns[x[0]]
 		if b.get_meta("n", -1) == x[1]: continue
 		b.set_meta("n", x[1])
@@ -166,6 +236,7 @@ func badges() -> void:
 ## Um toque aqui é da interface, não do jogo?
 func covers(p: Vector2) -> bool:
 	if _card.get_global_rect().has_point(p) or _menu.get_global_rect().grow(6).has_point(p): return true
+	if _quest.visible and _quest.get_global_rect().has_point(p): return true
 	for x in _toasts.get_children(): if not x.is_queued_for_deletion() and x.get_global_rect().has_point(p): return true
 	return false
 
@@ -241,6 +312,9 @@ func _process(d: float) -> void:
 			l.node.queue_free()
 		elif age > 4500: l.node.modulate.a = (5200 - age) / 700
 	if not is_instance_valid(world) or world.zone.is_empty(): return
+	var had := _quest.visible
+	_quest.update(world)
+	if had != _quest.visible: _place()
 	_zone.text = Db.zone_name(world.zone.id)
 	var n: int = Net.roster.size() + (0 if Net.roster.has(Net.my_id) else 1)
 	_net.text = ("● " + (t("1 jogador aqui") if n == 1 else t("{n} jogadores aqui", {"n": n}))) if Net.online else t("○ Reconectando...")

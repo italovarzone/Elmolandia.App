@@ -123,6 +123,17 @@ func step(b: Body, dt: float) -> void:
 		b.vy = maxf(b.vy, 0)
 
 ## Topo do chão abaixo de um ponto.
+## Nada sólido no caminho entre dois pontos? (tábuas não contam: projéteis atravessam)
+func clear_line(a: Vector2, b: Vector2) -> bool:
+	for c in range(floori(minf(a.x, b.x) / TILE), floori(maxf(a.x, b.x) / TILE) + 1):
+		for s in _cols.get(c, []):
+			if s.one_way: continue
+			if s.r.has_point(a) or s.r.has_point(b): continue
+			var p: Vector2 = s.r.position
+			var e: Vector2 = s.r.end
+			if Geometry2D.segment_intersects_segment(a, b, p, e) != null or Geometry2D.segment_intersects_segment(a, b, Vector2(e.x, p.y), Vector2(p.x, e.y)) != null: return false
+	return true
+
 func ground_below(x: float, y: float, def := 480.0) -> float:
 	var best := INF
 	for s in _cols.get(floori(x / TILE), []):

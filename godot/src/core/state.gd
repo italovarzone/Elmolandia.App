@@ -443,6 +443,58 @@ func add_attribute(id: String) -> bool:
 	touch()
 	return true
 
+## Quanto cada classe investe em cada atributo no botão "Melhorar tudo" (proporção).
+const PLAN := {
+	"guerreiro": {"forca": 3, "vida": 3, "defesa": 2, "agilidade": 1, "velocidade": 1},
+	"arqueiro": {"forca": 3, "agilidade": 3, "vida": 2, "defesa": 1, "velocidade": 1},
+	"mago": {"forca": 3, "mana": 2, "recuperacao": 2, "vida": 2, "defesa": 1},
+}
+
+## Gasta todos os pontos de atributo conforme a classe. Devolve {atributo: pontos dados}.
+func spread_points() -> Dictionary:
+	var plan: Dictionary = PLAN[data.current]
+	var got := {}
+	var h := max_hp
+	var m := max_mp
+	for i in attr_points:
+		# o próximo ponto vai para quem está mais atrás na proporção
+		var to := ""
+		var low := INF
+		for id in plan:
+			var k: float = (attr(id) + 1.0) / plan[id]
+			if k < low:
+				low = k
+				to = id
+		data.attributes[to] = attr(to) + 1
+		got[to] = got.get(to, 0) + 1
+	if got.is_empty(): return got
+	hp += max_hp - h
+	mp += max_mp - m
+	Sfx.play("attr")
+	save()
+	touch()
+	return got
+
+## Gasta os pontos de poder: sempre no poder liberado de menor nível. Devolve {poder: níveis ganhos}.
+func learn_all() -> Dictionary:
+	var got := {}
+	while true:
+		var to := ""
+		for id in Db.powers:
+			if Db.powers[id].helmet != data.current or learn_blocker(id) != "": continue
+			if to == "" or power_level(id) < power_level(to): to = id
+		if to == "": break
+		data.powers[to] = int(data.powers.get(to, 0)) + 1
+		got[to] = got.get(to, 0) + 1
+	if got.is_empty(): return got
+	Sfx.play("learn")
+	save()
+	touch()
+	return got
+
+func can_learn() -> bool:
+	return Db.powers.keys().any(func(id): return Db.powers[id].helmet == data.current and learn_blocker(id) == "")
+
 func reset_points(powers: bool) -> bool:
 	var cost := Db.respec_cost(levels_gained)
 	if data.gold < cost:
@@ -511,6 +563,70 @@ func equip_from_bag(i: int) -> String:
 	if full_kit:
 		return t("Kit completo! +{a}% de dano e +{b}% de vida.", {"a": 10, "b": 10})
 	return t("Você vestiu {name}.", {"name": g.name})
+
+## Força do herói com um conjunto de peças: dano causado vezes quanto aguenta apanhar.
+func _score(eq: Dictionary) -> float:
+	var mine: Dictionary = data.equipment[data.current]
+	data.equipment[data.current] = eq
+	var s := attack * damage_mult * (1 + crit_chance * 0.6) * max_hp / damage_taken_mult * (1 + gear_sum("speed") * 0.2)
+	data.equipment[data.current] = mine
+	return s
+
+## Espaços da mochila com as peças que deixam o herói mais forte (vazio se já usa as melhores).
+## Um kit completo dá bônus: às vezes vale mais que uma peça solta melhor.
+func best_gear() -> Array:
+	var have := {} # espaço do corpo -> {nível da peça: lugar na mochila, ou -1 se já veste}
+	var any := false
+	for s in Db.GEAR_SLOTS:
+		have[s] = {}
+		if equipped.has(s): have[s][int(Db.gear[equipped[s]].tier)] = -1
+	for i in data.inventory.size():
+		var s = data.inventory[i]
+		if s == null or not Db.gear.has(s.id) or gear_block(s.id) != "": continue
+		var g: Dictionary = Db.gear[s.id]
+		if have[g.slot].has(int(g.tier)): continue
+		have[g.slot][int(g.tier)] = i
+		any = true
+	if not any: return []
+	var plans := [{}]
+	for s in have: if have[s].size(): plans[0][s] = have[s].keys().max()
+	for tier in range(1, 11):
+		if have.values().all(func(h): return h.has(tier)):
+			var kit := {}
+			for s in have: kit[s] = tier
+			plans.append(kit)
+	var best := {}
+	var top := _score(equipped) * 1.0001
+	for p in plans:
+		var eq := {}
+		for s in p: eq[s] = "eq_%s_%d_%s" % [data.current, p[s], s]
+		var v := _score(eq)
+		if v > top:
+			top = v
+			best = p
+	var out := []
+	for s in best: if have[s][best[s]] >= 0: out.append(have[s][best[s]])
+	return out
+
+func wear_best() -> String:
+	var list := best_gear()
+	if list.is_empty(): return t("Você já usa as melhores peças que tem.")
+	var a := attack * damage_mult
+	var h := max_hp
+	var hr := hp / max_hp
+	var mr := mp / max_mp
+	for i in list:
+		var id: String = data.inventory[i].id
+		var old = equipped.get(Db.gear[id].slot)
+		equipped[Db.gear[id].slot] = id
+		data.inventory[i] = {"id": old, "qty": 1} if old else null
+	hp = maxf(1, roundf(max_hp * hr))
+	mp = minf(max_mp, max_mp * mr)
+	save()
+	touch()
+	gear_changed.emit()
+	Sfx.play("equip")
+	return t("Peças melhores vestidas: {n}. Ataque {a} → {b}, vida {c} → {d}.", {"n": list.size(), "a": roundi(a), "b": roundi(attack * damage_mult), "c": Db.num(h), "d": Db.num(max_hp)})
 
 func unequip(slot: String) -> String:
 	var id = equipped.get(slot)

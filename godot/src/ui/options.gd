@@ -64,7 +64,7 @@ func build() -> Control:
 			return Ui.col([Ui.title(t("Efeitos de partículas")), Ui.row(qs), Ui.hint(info), Ui.title(t("Nitidez do cenário")), Ui.row(rs), Ui.hint(t("Automática: ajusta sozinha para o jogo ficar fluido neste aparelho.")), _toggle(t("Tremer a tela nos golpes"), "shake"), _toggle(t("Vibrar o aparelho"), "vibrate"), _toggle(t("Mostrar FPS"), "show_fps")])
 		"ajuda":
 			var l := [Ui.title(t("Como jogar:"))]
-			for x in [t("Analógico (esquerda): andar · para cima: pular · para baixo: descer da tábua"), t("Empurre duas vezes rápido para o mesmo lado para correr (gasta mana)"), t("Botão vermelho: atacar (segure para continuar; mira no monstro mais perto)"), t("Botão azul: pular · botão cinza: esquiva"), t("Botões com cadeado: poderes ainda não aprendidos. Aprenda em Poderes."), t("Poções no meio: atalhos 1 e 2, escolhidos no Inventário"), t("Botão dourado que aparece perto de moradores e portais: falar, entrar, viajar"), t("Toque no quadro do herói para abrir os atributos"), t("Toque em outro jogador para ver o perfil dele")]: l.append(Ui.hint("• " + x, 16, Ui.TEXT))
+			for x in [t("Analógico (esquerda): andar · para cima: pular · para baixo: descer da tábua"), t("Empurre duas vezes rápido para o mesmo lado para correr (gasta mana)"), t("Botão vermelho: atacar (segure para continuar; mira no monstro mais perto)"), t("Ataque e poção automáticos: ligue ou desligue em Opções, na aba Geral"), t("Cartão da missão: mostra o progresso e o lado para onde ir. Pronta, toque nele para receber"), t("Botão azul: pular · botão cinza: esquiva"), t("Botões com cadeado: poderes ainda não aprendidos. Aprenda em Poderes."), t("Poções no meio: atalhos 1 e 2, escolhidos no Inventário"), t("Botão dourado que aparece perto de moradores e portais: falar, entrar, viajar"), t("Toque no quadro do herói para abrir os atributos"), t("Toque em outro jogador para ver o perfil dele")]: l.append(Ui.hint("• " + x, 16, Ui.TEXT))
 			l.append(Ui.title(t("Dicas")))
 			for x in Db.tips.slice(3, 9) + Db.tips.slice(10): l.append(Ui.hint("• " + x, 15))
 			return Ui.col(l, 8)
@@ -92,6 +92,8 @@ func build() -> Control:
 		l += [Ui.gap(0, 6), Ui.btn(t("Sair e voltar ao login"), "vermelho", func():
 			say(t("Salvando..."))
 			leave.emit()), Ui.hint(t("Personagem e classe ficam fixos nesta sessão. Para jogar com outro, saia e entre de novo: você volta ao ponto onde parou."))]
+	l.insert(1, _toggle(t("Ataque automático"), "auto_attack", t("Ataca sozinho quem está ao alcance. Andar, pular e usar poderes é com você.")))
+	l.insert(2, _toggle(t("Poção automática"), "auto_potion", t("Usa a poção de vida dos atalhos quando a vida cai abaixo de 35%.")))
 	l.append(Ui.hint(t("Versão atual: v{version}", {"version": ProjectSettings.get_setting("application/config/version")}), 13))
 	return Ui.col(l, 10)
 
