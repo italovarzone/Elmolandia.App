@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Elmoney: moeda de ouro com um cristal azul cravado -->
+  <defs>
+    <radialGradient id="ouro" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#fff3a8"/>
+      <stop offset="0.45" stop-color="#ffcf3a"/>
+      <stop offset="1" stop-color="#c47a12"/>
+    </radialGradient>
+    <linearGradient id="aro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe680"/>
+      <stop offset="1" stop-color="#9a5a0c"/>
+    </linearGradient>
+    <linearGradient id="cristal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8fbff"/>
+      <stop offset="0.4" stop-color="#5fd8ff"/>
+      <stop offset="1" stop-color="#1a6fd0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="34" r="28" fill="#3a2410" opacity="0.35"/>
+  <circle cx="32" cy="32" r="28" fill="url(#aro)" stroke="#3a2410" stroke-width="3"/>
+  <circle cx="32" cy="32" r="21.5" fill="url(#ouro)" stroke="#a9650f" stroke-width="2"/>
+  <!-- pontinhos gravados no aro -->
+  <g fill="#fff6c4" opacity="0.75">
+    <circle cx="32" cy="7.5" r="1.4"/><circle cx="56.5" cy="32" r="1.4"/><circle cx="32" cy="56.5" r="1.4"/><circle cx="7.5" cy="32" r="1.4"/>
+    <circle cx="49.3" cy="14.7" r="1.2"/><circle cx="49.3" cy="49.3" r="1.2"/><circle cx="14.7" cy="49.3" r="1.2"/><circle cx="14.7" cy="14.7" r="1.2"/>
+  </g>
+  <!-- cristal lapidado -->
+  <path d="M32 15 L44 27 L32 49 L20 27 Z" fill="url(#cristal)" stroke="#123a6a" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M20 27 H44 M26 27 L32 15 L38 27 L32 49 Z" fill="none" stroke="#0e4f9a" stroke-width="1.2" stroke-linejoin="round" opacity="0.7"/>
+  <path d="M26 27 L32 15 L29 27 Z" fill="#fff" opacity="0.7"/>
+  <path d="M32 49 L38 27 H44 Z" fill="#0c3f86" opacity="0.35"/>
+  <!-- brilho -->
+  <path d="M15 22 a19 19 0 0 1 12 -10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  <path d="M48 12 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="#fff"/>
+</svg>
