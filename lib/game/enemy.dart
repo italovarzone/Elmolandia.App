@@ -78,18 +78,18 @@ class Enemy {
   bool? _puppetStrike;
 
   Enemy(this.s, Spawn spawn)
-      : def = monsters[spawn.monster]!,
-        hp = monsters[spawn.monster]!.hp.toDouble(),
-        homeX = spawn.x * tile + tile / 2,
-        homeY = spawn.y * tile + tile,
-        minX = spawn.x * tile + tile / 2 - spawn.range * tile,
-        maxX = spawn.x * tile + tile / 2 + spawn.range * tile,
-        _reaction = 220 + rnd.nextDouble() * 380,
-        _turnDelay = 120 + rnd.nextDouble() * 220,
-        _speedMul = 0.85 + rnd.nextDouble() * 0.3,
-        _windup = 260 + rnd.nextDouble() * 200,
-        _cooldown = 700 + rnd.nextDouble() * 700,
-        _side = rnd.nextBool() ? -1 : 1 {
+    : def = monsters[spawn.monster]!,
+      hp = monsters[spawn.monster]!.hp.toDouble(),
+      homeX = spawn.x * tile + tile / 2,
+      homeY = spawn.y * tile + tile,
+      minX = spawn.x * tile + tile / 2 - spawn.range * tile,
+      maxX = spawn.x * tile + tile / 2 + spawn.range * tile,
+      _reaction = 220 + rnd.nextDouble() * 380,
+      _turnDelay = 120 + rnd.nextDouble() * 220,
+      _speedMul = 0.85 + rnd.nextDouble() * 0.3,
+      _windup = 260 + rnd.nextDouble() * 200,
+      _cooldown = 700 + rnd.nextDouble() * 700,
+      _side = rnd.nextBool() ? -1 : 1 {
     chaseMinX = minX;
     chaseMaxX = maxX;
     sprite = s.add(Sprite('${def.id}_0', homeX, homeY, originX: 0.5, originY: 1, depth: 8))..setScale(def.scale);
@@ -558,19 +558,19 @@ class RemotePlayer {
   double _squashX = 1, _squashY = 1;
 
   RemotePlayer(this.s, RemoteInfo info)
-      : id = info.id,
-        name = info.name,
-        look = info.look,
-        _gear = info.g,
-        _helmet = info.h,
-        _prefix = ensureHeroSet(info.h, info.look, info.g),
-        _tx = info.x,
-        _ty = info.y,
-        _lastX = info.x,
-        _lastY = info.y,
-        _facing = info.f == -1 ? -1 : 1,
-        _frame = heroPoses.containsKey(info.fr) ? info.fr : 'idle',
-        _arm = info.arm {
+    : id = info.id,
+      name = info.name,
+      look = info.look,
+      _gear = info.g,
+      _helmet = info.h,
+      _prefix = ensureHeroSet(info.h, info.look, info.g),
+      _tx = info.x,
+      _ty = info.y,
+      _lastX = info.x,
+      _lastY = info.y,
+      _facing = info.f == -1 ? -1 : 1,
+      _frame = heroPoses.containsKey(info.fr) ? info.fr : 'idle',
+      _arm = info.arm {
     backArm = Sprite('${_prefix}back', -3, _remoteShoulderY, originX: 0.5, originY: 0);
     bodyImg = Sprite('${_prefix}n_$_frame', 0, 0, originX: 0.5, originY: 1);
     frontArm = Sprite('${_prefix}arm', 1, _remoteShoulderY, originX: 0.5, originY: 0)..angle = _arm;
@@ -679,5 +679,5 @@ class RemotePlayer {
   }
 }
 
-Label speechBubble(double x, double y, String text) => Label(text, x, y,
-    size: 11, color: 0x1b1b2a, stroke: 0, background: 0xf4efe0, padX: 6, padY: 4, wrapWidth: 200, depth: 31);
+Label speechBubble(double x, double y, String text) =>
+    Label(text, x, y, size: 11, color: 0x1b1b2a, stroke: 0, background: 0xf4efe0, padX: 6, padY: 4, wrapWidth: 200, depth: 31);

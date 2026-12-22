@@ -28,7 +28,9 @@ const List<ChangelogEntry> changelog = [
     '0.28.0',
     '2026-11-02',
     novidades: [],
-    ajustes: ['Lança de Gelo do mago mais forte: mais dano e, ao bater, ela estilhaça e deixa lentos (e feridos) todos os monstros em volta.'],
+    ajustes: [
+      'Lança de Gelo do mago mais forte: mais dano e, ao bater, ela estilhaça e deixa lentos (e feridos) todos os monstros em volta.',
+    ],
     correcoes: [],
   ),
   ChangelogEntry(
@@ -131,14 +133,18 @@ const List<ChangelogEntry> changelog = [
   ChangelogEntry(
     '0.22.0',
     '2026-11-01',
-    novidades: ['Agora dá para apoiar o jogo: o botão Faça uma doação abre o pagamento pela LivePix. A doação não dá vantagem dentro do jogo.'],
+    novidades: [
+      'Agora dá para apoiar o jogo: o botão Faça uma doação abre o pagamento pela LivePix. A doação não dá vantagem dentro do jogo.',
+    ],
     ajustes: [],
     correcoes: [],
   ),
   ChangelogEntry(
     '0.21.0',
     '2026-11-01',
-    novidades: ['Agora todo mundo vê todo mundo lutar: ataques, poderes, flechas, magias e esquivas dos outros jogadores aparecem na sua tela, com som.'],
+    novidades: [
+      'Agora todo mundo vê todo mundo lutar: ataques, poderes, flechas, magias e esquivas dos outros jogadores aparecem na sua tela, com som.',
+    ],
     ajustes: [],
     correcoes: [],
   ),
@@ -147,7 +153,9 @@ const List<ChangelogEntry> changelog = [
     '2026-11-01',
     novidades: [],
     ajustes: [],
-    correcoes: ['Campos de digitar e barras de rolagem das janelas não travam nem voltam sozinhos: o que você digita fica lá enquanto a vida e a mana sobem.'],
+    correcoes: [
+      'Campos de digitar e barras de rolagem das janelas não travam nem voltam sozinhos: o que você digita fica lá enquanto a vida e a mana sobem.',
+    ],
   ),
   ChangelogEntry(
     '0.20.1',
@@ -245,7 +253,9 @@ const List<ChangelogEntry> changelog = [
   ChangelogEntry(
     '0.16.0',
     '2026-10-31',
-    novidades: ['Novo atributo: Defesa. Cada ponto reduz o dano recebido dos monstros. Use o botão de redistribuir pontos para colocar os que já gastou.'],
+    novidades: [
+      'Novo atributo: Defesa. Cada ponto reduz o dano recebido dos monstros. Use o botão de redistribuir pontos para colocar os que já gastou.',
+    ],
     ajustes: [],
     correcoes: [],
   ),

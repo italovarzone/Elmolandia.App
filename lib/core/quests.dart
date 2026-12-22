@@ -93,7 +93,11 @@ QuestDef _build(String id, int phase, QuestKind kind, int seed) {
       final m = pick(species);
       goal = between(6, 14) + scale;
       mons = [m.id];
-      title = pick([t('Caçada: {name}', {'name': m.name}), t('Recompensa por {name}', {'name': m.name}), t('Fora daqui, {name}!', {'name': m.name})]);
+      title = pick([
+        t('Caçada: {name}', {'name': m.name}),
+        t('Recompensa por {name}', {'name': m.name}),
+        t('Fora daqui, {name}!', {'name': m.name}),
+      ]);
       text = pick([
         t('Monstros do tipo {name} estão atacando quem passa por {place}. Derrote {n} deles.', {'name': m.name, 'place': place, 'n': goal}),
         t('Um viajante pagou para tirar {name} do caminho. Derrote {n}.', {'name': m.name, 'n': goal}),
@@ -105,11 +109,20 @@ QuestDef _build(String id, int phase, QuestKind kind, int seed) {
       goal = between(10, 18) + scale;
       mons = [a.id, b.id];
       title = t('Praga dupla');
-      text = t('{a} e {b} estão tomando conta de {place}. Derrote {n} deles, de qualquer um dos dois.', {'a': a.name, 'b': b.name, 'place': place, 'n': goal});
+      text = t('{a} e {b} estão tomando conta de {place}. Derrote {n} deles, de qualquer um dos dois.', {
+        'a': a.name,
+        'b': b.name,
+        'place': place,
+        'n': goal,
+      });
       effort = goal;
     case QuestKind.limpeza:
       goal = between(15, 30) + scale;
-      title = pick([t('Limpeza de {place}', {'place': place}), t('Estrada segura'), t('Batida da guarda')]);
+      title = pick([
+        t('Limpeza de {place}', {'place': place}),
+        t('Estrada segura'),
+        t('Batida da guarda'),
+      ]);
       text = t('Mostre que {place} é seguro: derrote {n} monstros quaisquer daqui.', {'place': place, 'n': goal});
       effort = goal;
     case QuestKind.coleta:
@@ -118,7 +131,12 @@ QuestDef _build(String id, int phase, QuestKind kind, int seed) {
       source = m.id;
       goal = between(2, 4) + phase ~/ 6;
       title = pick([t('Encomenda da vila'), t('Pedido do mercador'), t('Material para a guarda')]);
-      text = t('Precisam de {n} × {item}. Esse material cai de {name} em {place}.', {'n': goal, 'item': items[item]!.name, 'name': m.name, 'place': place});
+      text = t('Precisam de {n} × {item}. Esse material cai de {name} em {place}.', {
+        'n': goal,
+        'item': items[item]!.name,
+        'name': m.name,
+        'place': place,
+      });
       // o material é raro: em média um a cada 7 monstros
       effort = goal * 4;
     case QuestKind.chefe:
@@ -155,8 +173,18 @@ QuestDef _build(String id, int phase, QuestKind kind, int seed) {
   } else {
     rewardItems = [];
   }
-  return QuestDef(id, phase, kind, title, text, goal, mons, item, source,
-      QuestReward(jsRound(((20 + level * 9) * effort * goldShare) / 20), jsRound(avgXp * effort * 0.4), rewardItems));
+  return QuestDef(
+    id,
+    phase,
+    kind,
+    title,
+    text,
+    goal,
+    mons,
+    item,
+    source,
+    QuestReward(jsRound(((20 + level * 9) * effort * goldShare) / 20), jsRound(avgXp * effort * 0.4), rewardItems),
+  );
 }
 
 final Map<String, QuestDef> _cache = {};

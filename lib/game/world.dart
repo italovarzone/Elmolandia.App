@@ -108,8 +108,20 @@ class _Proj {
   final bool other;
   final Set<Enemy> hit = {};
   bool active = true;
-  _Proj(this.sprite, this.body, this.kind, this.damage, this.dir,
-      {this.originX = 0, this.originY = 0, this.pierce = 0, this.slow = 0, this.radius = 0, this.splash = 0, this.other = false});
+  _Proj(
+    this.sprite,
+    this.body,
+    this.kind,
+    this.damage,
+    this.dir, {
+    this.originX = 0,
+    this.originY = 0,
+    this.pierce = 0,
+    this.slow = 0,
+    this.radius = 0,
+    this.splash = 0,
+    this.other = false,
+  });
 }
 
 class _Pickup {
@@ -327,13 +339,17 @@ class WorldGame extends Game {
         spotPx = land != null ? (px, math.min(py, land.y * tile)) : null;
       }
     }
-    player = spotPx != null ? Player(s, spotPx.$1, spotPx.$2.clamp(tile, groundRow * tile)) : Player(s, sx * tile + tile / 2, spawnRow * tile);
+    player = spotPx != null
+        ? Player(s, spotPx.$1, spotPx.$2.clamp(tile, groundRow * tile))
+        : Player(s, sx * tile + tile / 2, spawnRow * tile);
     player.body.oneWayFilter = (b, sol) => s.now >= player.dropUntil;
     // ao voltar ao ponto salvo pode haver monstros por perto: um respiro para se situar
     if (spotPx != null) player.invulnerableUntil = s.now + 2000;
     _safeX = player.x;
     _safeY = player.y;
-    _nameTag = s.add(Label(state.character.name, player.x, player.y - 56, size: 11, color: 0xfff7c2, bold: true, strokeColor: 0x3a2410, depth: 20));
+    _nameTag = s.add(
+      Label(state.character.name, player.x, player.y - 56, size: 11, color: 0xfff7c2, bold: true, strokeColor: 0x3a2410, depth: 20),
+    );
 
     for (final spawn in zone.spawns) {
       final e = Enemy(s, spawn);
@@ -350,8 +366,9 @@ class WorldGame extends Game {
       enemies.add(e);
     }
 
-    _hint = s.add(Label('', 0, 0, size: 12, color: 0xfff7c2, stroke: 0, background: 0x000000, backgroundAlpha: 0.67, padX: 6, padY: 3, depth: 30))
-      ..visible = false;
+    _hint = s.add(
+      Label('', 0, 0, size: 12, color: 0xfff7c2, stroke: 0, background: 0x000000, backgroundAlpha: 0.67, padX: 6, padY: 3, depth: 30),
+    )..visible = false;
 
     s.camera.follow(player.x, 16, snap: true);
     s.camera.fade = 1;
@@ -391,9 +408,11 @@ class WorldGame extends Game {
     _sun = art.sun != null ? (s.add(Sprite('sol_$n', 0, gameHeight * art.sun!.y, depth: -19)..fixed = true)) : null;
     TileArea layer(String key, double y, double factor, double depth, [double drift = 0, double alpha = 1]) {
       final img = Tex.get(key);
-      final obj = s.add(TileArea(key, 0, y, _viewW, img.height.toDouble(), depth: depth)
-        ..fixed = true
-        ..alpha = alpha);
+      final obj = s.add(
+        TileArea(key, 0, y, _viewW, img.height.toDouble(), depth: depth)
+          ..fixed = true
+          ..alpha = alpha,
+      );
       _parallax.add((obj: obj, factor: factor, drift: drift));
       return obj;
     }
@@ -406,9 +425,11 @@ class WorldGame extends Game {
     if (art.fog != null) _fogLayer = layer('nevoa_$n', gameHeight - 260, 0.45, -14, 0.012, 0.9);
     layer('perto_$n', base, 0.55, -13);
     _vignette = art.vignette != null
-        ? (s.add(Sprite('vinheta', 0, 0, originX: 0, originY: 0, depth: 28)
-          ..fixed = true
-          ..alpha = art.vignette!))
+        ? (s.add(
+            Sprite('vinheta', 0, 0, originX: 0, originY: 0, depth: 28)
+              ..fixed = true
+              ..alpha = art.vignette!,
+          ))
         : null;
     _applyScenery();
     _offGraphics = graphics.onChange(_applyScenery);
@@ -480,12 +501,14 @@ class WorldGame extends Game {
         });
       }
     }
-    s.add(Shape((c, _) {
-      final g = Gfx(c);
-      for (final d in supportDraws) {
-        d(g);
-      }
-    }, depth: 1));
+    s.add(
+      Shape((c, _) {
+        final g = Gfx(c);
+        for (final d in supportDraws) {
+          d(g);
+        }
+      }, depth: 1),
+    );
     _buildDecorations(grounds);
   }
 
@@ -581,9 +604,11 @@ class WorldGame extends Game {
         if (blocked(px)) continue;
         final key = 'deco_${t}_${rand.between(0, decoCount - 1)}';
         final front = rand.frac() < 0.18;
-        s.add(Sprite(key, px, g.y * tile + 2, originX: 0.5, originY: 1, depth: front ? 11 : 3)
-          ..alpha = front ? 0.85 : 1
-          ..flipX = rand.frac() < 0.5);
+        s.add(
+          Sprite(key, px, g.y * tile + 2, originX: 0.5, originY: 1, depth: front ? 11 : 3)
+            ..alpha = front ? 0.85 : 1
+            ..flipX = rand.frac() < 0.5,
+        );
       }
     }
   }
@@ -600,24 +625,35 @@ class WorldGame extends Game {
         ..scaleX = 0.74
         ..scaleY = 0.98;
       s.anim(2600, (k) => spin.angle = 360 * k, repeat: -1);
-      s.anim(800, (k) {
-        spin.scaleX = 0.74 * lerp(1, 1.08, k);
-        spin.scaleY = 0.98 * lerp(1, 1.08, k);
-      }, ease: sineInOut, yoyo: true, repeat: -1);
+      s.anim(
+        800,
+        (k) {
+          spin.scaleX = 0.74 * lerp(1, 1.08, k);
+          spin.scaleY = 0.98 * lerp(1, 1.08, k);
+        },
+        ease: sineInOut,
+        yoyo: true,
+        repeat: -1,
+      );
       final sprite = s.add(Sprite('portal', x, ground, originX: 0.5, originY: 1, depth: 5));
       // faíscas subindo de dentro do portal
       for (var i = 0, n = graphics.count(6); i < n; i++) {
         final spark = s.add(Sprite('px', x, ground - 12, depth: 6)..setTint(0xe6dcff))..setScale(0.6);
         var fromX = x, toX = x;
-        s.anim(1300 + rnd.nextDouble() * 700, (k) {
-          if (k == 0) {
-            fromX = x - 20 + rnd.nextDouble() * 40;
-            toX = x - 14 + rnd.nextDouble() * 28;
-          }
-          spark.x = lerp(fromX, toX, k);
-          spark.y = lerp(ground - 8, ground - 100, k);
-          spark.alpha = lerp(0.9, 0, k);
-        }, delay: i * 300.0, repeat: -1);
+        s.anim(
+          1300 + rnd.nextDouble() * 700,
+          (k) {
+            if (k == 0) {
+              fromX = x - 20 + rnd.nextDouble() * 40;
+              toX = x - 14 + rnd.nextDouble() * 28;
+            }
+            spark.x = lerp(fromX, toX, k);
+            spark.y = lerp(ground - 8, ground - 100, k);
+            spark.alpha = lerp(0.9, 0, k);
+          },
+          delay: i * 300.0,
+          repeat: -1,
+        );
       }
       s.add(Label(_portalLabel(portal.index), x, ground - 128, size: 12, color: 0xe6dcff, bold: true, strokeColor: 0x3a2410, depth: 6));
       _portals.add((sprite: sprite, index: portal.index));
@@ -636,29 +672,31 @@ class WorldGame extends Game {
       const postH = 30.0;
       final cy = ground - postH - h / 2;
       label.y = cy;
-      s.add(Shape((c, _) {
-        final g = Gfx(c);
-        g.fillStyle(0x3a2410);
-        g.fillRect(x - 5, cy, 10, ground - cy + 4);
-        g.fillStyle(0x7a4f2a);
-        g.fillRect(x - 3, cy, 6, ground - cy + 4);
-        g.fillStyle(0x3a2410);
-        g.fillRoundedRect(x - w / 2 - 3, cy - h / 2 - 3, w + 6, h + 6, 5);
-        g.fillStyle(0xd4a868);
-        g.fillRoundedRect(x - w / 2, cy - h / 2, w, h, 4);
-        g.fillStyle(0xb98a4e);
-        for (var ly = cy - h / 2 + 7; ly < cy + h / 2 - 3; ly += 9) {
-          g.fillRect(x - w / 2 + 4, ly, w - 8, 1);
-        }
-        g.fillStyle(0x5a3a1c);
-        for (final n in const [(-1, -1), (1, -1), (-1, 1), (1, 1)]) {
-          g.fillCircle(x + n.$1 * (w / 2 - 6), cy + n.$2 * (h / 2 - 5), 1.6);
-        }
-        g.fillStyle(0x4a9a3a);
-        for (final dx in const [-9.0, -5.0, 5.0, 9.0]) {
-          g.fillTriangle(x + dx - 2, ground + 1, x + dx + 2, ground + 1, x + dx, ground - 6);
-        }
-      }, depth: 3));
+      s.add(
+        Shape((c, _) {
+          final g = Gfx(c);
+          g.fillStyle(0x3a2410);
+          g.fillRect(x - 5, cy, 10, ground - cy + 4);
+          g.fillStyle(0x7a4f2a);
+          g.fillRect(x - 3, cy, 6, ground - cy + 4);
+          g.fillStyle(0x3a2410);
+          g.fillRoundedRect(x - w / 2 - 3, cy - h / 2 - 3, w + 6, h + 6, 5);
+          g.fillStyle(0xd4a868);
+          g.fillRoundedRect(x - w / 2, cy - h / 2, w, h, 4);
+          g.fillStyle(0xb98a4e);
+          for (var ly = cy - h / 2 + 7; ly < cy + h / 2 - 3; ly += 9) {
+            g.fillRect(x - w / 2 + 4, ly, w - 8, 1);
+          }
+          g.fillStyle(0x5a3a1c);
+          for (final n in const [(-1, -1), (1, -1), (-1, 1), (1, 1)]) {
+            g.fillCircle(x + n.$1 * (w / 2 - 6), cy + n.$2 * (h / 2 - 5), 1.6);
+          }
+          g.fillStyle(0x4a9a3a);
+          for (final dx in const [-9.0, -5.0, 5.0, 9.0]) {
+            g.fillTriangle(x + dx - 2, ground + 1, x + dx + 2, ground + 1, x + dx, ground - 6);
+          }
+        }, depth: 3),
+      );
       s.add(label);
     }
   }
@@ -674,7 +712,11 @@ class WorldGame extends Game {
     _emitters.add(e);
   }
 
-  void _smoke(double x, double y, int tint) => _emit(Emitter('v_fumo', x, y,
+  void _smoke(double x, double y, int tint) => _emit(
+    Emitter(
+      'v_fumo',
+      x,
+      y,
       frequency: 340 / math.max(0.01, graphics.ambient),
       lifespan: 2800,
       speedY: const Range(-24, -14),
@@ -684,15 +726,19 @@ class WorldGame extends Game {
       alphaStart: 0.45,
       alphaEnd: 0,
       tints: [tint],
-      depth: 2));
+      depth: 2,
+    ),
+  );
 
   void _glow(double x, double y, int color, double size, double depth) {
-    final light = s.add(Sprite('v_luz', x, y, depth: depth)
-      ..setTint(color)
-      ..displayW = size
-      ..displayH = size
-      ..additive = true
-      ..alpha = 0.45);
+    final light = s.add(
+      Sprite('v_luz', x, y, depth: depth)
+        ..setTint(color)
+        ..displayW = size
+        ..displayH = size
+        ..additive = true
+        ..alpha = 0.45,
+    );
     s.anim(500 + rnd.nextDouble() * 900, (k) => light.alpha = lerp(0.45, 0.2, k), ease: sineInOut, yoyo: true, repeat: -1);
   }
 
@@ -703,7 +749,11 @@ class WorldGame extends Game {
       case AnimKind.smoke:
         _smoke(x, y, 0x8a8088);
       case AnimKind.steam:
-        _emit(Emitter('v_fumo', x, y,
+        _emit(
+          Emitter(
+            'v_fumo',
+            x,
+            y,
             frequency: 170 / amt,
             lifespan: 2200,
             speedY: const Range(-50, -26),
@@ -713,9 +763,15 @@ class WorldGame extends Game {
             alphaStart: 0.55,
             alphaEnd: 0,
             tints: const [0xe8e0d8],
-            depth: 5));
+            depth: 5,
+          ),
+        );
       case AnimKind.embers:
-        _emit(Emitter('v_ponto', x, y,
+        _emit(
+          Emitter(
+            'v_ponto',
+            x,
+            y,
             frequency: 130 / amt,
             lifespan: 1400,
             speedY: const Range(-60, -24),
@@ -726,9 +782,15 @@ class WorldGame extends Game {
             alphaEnd: 0,
             tints: const [0xff7a2a, 0xffc040],
             add: true,
-            depth: 5));
+            depth: 5,
+          ),
+        );
       case AnimKind.sparks:
-        _emit(Emitter('v_ponto', x, y,
+        _emit(
+          Emitter(
+            'v_ponto',
+            x,
+            y,
             frequency: 1100 / amt,
             lifespan: 500,
             speed: const Range(30, 120),
@@ -739,9 +801,15 @@ class WorldGame extends Game {
             tints: const [0xffd060],
             quantity: 8,
             add: true,
-            depth: 5));
+            depth: 5,
+          ),
+        );
       case AnimKind.bubbles:
-        _emit(Emitter('v_ponto', x, y,
+        _emit(
+          Emitter(
+            'v_ponto',
+            x,
+            y,
             frequency: 220 / amt,
             lifespan: 900,
             speedY: const Range(-26, -10),
@@ -751,7 +819,9 @@ class WorldGame extends Game {
             alphaStart: 0.9,
             alphaEnd: 0,
             tints: const [0xd8ffd0],
-            depth: 5));
+            depth: 5,
+          ),
+        );
       case AnimKind.glow:
         _glow(x, y, a.color, a.size, 4);
       case AnimKind.spin:
@@ -763,14 +833,23 @@ class WorldGame extends Game {
       case AnimKind.ripple:
         for (var i = 0; i < 3; i++) {
           final rx = x - a.w / 3 + (i * a.w) / 3;
-          final ring = s.add(Shape((c, self) {
-            c.drawRect(ui.Rect.fromCenter(center: ui.Offset(rx, y), width: 22 * self.x, height: 1), ui.Paint()..color = rgb(0xffffff, 0.7 * self.alpha));
-          }, depth: 4))
-            ..x = 1;
-          s.anim(1900, (k) {
-            ring.x = lerp(1, 2.2, k);
-            ring.alpha = 1 - k;
-          }, delay: i * 620.0, repeat: -1);
+          final ring = s.add(
+            Shape((c, self) {
+              c.drawRect(
+                ui.Rect.fromCenter(center: ui.Offset(rx, y), width: 22 * self.x, height: 1),
+                ui.Paint()..color = rgb(0xffffff, 0.7 * self.alpha),
+              );
+            }, depth: 4),
+          )..x = 1;
+          s.anim(
+            1900,
+            (k) {
+              ring.x = lerp(1, 2.2, k);
+              ring.alpha = 1 - k;
+            },
+            delay: i * 620.0,
+            repeat: -1,
+          );
         }
     }
   }
@@ -790,8 +869,11 @@ class WorldGame extends Game {
     void walk(double to) {
       animal.flipX = to < animal.x;
       final from = animal.x;
-      s.anim((to - from).abs() / def.speed * 1000, (k) => animal.x = lerp(from, to, k),
-          done: () => s.delayedCall(800 + rnd.nextDouble() * 2600, () => walk(to == toX ? fromX : toX)));
+      s.anim(
+        (to - from).abs() / def.speed * 1000,
+        (k) => animal.x = lerp(from, to, k),
+        done: () => s.delayedCall(800 + rnd.nextDouble() * 2600, () => walk(to == toX ? fromX : toX)),
+      );
     }
 
     walk(toX);
@@ -809,12 +891,18 @@ class WorldGame extends Game {
     s.delayedCall(130, flap);
     final dx = 70 + rnd.nextDouble() * 60;
     var last = 0.0;
-    s.anim(4200, (k) {
-      b.x = x + dx * k;
-      if ((k - last).abs() > 0.5) b.flipX = !b.flipX;
-      b.flipX = k < last;
-      last = k;
-    }, ease: sineInOut, yoyo: true, repeat: -1);
+    s.anim(
+      4200,
+      (k) {
+        b.x = x + dx * k;
+        if ((k - last).abs() > 0.5) b.flipX = !b.flipX;
+        b.flipX = k < last;
+        last = k;
+      },
+      ease: sineInOut,
+      yoyo: true,
+      repeat: -1,
+    );
     s.anim(900, (k) => b.y = y - 26 * k, ease: sineInOut, yoyo: true, repeat: -1);
   }
 
@@ -830,9 +918,11 @@ class WorldGame extends Game {
     // casas ao fundo, mais escuras: dão profundidade e cada uma solta fumaça
     for (final col in backHouses) {
       final x = _at(col);
-      s.add(Sprite(key('casa'), x, ground, originX: 0.5, originY: 1, depth: 1)
-        ..setScale(0.78)
-        ..setTint(0xb8b8c8));
+      s.add(
+        Sprite(key('casa'), x, ground, originX: 0.5, originY: 1, depth: 1)
+          ..setScale(0.78)
+          ..setTint(0xb8b8c8),
+      );
       if (st.roof != Roof.plano) _smoke(x + 67 * 0.78 - 75 * 0.78 + 40, ground - 170 * 0.78 + 14, st.smoke);
     }
 
@@ -866,16 +956,18 @@ class WorldGame extends Game {
     final gate = _at(campTiles - 2.0);
     final wood = hexRgb(st.wood[1]);
     final plaque = hexRgb(st.plaque);
-    s.add(Shape((c, _) {
-      final ink = ui.Paint()..color = rgb(0x1b1420);
-      final fill = ui.Paint()..color = rgb(wood);
-      for (final dx in const [-54.0, 54.0]) {
-        c.drawRect(ui.Rect.fromLTWH(gate + dx - 7, ground - 93, 14, 93), ink);
-        c.drawRect(ui.Rect.fromLTWH(gate + dx - 5, ground - 91, 10, 91), fill);
-      }
-      c.drawRect(ui.Rect.fromCenter(center: ui.Offset(gate, ground - 92), width: 156, height: 30), ink);
-      c.drawRect(ui.Rect.fromCenter(center: ui.Offset(gate, ground - 92), width: 150, height: 24), ui.Paint()..color = rgb(plaque));
-    }, depth: 7));
+    s.add(
+      Shape((c, _) {
+        final ink = ui.Paint()..color = rgb(0x1b1420);
+        final fill = ui.Paint()..color = rgb(wood);
+        for (final dx in const [-54.0, 54.0]) {
+          c.drawRect(ui.Rect.fromLTWH(gate + dx - 7, ground - 93, 14, 93), ink);
+          c.drawRect(ui.Rect.fromLTWH(gate + dx - 5, ground - 91, 10, 91), fill);
+        }
+        c.drawRect(ui.Rect.fromCenter(center: ui.Offset(gate, ground - 92), width: 156, height: 30), ink);
+        c.drawRect(ui.Rect.fromCenter(center: ui.Offset(gate, ground - 92), width: 150, height: 24), ui.Paint()..color = rgb(plaque));
+      }, depth: 7),
+    );
     s.add(Label(phaseName(phase), gate, ground - 92, size: 12, bold: true, color: 0x3a2410, stroke: 0, originY: 0.5, depth: 7));
 
     // bichinhos
@@ -928,13 +1020,19 @@ class WorldGame extends Game {
       s.add(Sprite(villageKey(phase, b.kind.name), x, ground, originX: 0.5, originY: 1, depth: depth));
       _animateBuilding(phase, b.kind, x, ground);
       if (b.sign != null) {
-        s.add(Label(t(b.sign!), x, ground - (signY[b.kind] ?? 100),
+        s.add(
+          Label(
+            t(b.sign!),
+            x,
+            ground - (signY[b.kind] ?? 100),
             size: b.kind == BuildingKind.banco ? 11 : 12,
             bold: true,
             stroke: 0,
             color: b.kind == BuildingKind.banco ? 0x3a2a1d : 0x5e1f18,
             originY: 0.5,
-            depth: 4));
+            depth: 4,
+          ),
+        );
       }
       if (b.npc == null) continue;
       final def = npcs[b.npc]!;
@@ -946,8 +1044,18 @@ class WorldGame extends Game {
       _npcs.add((sprite: sprite, id: b.npc!));
     }
     if (zone.safeUntil != null) {
-      s.add(Label('${t('← Acampamento')}\n${t('Monstros →')}', zone.safeUntil! * tile - tile * 2 + tile / 2, ground - 108,
-          size: 12, bold: true, color: 0xfff7c2, strokeColor: 0x3a2410, depth: 7));
+      s.add(
+        Label(
+          '${t('← Acampamento')}\n${t('Monstros →')}',
+          zone.safeUntil! * tile - tile * 2 + tile / 2,
+          ground - 108,
+          size: 12,
+          bold: true,
+          color: 0xfff7c2,
+          strokeColor: 0x3a2410,
+          depth: 7,
+        ),
+      );
     }
   }
 
@@ -965,33 +1073,44 @@ class WorldGame extends Game {
       s.add(Sprite('hall_janela', x, ground - 86, originX: 0.5, originY: 1, depth: -18));
       // feixe de sol que entra pela janela
       final bx = x + 60;
-      final beam = s.add(Shape((c, self) {
-        final path = ui.Path()
-          ..moveTo(bx - 120, ground - 226)
-          ..lineTo(bx - 26, ground - 226)
-          ..lineTo(bx + 120, ground)
-          ..lineTo(bx - 10, ground)
-          ..close();
-        c.drawPath(path, ui.Paint()
-          ..color = rgb(0xfff0c0, 0.09 * self.alpha)
-          ..blendMode = ui.BlendMode.plus);
-      }, depth: 1));
+      final beam = s.add(
+        Shape((c, self) {
+          final path = ui.Path()
+            ..moveTo(bx - 120, ground - 226)
+            ..lineTo(bx - 26, ground - 226)
+            ..lineTo(bx + 120, ground)
+            ..lineTo(bx - 10, ground)
+            ..close();
+          c.drawPath(
+            path,
+            ui.Paint()
+              ..color = rgb(0xfff0c0, 0.09 * self.alpha)
+              ..blendMode = ui.BlendMode.plus,
+          );
+        }, depth: 1),
+      );
       s.anim(3200, (k) => beam.alpha = lerp(1, 5.5, k), ease: sineInOut, yoyo: true, repeat: -1);
     }
     // colunas e vigas de madeira
-    s.add(Shape((c, _) {
-      final ink = ui.Paint()..color = rgb(0x1b1420);
-      final wood = ui.Paint()..color = rgb(0x55341a);
-      for (var x = 0.0; x < worldW + 420; x += 420) {
-        c.drawRect(ui.Rect.fromLTWH(x - 40 - 15, top, 30, ground - top), ink);
-        c.drawRect(ui.Rect.fromLTWH(x - 40 - 13, top, 26, ground - top), wood);
-      }
-      for (final y in const [ground - 300, ground - 560]) {
-        c.drawRect(ui.Rect.fromLTWH(0, y - 2, worldW, 22), ink);
-        c.drawRect(ui.Rect.fromLTWH(0, y, worldW, 18), wood);
-      }
-    }, depth: -15));
-    _emit(Emitter('v_ponto', worldW / 2, ground - 150,
+    s.add(
+      Shape((c, _) {
+        final ink = ui.Paint()..color = rgb(0x1b1420);
+        final wood = ui.Paint()..color = rgb(0x55341a);
+        for (var x = 0.0; x < worldW + 420; x += 420) {
+          c.drawRect(ui.Rect.fromLTWH(x - 40 - 15, top, 30, ground - top), ink);
+          c.drawRect(ui.Rect.fromLTWH(x - 40 - 13, top, 26, ground - top), wood);
+        }
+        for (final y in const [ground - 300, ground - 560]) {
+          c.drawRect(ui.Rect.fromLTWH(0, y - 2, worldW, 22), ink);
+          c.drawRect(ui.Rect.fromLTWH(0, y, worldW, 18), wood);
+        }
+      }, depth: -15),
+    );
+    _emit(
+      Emitter(
+        'v_ponto',
+        worldW / 2,
+        ground - 150,
         frequency: 260 / math.max(0.01, graphics.ambient),
         lifespan: 5000,
         spawnX: Range(-worldW / 2, worldW / 2),
@@ -1003,8 +1122,9 @@ class WorldGame extends Game {
         scaleStart: 0.5,
         scaleEnd: 0.2,
         tints: const [0xfff0c0],
-        depth: 12)
-      ..fastForward(5000));
+        depth: 12,
+      )..fastForward(5000),
+    );
     s.add(TileArea('hall_piso', 0, ground, worldW, 400, depth: 2.5));
   }
 
@@ -1016,12 +1136,15 @@ class WorldGame extends Game {
     s.add(Sprite('hall_porta', door, ground, originX: 0.5, originY: 1, depth: 3));
     _glow(door, ground - 60, 0xffe9a3, 150, 4);
     s.add(Label(t('SAÍDA'), door, ground - 142, size: 12, bold: true, color: 0xffe066, strokeColor: 0x3a2410, originY: 0.5, depth: 6));
-    void tag(double x, String text) => s.add(Label(text, x, ground - 52, size: 11, bold: true, color: 0xffd34d, strokeColor: 0x3a2410, depth: 7));
+    void tag(double x, String text) =>
+        s.add(Label(text, x, ground - 52, size: 11, bold: true, color: 0xffd34d, strokeColor: 0x3a2410, depth: 7));
     final talkers = <(Sprite, List<String>)>[];
     for (final st in hallStalls.take(5)) {
       final x = st.tile * tile;
       s.add(Sprite('hall_barraca_${st.goods.name}', x, ground, originX: 0.5, originY: 1, depth: 3));
-      final seller = s.add(Sprite('${st.npc}_0', x + 56, ground - 2, originX: 0.5, originY: 1, depth: 6)..setTint(st.tint == 0xffffff ? null : st.tint));
+      final seller = s.add(
+        Sprite('${st.npc}_0', x + 56, ground - 2, originX: 0.5, originY: 1, depth: 6)..setTint(st.tint == 0xffffff ? null : st.tint),
+      );
       s.anim(600 + rnd.nextDouble() * 300, (k) => seller.y = lerp(ground - 2, ground - 5, k), yoyo: true, repeat: -1);
       tag(seller.x, st.name);
       talkers.add((seller, st.lines));
@@ -1055,17 +1178,19 @@ class WorldGame extends Game {
       _glow(x, y + 18, 0xffcf7a, 90, 4);
     }
     // varal de bandeirinhas
-    s.add(Shape((c, _) {
-      for (var x = 0.0; x < 60 * tile; x += 24) {
-        final y = ground - 240 + math.sin(x / 60) * 8;
-        final path = ui.Path()
-          ..moveTo(x, y)
-          ..lineTo(x + 16, y)
-          ..lineTo(x + 8, y + 14)
-          ..close();
-        c.drawPath(path, ui.Paint()..color = ui.Color(hexColor(bunting[(x / 24).round() % 4])));
-      }
-    }, depth: 4));
+    s.add(
+      Shape((c, _) {
+        for (var x = 0.0; x < 60 * tile; x += 24) {
+          final y = ground - 240 + math.sin(x / 60) * 8;
+          final path = ui.Path()
+            ..moveTo(x, y)
+            ..lineTo(x + 16, y)
+            ..lineTo(x + 8, y + 14)
+            ..close();
+          c.drawPath(path, ui.Paint()..color = ui.Color(hexColor(bunting[(x / 24).round() % 4])));
+        }
+      }, depth: 4),
+    );
 
     // freguesia passeando
     if (graphics.ambient > 0) {
@@ -1080,9 +1205,15 @@ class WorldGame extends Game {
 
         s.delayedCall(220, step);
         final dur = (w.$4 - w.$3) * 900;
-        s.anim(dur, (k) {
-          walker.x = lerp(w.$3 * tile, w.$4 * tile, k);
-        }, yoyo: true, hold: 1500, repeat: -1);
+        s.anim(
+          dur,
+          (k) {
+            walker.x = lerp(w.$3 * tile, w.$4 * tile, k);
+          },
+          yoyo: true,
+          hold: 1500,
+          repeat: -1,
+        );
         // vira ao chegar em cada ponta
         void turn(bool back) {
           walker.flipX = back;
@@ -1341,7 +1472,13 @@ class WorldGame extends Game {
       _comboUntil = finisher ? 0 : time + 520;
       p.slash(step);
       _share('slash', {'s': step, 'f': p.facing});
-      sfx.play(finisher ? 'thrust' : step == 0 ? 'swing0' : 'swing1');
+      sfx.play(
+        finisher
+            ? 'thrust'
+            : step == 0
+            ? 'swing0'
+            : 'swing1',
+      );
       _later(finisher ? 40 : 60, () => _swordHit(step));
     } else if (helmet.id == HelmetId.arqueiro) {
       _nextAttackAt = time + helmet.attackCooldown * state.attackCooldownMult;
@@ -1617,7 +1754,17 @@ class WorldGame extends Game {
       ..allowGravity = false
       ..ignoreOneWay = true
       ..setVelocity(math.cos(angle) * 560, math.sin(angle) * 560);
-    final proj = _Proj(sprite, body, 'gelo', damage, math.cos(angle) >= 0 ? 1 : -1, slow: slow, radius: radius, splash: splash, other: other);
+    final proj = _Proj(
+      sprite,
+      body,
+      'gelo',
+      damage,
+      math.cos(angle) >= 0 ? 1 : -1,
+      slow: slow,
+      radius: radius,
+      splash: splash,
+      other: other,
+    );
     _addProj(proj);
     _later(1200, () => _killProj(proj));
   }
@@ -1642,22 +1789,27 @@ class WorldGame extends Game {
     sfx.play('meteorFall');
     final rock = s.add(Sprite('bola_fogo', x + 160, groundY - 520, depth: 12))..setScale(2.4);
     final gen = _generation;
-    s.anim(650, (k) {
-      rock.x = lerp(x + 160, x, k);
-      rock.y = lerp(groundY - 520, groundY - 12, k);
-    }, ease: quadIn, done: () {
-      rock.destroy();
-      warn.destroy();
-      if (gen != _generation) return;
-      final boom = s.add(Sprite('bola_fogo', x, groundY - 12, depth: 12));
-      s.anim(380, (k) {
-        boom.setScale(lerp(1, radius / 9, k));
-        boom.alpha = 1 - k;
-      }, done: boom.destroy);
-      _burst(x, groundY - 12, 0xff7a1a, 26, radius);
-      sfx.play('meteor');
-      onImpact?.call();
-    });
+    s.anim(
+      650,
+      (k) {
+        rock.x = lerp(x + 160, x, k);
+        rock.y = lerp(groundY - 520, groundY - 12, k);
+      },
+      ease: quadIn,
+      done: () {
+        rock.destroy();
+        warn.destroy();
+        if (gen != _generation) return;
+        final boom = s.add(Sprite('bola_fogo', x, groundY - 12, depth: 12));
+        s.anim(380, (k) {
+          boom.setScale(lerp(1, radius / 9, k));
+          boom.alpha = 1 - k;
+        }, done: boom.destroy);
+        _burst(x, groundY - 12, 0xff7a1a, 26, radius);
+        sfx.play('meteor');
+        onImpact?.call();
+      },
+    );
   }
 
   double _groundBelow(double x, double y) {
@@ -1701,10 +1853,15 @@ class WorldGame extends Game {
   void _warCryFx(double x, double y) {
     for (var i = 0; i < 3; i++) {
       final ring = s.add(Sprite('anel', x, y - 26, depth: 12)..setTint(0xff7a5a))..setScale(0.3);
-      s.anim(420, (k) {
-        ring.setScale(lerp(0.3, 2, k));
-        ring.alpha = 1 - k;
-      }, delay: i * 120.0, done: ring.destroy);
+      s.anim(
+        420,
+        (k) {
+          ring.setScale(lerp(0.3, 2, k));
+          ring.alpha = 1 - k;
+        },
+        delay: i * 120.0,
+        done: ring.destroy,
+      );
     }
   }
 
@@ -1717,7 +1874,10 @@ class WorldGame extends Game {
     s.camera.shake(s.now, 200, 0.006);
     _share('cry', {'f': p.facing});
     _warCryFx(p.x, p.y);
-    state.message(t('Grito de Guerra: +{a}% de dano por {b}s.', {'a': jsRound(st['bonus']! * 100), 'b': jsRound(st['duration']! / 1000)}), 0xff9f8a);
+    state.message(
+      t('Grito de Guerra: +{a}% de dano por {b}s.', {'a': jsRound(st['bonus']! * 100), 'b': jsRound(st['duration']! / 1000)}),
+      0xff9f8a,
+    );
   }
 
   bool _damageArea(double x, double y, double radius, double base, double knock) {
@@ -1768,11 +1928,16 @@ class WorldGame extends Game {
       final sp = s.add(Sprite('px', x, y, depth: 13)..setTint(color));
       final tx = x + math.cos(a) * radius * floatBetween(0.6, 1);
       final ty = y + math.sin(a) * radius * floatBetween(0.6, 1);
-      s.anim(420, (k) {
-        sp.x = lerp(x, tx, k);
-        sp.y = lerp(y, ty, k);
-        sp.alpha = 1 - k;
-      }, ease: cubicOut, done: sp.destroy);
+      s.anim(
+        420,
+        (k) {
+          sp.x = lerp(x, tx, k);
+          sp.y = lerp(y, ty, k);
+          sp.alpha = 1 - k;
+        },
+        ease: cubicOut,
+        done: sp.destroy,
+      );
     }
   }
 
@@ -1790,7 +1955,17 @@ class WorldGame extends Game {
     _projectiles.remove(p);
   }
 
-  void _fireArrow(double fx, double fy, double angle, double damage, {int pierce = 0, double speed = 1, double grav = 1, int? tint, bool other = false}) {
+  void _fireArrow(
+    double fx,
+    double fy,
+    double angle,
+    double damage, {
+    int pierce = 0,
+    double speed = 1,
+    double grav = 1,
+    int? tint,
+    bool other = false,
+  }) {
     final sp = arrowSpeed * speed;
     final sprite = s.add(Sprite('flecha', fx, fy, depth: 11))..angle = radToDeg(angle);
     if (tint != null) sprite.setTint(tint);
@@ -1798,7 +1973,17 @@ class WorldGame extends Game {
       ..gravityY = arrowGravity * grav - gravity
       ..ignoreOneWay = true
       ..setVelocity(math.cos(angle) * sp, math.sin(angle) * sp);
-    final proj = _Proj(sprite, body, 'flecha', damage, math.cos(angle) >= 0 ? 1 : -1, originX: fx, originY: fy, pierce: pierce, other: other);
+    final proj = _Proj(
+      sprite,
+      body,
+      'flecha',
+      damage,
+      math.cos(angle) >= 0 ? 1 : -1,
+      originX: fx,
+      originY: fy,
+      pierce: pierce,
+      other: other,
+    );
     _addProj(proj);
     _later(2200, () => _killProj(proj));
   }
@@ -1893,22 +2078,29 @@ class WorldGame extends Game {
     sfx.play('iceHit');
     _burst(x, y, 0x8ad8ff, 12, math.max(30, radius * 0.6));
     if (radius <= 0) return;
-    final ring = s.add(Shape((c, self) {
-      final r = radius * self.x;
-      c.drawCircle(ui.Offset(x, y), r, ui.Paint()..color = rgb(0x8ad8ff, 0.18 * self.alpha));
-      c.drawCircle(
+    final ring = s.add(
+      Shape((c, self) {
+        final r = radius * self.x;
+        c.drawCircle(ui.Offset(x, y), r, ui.Paint()..color = rgb(0x8ad8ff, 0.18 * self.alpha));
+        c.drawCircle(
           ui.Offset(x, y),
           r,
           ui.Paint()
             ..style = ui.PaintingStyle.stroke
             ..strokeWidth = 3
-            ..color = rgb(0xdff4ff, 0.9 * self.alpha));
-    }, depth: 12))
-      ..x = 0.2;
-    s.anim(320, (k) {
-      ring.x = lerp(0.2, 1, k);
-      ring.alpha = 1 - k;
-    }, ease: cubicOut, done: ring.destroy);
+            ..color = rgb(0xdff4ff, 0.9 * self.alpha),
+        );
+      }, depth: 12),
+    )..x = 0.2;
+    s.anim(
+      320,
+      (k) {
+        ring.x = lerp(0.2, 1, k);
+        ring.alpha = 1 - k;
+      },
+      ease: cubicOut,
+      done: ring.destroy,
+    );
   }
 
   void _explode(_Proj ball) {
@@ -1981,7 +2173,13 @@ class WorldGame extends Game {
           r.swing(-60, -92, 90, hold: 160, ease: backOut);
         }
         r.squash(step == 1 ? 0.92 : 1.12, step == 1 ? 1.1 : 0.92);
-        sfx.play(step == 2 ? 'thrust' : step == 0 ? 'swing0' : 'swing1');
+        sfx.play(
+          step == 2
+              ? 'thrust'
+              : step == 0
+              ? 'swing0'
+              : 'swing1',
+        );
         _later(step == 2 ? 40 : 60, () {
           final at = r.position;
           _swordFx(at.x, at.y, f, step);
@@ -2194,7 +2392,9 @@ class WorldGame extends Game {
         }
       }
     } else {
-      net.registerMobs(zone.id, [for (var i = 0; i < enemies.length; i++) [i, enemies[i].def.hp, enemies[i].def.respawnMs]]);
+      net.registerMobs(zone.id, [
+        for (var i = 0; i < enemies.length; i++) [i, enemies[i].def.hp, enemies[i].def.respawnMs],
+      ]);
     }
     _mobSent.clear();
     _applyNetMode();
@@ -2383,7 +2583,8 @@ class WorldGame extends Game {
       to += 14;
     } else {
       final row = (e.y / tile).round();
-      final parts = zone.platforms.where((q) => q.oneWay ? q.y == row : (q.y - row).abs() <= 2).toList()..sort((a, c) => a.x.compareTo(c.x));
+      final parts = zone.platforms.where((q) => q.oneWay ? q.y == row : (q.y - row).abs() <= 2).toList()
+        ..sort((a, c) => a.x.compareTo(c.x));
       final here = parts.indexWhere((q) => col >= q.x && col < q.x + q.w && q.y == row);
       if (here >= 0) {
         from = parts[here].x;
@@ -2469,8 +2670,13 @@ class WorldGame extends Game {
     final lost = (state.data.gold * 0.7).floor();
     state.addGold(-lost);
     final home = _nearestVillage();
-    state.message(t('Você desmaiou e acordou {where}. Perdeu {n} moedas, 70% do que levava (as do banco ficam seguras).', {'where': home.where, 'n': lost}),
-        0xff6b6b);
+    state.message(
+      t('Você desmaiou e acordou {where}. Perdeu {n} moedas, 70% do que levava (as do banco ficam seguras).', {
+        'where': home.where,
+        'n': lost,
+      }),
+      0xff6b6b,
+    );
     player.body.stop();
     player.setDefeated();
     sfx.play('faint');
@@ -2488,9 +2694,13 @@ class WorldGame extends Game {
 
   void _fadeOut(double ms, void Function() then) {
     final gen = _generation;
-    s.anim(ms, (k) => s.camera.fade = k, done: () {
-      if (gen == _generation) then();
-    });
+    s.anim(
+      ms,
+      (k) => s.camera.fade = k,
+      done: () {
+        if (gen == _generation) then();
+      },
+    );
   }
 
   // ---------- utilidades ----------
@@ -2552,18 +2762,27 @@ class WorldGame extends Game {
   }
 
   void _floatText(double x, double y, String text, int color, double size) {
-    final lbl = s.add(Label(text, x + between(-6, 6), y, size: size, bold: true, color: color, stroke: 4, strokeColor: 0x3a2410, originY: 0.5, depth: 40));
-    s.anim(900, (k) {
-      lbl.y = y - 36 * k;
-      lbl.alpha = 1 - k;
-    }, ease: cubicOut, done: lbl.destroy);
+    final lbl = s.add(
+      Label(text, x + between(-6, 6), y, size: size, bold: true, color: color, stroke: 4, strokeColor: 0x3a2410, originY: 0.5, depth: 40),
+    );
+    s.anim(
+      900,
+      (k) {
+        lbl.y = y - 36 * k;
+        lbl.alpha = 1 - k;
+      },
+      ease: cubicOut,
+      done: lbl.destroy,
+    );
   }
 
   void travel(String to, int portal) {
     final target = getZone(to);
     if (target.phase > 0) {
       final minLevel = levelRange(target.phase)[0];
-      if (state.level + 3 < minLevel) state.message(t('Cuidado: {place} tem monstros de nível {n}+.', {'place': target.name, 'n': minLevel}), 0xff9f8a);
+      if (state.level + 3 < minLevel) {
+        state.message(t('Cuidado: {place} tem monstros de nível {n}+.', {'place': target.name, 'n': minLevel}), 0xff9f8a);
+      }
     }
     _transitioning = true;
     sfx.play('portal');
@@ -2579,7 +2798,9 @@ class WorldGame extends Game {
     final dPhase = phaseOf(dz);
     if (index == 0) return dPhase == phase ? t('← Voltar') : '← ${phaseName(dPhase)}';
     if (dPhase == phase) return t('Avançar →');
-    return area == areasPerPhase && bossPhases.contains(phase) ? t('{place} → (vença o chefe)', {'place': phaseName(dPhase)}) : '${phaseName(dPhase)} →';
+    return area == areasPerPhase && bossPhases.contains(phase)
+        ? t('{place} → (vença o chefe)', {'place': phaseName(dPhase)})
+        : '${phaseName(dPhase)} →';
   }
 
   void _usePortal(int index) {

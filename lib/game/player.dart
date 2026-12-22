@@ -342,14 +342,14 @@ class Player {
   }
 
   LocalNetState netState() => LocalNetState(
-        x: jsRound(x),
-        y: jsRound(y),
-        f: facing,
-        fr: currentFrame,
-        arm: jsRound(frontArm.angle).toDouble(),
-        h: state.data.current.name,
-        g: state.gearKey,
-      );
+    x: jsRound(x),
+    y: jsRound(y),
+    f: facing,
+    fr: currentFrame,
+    arm: jsRound(frontArm.angle).toDouble(),
+    h: state.data.current.name,
+    g: state.gearKey,
+  );
 
   void faceTowards(double worldX) {
     if ((worldX - x).abs() > 4) facing = worldX < x ? -1 : 1;
@@ -464,9 +464,11 @@ class Player {
   void ghost(int color, [double alpha = 0.5, double duration = 250]) {
     if (!graphics.trails) return;
     final parts = [backArm, bodyImg, frontArm]
-        .map((p) => Sprite(p.key, p.x, p.y, originX: p.originX, originY: p.originY)
-          ..angle = p.angle
-          ..setTint(color, TintMode.fill))
+        .map(
+          (p) => Sprite(p.key, p.x, p.y, originX: p.originX, originY: p.originY)
+            ..angle = p.angle
+            ..setTint(color, TintMode.fill),
+        )
         .toList();
     final g = s.add(Group(parts, depth: 9))
       ..x = rig.x
@@ -487,12 +489,17 @@ class Player {
       d.setScale(sc);
       final spread = dir == 0 ? between(-30, 30) : dir * between(10, 40);
       final x0 = d.x, y0 = d.y, rise = between(4, 16);
-      s.anim(between(260, 420).toDouble(), (k) {
-        d.x = x0 + spread * k;
-        d.y = y0 - rise * k;
-        d.setScale(sc * (1 + 0.8 * k));
-        d.alpha = 0.8 * (1 - k);
-      }, ease: cubicOut, done: d.destroy);
+      s.anim(
+        between(260, 420).toDouble(),
+        (k) {
+          d.x = x0 + spread * k;
+          d.y = y0 - rise * k;
+          d.setScale(sc * (1 + 0.8 * k));
+          d.alpha = 0.8 * (1 - k);
+        },
+        ease: cubicOut,
+        done: d.destroy,
+      );
     }
   }
 
@@ -520,4 +527,3 @@ class Player {
     }
   }
 }
-

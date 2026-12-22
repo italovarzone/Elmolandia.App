@@ -4,9 +4,12 @@ const Map<String, String> esDict = {
   'Guerreiro': 'Guerrero',
   'Arqueiro': 'Arquero',
   'Mago': 'Mago',
-  'Luta de perto com espada, aguenta muito dano e derruba grupos com a Investida e o Giro de Aço.': 'Lucha de cerca con espada, aguanta mucho daño y derriba grupos con la Embestida y el Giro de Acero.',
-  'Ataca de longe com flechas que fazem curva, é o mais rápido e cobre a tela com o Leque e a Chuva de Flechas.': 'Ataca de lejos con flechas que hacen curva, es el más rápido y cubre la pantalla con el Abanico y la Lluvia de Flechas.',
-  'Lança bolas de fogo e magias em área. Frágil, mas causa o maior dano quando tem mana sobrando.': 'Lanza bolas de fuego y hechizos de área. Frágil, pero causa el mayor daño mientras le sobra maná.',
+  'Luta de perto com espada, aguenta muito dano e derruba grupos com a Investida e o Giro de Aço.':
+      'Lucha de cerca con espada, aguanta mucho daño y derriba grupos con la Embestida y el Giro de Acero.',
+  'Ataca de longe com flechas que fazem curva, é o mais rápido e cobre a tela com o Leque e a Chuva de Flechas.':
+      'Ataca de lejos con flechas que hacen curva, es el más rápido y cubre la pantalla con el Abanico y la Lluvia de Flechas.',
+  'Lança bolas de fogo e magias em área. Frágil, mas causa o maior dano quando tem mana sobrando.':
+      'Lanza bolas de fuego y hechizos de área. Frágil, pero causa el mayor daño mientras le sobra maná.',
   'Algo deu errado. Tente de novo.': 'Algo salió mal. Inténtalo de nuevo.',
   'usuário': 'usuario',
   'Usuário': 'Usuario',
@@ -54,7 +57,8 @@ const Map<String, String> esDict = {
   '‹ Voltar': '‹ Volver',
   'Continuar': 'Continuar',
   'Sair e voltar ao login': 'Salir al inicio de sesión',
-  'Personagem e classe ficam fixos nesta sessão. Para jogar com outro, saia e entre de novo: você volta ao ponto onde parou.': 'Personaje y clase quedan fijos en esta sesión. Para jugar con otro, sal y vuelve a entrar: regresas al punto donde te quedaste.',
+  'Personagem e classe ficam fixos nesta sessão. Para jogar com outro, saia e entre de novo: você volta ao ponto onde parou.':
+      'Personaje y clase quedan fijos en esta sesión. Para jugar con otro, sal y vuelve a entrar: regresas al punto donde te quedaste.',
   'Opções': 'Opciones',
   'Fechar': 'Cerrar',
   'Geral': 'General',
@@ -89,7 +93,8 @@ const Map<String, String> esDict = {
   'Idioma': 'Idioma',
   'Trocar o idioma': 'Cambiar el idioma',
   'Trocar': 'Cambiar',
-  'Para trocar o idioma, o jogo recarrega e volta ao login. Seu progresso fica salvo.': 'Para cambiar el idioma, el juego se recarga y vuelve al inicio de sesión. Tu progreso queda guardado.',
+  'Para trocar o idioma, o jogo recarrega e volta ao login. Seu progresso fica salvo.':
+      'Para cambiar el idioma, el juego se recarga y vuelve al inicio de sesión. Tu progreso queda guardado.',
   'Clara': 'Clara',
   'Rosada': 'Rosada',
   'Morena clara': 'Morena clara',
@@ -183,12 +188,15 @@ const Map<String, String> esDict = {
   'Segure J ou o botão do mouse para atacar sem parar.': 'Mantén J o el botón del ratón para atacar sin parar.',
   'Shift desvia: por um instante, nada te acerta.': 'Shift esquiva: por un instante, nada te golpea.',
   'Moedas no banco não se perdem quando você desmaia.': 'Las monedas del banco no se pierden al desmayarte.',
-  'Cada lugar começa num acampamento seguro, com banco, mercado e açougue.': 'Cada lugar empieza en un campamento seguro, con banco, mercado y carnicería.',
-  'A Capitã Iara tem missões em toda vila e acampamento (ou pelo botão Missões).': 'La Capitana Iara tiene misiones en cada aldea y campamento (o con el botón Misiones).',
+  'Cada lugar começa num acampamento seguro, com banco, mercado e açougue.':
+      'Cada lugar empieza en un campamento seguro, con banco, mercado y carnicería.',
+  'A Capitã Iara tem missões em toda vila e acampamento (ou pelo botão Missões).':
+      'La Capitana Iara tiene misiones en cada aldea y campamento (o con el botón Misiones).',
   'Vestir as 5 peças do mesmo kit dá +10% de dano e de vida.': 'Vestir las 5 piezas del mismo conjunto da +10% de daño y de vida.',
   'Ajudar alguém a derrubar um monstro também conta na sua missão.': 'Ayudar a derribar a un monstruo también cuenta para tu misión.',
   'Desmaiou? Você acorda no acampamento mais próximo.': '¿Te desmayaste? Despiertas en el campamento más cercano.',
-  'Aperte E para falar com o pessoal da vila e para entrar nos portais.': 'Pulsa E para hablar con los aldeanos y para entrar en los portales.',
+  'Aperte E para falar com o pessoal da vila e para entrar nos portais.':
+      'Pulsa E para hablar con los aldeanos y para entrar en los portales.',
   'Comida do açougue recupera vida; poções azuis, mana.': 'La comida de la carnicería recupera vida; las pociones azules, maná.',
   'Pule na hora em que o Golem cai para escapar da onda de choque.': 'Salta justo cuando el Gólem caiga para escapar de la onda de choque.',
   'Alguns portais ficam no alto: procure o caminho de tábuas.': 'Algunos portales están en lo alto: busca el camino de tablas.',
@@ -199,14 +207,18 @@ const Map<String, String> esDict = {
   'Gire o celular': 'Gira el móvil',
   'O jogo é na horizontal.': 'El juego es en horizontal.',
   'Carregando o jogo': 'Cargando el juego',
-  'A versão {version} está disponível. Seu progresso fica salvo; depois é só entrar de novo.': 'La versión {version} está disponible. Tu progreso queda guardado; luego solo vuelve a entrar.',
+  'A versão {version} está disponível. Seu progresso fica salvo; depois é só entrar de novo.':
+      'La versión {version} está disponible. Tu progreso queda guardado; luego solo vuelve a entrar.',
   'Nova versão': 'Nueva versión',
   'Atualizar': 'Actualizar',
   'Depois': 'Después',
-  'Atualizando em {n} s. Seu progresso fica salvo; depois é só entrar de novo.': 'Actualizando en {n} s. Tu progreso queda guardado; luego solo vuelve a entrar.',
-  'A versão nova ainda está chegando. Tente de novo em instantes.': 'La versión nueva todavía está llegando. Inténtalo de nuevo en unos instantes.',
+  'Atualizando em {n} s. Seu progresso fica salvo; depois é só entrar de novo.':
+      'Actualizando en {n} s. Tu progreso queda guardado; luego solo vuelve a entrar.',
+  'A versão nova ainda está chegando. Tente de novo em instantes.':
+      'La versión nueva todavía está llegando. Inténtalo de nuevo en unos instantes.',
   'Atualização obrigatória': 'Actualización obligatoria',
-  'Esta versão ({version}) não pode mais jogar. A atual é a {current}.': 'Esta versión ({version}) ya no puede jugar. La actual es la {current}.',
+  'Esta versão ({version}) não pode mais jogar. A atual é a {current}.':
+      'Esta versión ({version}) ya no puede jugar. La actual es la {current}.',
   'Atualizar agora': 'Actualizar ahora',
   'Log de Atualização': 'Registro de Actualizaciones',
   'Versão atual: v{version}': 'Versión actual: v{version}',
@@ -263,14 +275,16 @@ const Map<String, String> esDict = {
   'Shorts Forrados de Urso Branco': 'Pantalones Forrados de Oso Blanco',
   'Botas Pisa-Geada': 'Botas Pisaescarcha',
   'Kit da Brasa de Dragão': 'Conjunto de la Brasa de Dragón',
-  'Feito com as escamas que um dragão deixou para trás. Ainda está quente.': 'Hecho con las escamas que dejó un dragón. Todavía está caliente.',
+  'Feito com as escamas que um dragão deixou para trás. Ainda está quente.':
+      'Hecho con las escamas que dejó un dragón. Todavía está caliente.',
   'Lâmina Fôlego de Dragão': 'Hoja Aliento de Dragón',
   'Elmo Chifre de Wyrm': 'Yelmo Cuerno de Sierpe',
   'Peitoral de Escamas Ígneas': 'Peto de Escamas Ígneas',
   'Shorts de Couro Chamuscado': 'Pantalones de Cuero Chamuscado',
   'Botas Rastro de Brasa': 'Botas Rastro de Brasa',
   'Kit do Titã Ancestral': 'Conjunto del Titán Ancestral',
-  'Usado por um gigante que segurava o céu. Ajustado para heróis normais.': 'Lo usó un gigante que sostenía el cielo. Ajustado para héroes normales.',
+  'Usado por um gigante que segurava o céu. Ajustado para heróis normais.':
+      'Lo usó un gigante que sostenía el cielo. Ajustado para héroes normales.',
   'Espadão do Titã': 'Mandoble del Titán',
   'Elmo dos Mil Combates': 'Yelmo de Mil Combates',
   'Couraça Ancestral': 'Coraza Ancestral',
@@ -284,7 +298,8 @@ const Map<String, String> esDict = {
   'Shorts Heroicos Inabaláveis': 'Pantalones Heroicos Inquebrantables',
   'Botas do Caminho Eterno': 'Botas del Camino Eterno',
   'Kit do Caçador Aprendiz': 'Conjunto del Cazador Aprendiz',
-  'Tudo o que um aprendiz precisa para não errar o primeiro coelho.': 'Todo lo que un aprendiz necesita para no fallar con el primer conejo.',
+  'Tudo o que um aprendiz precisa para não errar o primeiro coelho.':
+      'Todo lo que un aprendiz necesita para no fallar con el primer conejo.',
   'Arco de Galho Verde': 'Arco de Rama Verde',
   'Capuz de Feltro': 'Capucha de Fieltro',
   'Colete de Caça Remendado': 'Chaleco de Caza Remendado',
@@ -446,7 +461,8 @@ const Map<String, String> esDict = {
   'Pernil Assado': 'Pernil Asado',
   'Um pernil inteiro. Restaura metade da vida máxima.': 'Un pernil entero. Restaura la mitad de la vida máxima.',
   'Ensopado do Joaquim': 'Guiso de Joaquim',
-  'A receita secreta do açougueiro. Restaura toda a vida e um quarto da mana.': 'La receta secreta del carnicero. Restaura toda la vida y una cuarta parte del maná.',
+  'A receita secreta do açougueiro. Restaura toda a vida e um quarto da mana.':
+      'La receta secreta del carnicero. Restaura toda la vida y una cuarta parte del maná.',
   'Gel de Gosma': 'Gel de Limo',
   'Material grudento. O mercador compra.': 'Material pegajoso. El mercader lo compra.',
   'Casca de Besouro': 'Caparazón de Escarabajo',
@@ -508,18 +524,26 @@ const Map<String, String> esDict = {
   'Mente': 'Mente',
   'Chama Viva': 'Llama Viva',
   'Chama': 'Llama',
-  'Avança com a espada à frente, causando {a} do ataque em quem atravessar. Recarga {b}.': 'Avanza con la espada al frente, causando {a} del ataque a quien atraviese. Recarga {b}.',
-  'Gira a espada {a} vezes ao redor do corpo; cada volta causa {b} do ataque. Recarga {c}.': 'Gira la espada {a} veces alrededor del cuerpo; cada vuelta causa {b} del ataque. Recarga {c}.',
+  'Avança com a espada à frente, causando {a} do ataque em quem atravessar. Recarga {b}.':
+      'Avanza con la espada al frente, causando {a} del ataque a quien atraviese. Recarga {b}.',
+  'Gira a espada {a} vezes ao redor do corpo; cada volta causa {b} do ataque. Recarga {c}.':
+      'Gira la espada {a} veces alrededor del cuerpo; cada vuelta causa {b} del ataque. Recarga {c}.',
   'Por {a}: +{b} de dano e −{c} de dano recebido. Recarga {d}.': 'Durante {a}: +{b} de daño y −{c} de daño recibido. Recarga {d}.',
   'Recebe {a} menos dano enquanto usa o Elmo de Ferro.': 'Recibe {a} menos de daño mientras usa el Yelmo de Hierro.',
-  'Recupera vida igual a {a}% do dano causado, até {b} da vida máxima por segundo.': 'Recupera vida igual al {a}% del daño causado, hasta el {b} de la vida máxima por segundo.',
-  'Salta para trás disparando {a} flechas em leque, cada uma com {b} do ataque. Recarga {c}.': 'Salta hacia atrás disparando {a} flechas en abanico, cada una con {b} del ataque. Recarga {c}.',
-  'Flecha rápida e reta que atravessa até {a} inimigos, com {b} do ataque. Recarga {c}.': 'Flecha rápida y recta que atraviesa hasta {a} enemigos, con {b} del ataque. Recarga {c}.',
-  '{a} flechas caem do céu no ponto mirado, cada uma com {b} do ataque. Recarga {c}.': '{a} flechas caen del cielo en el punto apuntado, cada una con {b} del ataque. Recarga {c}.',
+  'Recupera vida igual a {a}% do dano causado, até {b} da vida máxima por segundo.':
+      'Recupera vida igual al {a}% del daño causado, hasta el {b} de la vida máxima por segundo.',
+  'Salta para trás disparando {a} flechas em leque, cada uma com {b} do ataque. Recarga {c}.':
+      'Salta hacia atrás disparando {a} flechas en abanico, cada una con {b} del ataque. Recarga {c}.',
+  'Flecha rápida e reta que atravessa até {a} inimigos, com {b} do ataque. Recarga {c}.':
+      'Flecha rápida y recta que atraviesa hasta {a} enemigos, con {b} del ataque. Recarga {c}.',
+  '{a} flechas caem do céu no ponto mirado, cada uma com {b} do ataque. Recarga {c}.':
+      '{a} flechas caen del cielo en el punto apuntado, cada una con {b} del ataque. Recarga {c}.',
   '+{a} de chance de crítico enquanto usa o Capuz da Floresta.': '+{a} de probabilidad de crítico mientras usa la Capucha del Bosque.',
   '+{a} de velocidade e esquiva {b} mais rápida de recarregar.': '+{a} de velocidad y esquiva {b} más rápida de recargar.',
-  'Explosão ao redor do mago com {a}px de raio e {b} do ataque. Recarga {c}.': 'Explosión alrededor del mago con {a}px de radio y {b} del ataque. Recarga {c}.',
-  'Um meteoro cai no ponto mirado: {a} do ataque num raio de {b}px. Recarga {c}.': 'Un meteoro cae en el punto apuntado: {a} del ataque en un radio de {b}px. Recarga {c}.',
+  'Explosão ao redor do mago com {a}px de raio e {b} do ataque. Recarga {c}.':
+      'Explosión alrededor del mago con {a}px de radio y {b} del ataque. Recarga {c}.',
+  'Um meteoro cai no ponto mirado: {a} do ataque num raio de {b}px. Recarga {c}.':
+      'Un meteoro cae en el punto apuntado: {a} del ataque en un radio de {b}px. Recarga {c}.',
   '+{a} de regeneração de mana e poderes custam {b} menos.': '+{a} de regeneración de maná y los poderes cuestan {b} menos.',
   'Bola de fogo com +{a}px de explosão e +{b} de dano.': 'Bola de fuego con +{a}px de explosión y +{b} de daño.',
   'Campos Verdes': 'Campos Verdes',
@@ -606,27 +630,35 @@ const Map<String, String> esDict = {
   'Banqueira': 'Banquera',
   'Abrir o cofre': 'Abrir la cámara',
   'Boa tarde, jovem. Sou Aurélia. Por trinta anos cuidei do tesouro do rei... até o dia em que o rei sumiu, levando metade dele junto.': 'Buenas tardes, joven. Soy Aurélia. Durante treinta años cuidé del tesoro del rey... hasta el día en que el rey desapareció, llevándose la mitad.',
-  'Desde então guardo o que é dos outros com mais zelo do que ele guardava o que era dele. Este cofre nunca foi arrombado. Nem uma vez.': 'Desde entonces guardo lo ajeno con más celo del que él guardaba lo suyo. Esta cámara nunca ha sido forzada. Ni una vez.',
+  'Desde então guardo o que é dos outros com mais zelo do que ele guardava o que era dele. Este cofre nunca foi arrombado. Nem uma vez.':
+      'Desde entonces guardo lo ajeno con más celo del que él guardaba lo suyo. Esta cámara nunca ha sido forzada. Ni una vez.',
   'Um conselho de quem já viu muito herói voltar de bolso vazio: quem desmaia lá fora perde setenta por cento das moedas que carrega.': 'Un consejo de quien ha visto a muchos héroes volver con los bolsillos vacíos: quien se desmaya ahí fuera pierde el setenta por ciento de las monedas que lleva.',
-  'O que fica aqui comigo, moedas ou itens, não se perde nunca. E o mesmo cofre te espera em toda vila e em todo acampamento.': 'Lo que se queda aquí conmigo, monedas u objetos, nunca se pierde. Y la misma cámara te espera en cada aldea y campamento.',
+  'O que fica aqui comigo, moedas ou itens, não se perde nunca. E o mesmo cofre te espera em toda vila e em todo acampamento.':
+      'Lo que se queda aquí conmigo, monedas u objetos, nunca se pierde. Y la misma cámara te espera en cada aldea y campamento.',
   'Açougueiro': 'Carnicero',
   'Ver a comida': 'Ver la comida',
   'Opa! Joaquim, açougueiro. Antigamente eu era caçador, sabe? Até que um javali me ensinou que é melhor ficar do lado de cá do balcão.': '¡Hola! Joaquim, carnicero. Antes era cazador, ¿sabes? Hasta que un jabalí me enseñó que es mejor quedarse de este lado del mostrador.',
   'Hoje eu cozinho pra quem vai lá fora. Barriga vazia não segura espada, não puxa arco e não conjura nem faísca!': 'Hoy cocino para quienes salen ahí fuera. ¡Con la barriga vacía no se sostiene una espada, no se tensa un arco ni se conjura ni una chispa!',
-  'Comida daqui recupera a vida. Leva umas na mochila e põe nos atalhos: na hora do aperto, é só apertar 1 ou 2.': 'La comida de aquí recupera la vida. Lleva algo en la mochila y ponlo en los atajos: en un apuro, solo pulsa 1 o 2.',
+  'Comida daqui recupera a vida. Leva umas na mochila e põe nos atalhos: na hora do aperto, é só apertar 1 ou 2.':
+      'La comida de aquí recupera la vida. Lleva algo en la mochila y ponlo en los atajos: en un apuro, solo pulsa 1 o 2.',
   'E não liga pro cheiro, não. É receita de família!': 'Y no hagas caso del olor. ¡Es receta de familia!',
   'Feirante': 'Feriante',
   'Ver a banca': 'Ver el puesto',
-  'Chega mais, freguês! Sou Dona Zefa. Nasci embaixo de uma barraca de fruta e, se Deus quiser, é embaixo de uma que eu vou ficar.': '¡Acércate, cliente! Soy Doña Zefa. Nací bajo un puesto de fruta y, si Dios quiere, bajo uno me quedaré.',
-  'Este é o Mercadão dos Moradores. Tem porta em toda vila, mas o salão é um só: entrou por qualquer lugar, chegou aqui.': 'Este es el Gran Mercado de los Vecinos. Hay puerta en cada aldea, pero el salón es uno solo: entres por donde entres, llegas aquí.',
-  'As outras barracas são do pessoal daqui. Esta aqui é de vocês: ponha o que quiser à venda, com o seu preço e o seu estoque.': 'Los otros puestos son de la gente de aquí. Este es vuestro: pon a la venta lo que quieras, con tu precio y tus existencias.',
+  'Chega mais, freguês! Sou Dona Zefa. Nasci embaixo de uma barraca de fruta e, se Deus quiser, é embaixo de uma que eu vou ficar.':
+      '¡Acércate, cliente! Soy Doña Zefa. Nací bajo un puesto de fruta y, si Dios quiere, bajo uno me quedaré.',
+  'Este é o Mercadão dos Moradores. Tem porta em toda vila, mas o salão é um só: entrou por qualquer lugar, chegou aqui.':
+      'Este es el Gran Mercado de los Vecinos. Hay puerta en cada aldea, pero el salón es uno solo: entres por donde entres, llegas aquí.',
+  'As outras barracas são do pessoal daqui. Esta aqui é de vocês: ponha o que quiser à venda, com o seu preço e o seu estoque.':
+      'Los otros puestos son de la gente de aquí. Este es vuestro: pon a la venta lo que quieras, con tu precio y tus existencias.',
   'Fica uma semana na banca. Vendeu, as moedas vão para o seu bolso, mesmo se você estiver longe. Não vendeu, eu devolvo tudo direitinho.': 'Se queda una semana en el puesto. Si se vende, las monedas van a tu bolsillo, aunque estés lejos. Si no, te lo devuelvo todo tal cual.',
   'Capitã da Guarda': 'Capitana de la Guardia',
   'Ver as missões': 'Ver las misiones',
   'Alto lá! Capitã Iara, da Guarda do Elmo. Desde que os golens acordaram nas montanhas, os monstros descem para as estradas e nenhuma vila dorme tranquila.': '¡Alto ahí! Capitana Iara, de la Guardia del Yelmo. Desde que los gólems despertaron en las montañas, los monstruos bajan a los caminos y ninguna aldea duerme tranquila.',
-  'Minha guarda é pequena e o caminho é longo, do gramado até o vulcão. Por isso dou trabalho a quem tem coragem.': 'Mi guardia es pequeña y el camino es largo, de la pradera al volcán. Por eso doy trabajo a quien tiene valor.',
+  'Minha guarda é pequena e o caminho é longo, do gramado até o vulcão. Por isso dou trabalho a quem tem coragem.':
+      'Mi guardia es pequeña y el camino es largo, de la pradera al volcán. Por eso doy trabajo a quien tiene valor.',
   'Trabalho nunca falta: quanto mais tempo você fica num lugar, mais pedidos chegam, de caçadas a encomendas e recados. Cumpriu, receba moedas, experiência e às vezes uns presentes.': 'Nunca falta trabajo: cuanto más tiempo pasas en un lugar, más encargos llegan, de cacerías a pedidos y recados. Cumple y recibe monedas, experiencia y a veces algún regalo.',
-  'Você me encontra em toda vila e acampamento. E no meio da estrada, o botão Missões mostra como você está indo. Boa sorte, aventureiro.': 'Me encontrarás en cada aldea y campamento. Y en medio del camino, el botón Misiones muestra cómo te va. Buena suerte, aventurero.',
+  'Você me encontra em toda vila e acampamento. E no meio da estrada, o botão Missões mostra como você está indo. Boa sorte, aventureiro.':
+      'Me encontrarás en cada aldea y campamento. Y en medio del camino, el botón Misiones muestra cómo te va. Buena suerte, aventurero.',
   'clique, E ou Espaço para seguir': 'clic, E o Espacio para seguir',
   'Continuar ▸': 'Continuar ▸',
   'Conversa com {name}': 'Conversación con {name}',
@@ -648,7 +680,8 @@ const Map<String, String> esDict = {
   '✓ confirmado': '✓ confirmado',
   'Moedas': 'Monedas',
   'Sua mochila': 'Tu mochila',
-  'Mudou a oferta, as confirmações caem. A troca fecha quando os dois confirmam.': 'Si cambia la oferta, las confirmaciones se anulan. El intercambio se cierra cuando ambos confirman.',
+  'Mudou a oferta, as confirmações caem. A troca fecha quando os dois confirmam.':
+      'Si cambia la oferta, las confirmaciones se anulan. El intercambio se cierra cuando ambos confirman.',
   'Esperando o outro...': 'Esperando al otro...',
   'Confirmar troca': 'Confirmar intercambio',
   'Cancelar': 'Cancelar',
@@ -675,10 +708,13 @@ const Map<String, String> esDict = {
   'Depositar tudo': 'Depositar todo',
   'Sacar tudo': 'Retirar todo',
   'Banco do Elmo · Dona Aurélia': 'Banco del Yelmo · Doña Aurélia',
-  '"Aqui suas moedas e itens ficam seguros, mesmo se você desmaiar lá fora."': '"Aquí tus monedas y objetos están seguros, aunque te desmayes ahí fuera."',
-  'Clique num item para passar a pilha para o outro lado. Arraste para escolher o slot.': 'Haz clic en un objeto para pasar la pila al otro lado. Arrastra para elegir el espacio.',
+  '"Aqui suas moedas e itens ficam seguros, mesmo se você desmaiar lá fora."':
+      '"Aquí tus monedas y objetos están seguros, aunque te desmayes ahí fuera."',
+  'Clique num item para passar a pilha para o outro lado. Arraste para escolher o slot.':
+      'Haz clic en un objeto para pasar la pila al otro lado. Arrastra para elegir el espacio.',
   ' · você é Nv {n}': ' · eres Nv {n}',
-  'Comprou {name}. É do {cls}: guarde no banco ou use com essa classe.': 'Compraste {name}. Es del {cls}: guárdalo en el banco o úsalo con esa clase.',
+  'Comprou {name}. É do {cls}: guarde no banco ou use com essa classe.':
+      'Compraste {name}. Es del {cls}: guárdalo en el banco o úsalo con esa clase.',
   'Comprou {name}! Vista pelo botão Equipamento.': '¡Compraste {name}! Póntelo con el botón Equipo.',
   'Comprou {name}. Dá para vestir no nível {n}.': 'Compraste {name}. Podrás ponértelo en el nivel {n}.',
   '{name} (já tem)': '{name} (ya lo tienes)',
@@ -754,7 +790,8 @@ const Map<String, String> esDict = {
   'Comprar': 'Comprar',
   'Nada com esse nome.': 'Nada con ese nombre.',
   'A banca está vazia. Que tal ser o primeiro a vender?': 'El puesto está vacío. ¿Qué tal ser el primero en vender?',
-  'Sua mochila está vazia. Peças vestidas precisam ser tiradas antes de vender.': 'Tu mochila está vacía. Las piezas puestas deben quitarse antes de vender.',
+  'Sua mochila está vazia. Peças vestidas precisam ser tiradas antes de vender.':
+      'Tu mochila está vacía. Las piezas puestas deben quitarse antes de vender.',
   'Escolha um item da mochila para anunciar.': 'Elige un objeto de la mochila para anunciar.',
   'Estoque': 'Existencias',
   'Preço por unidade': 'Precio por unidad',
@@ -830,13 +867,16 @@ const Map<String, String> esDict = {
   'Tirar (vai para a mochila)': 'Quitar (va a la mochila)',
   'Nada vestido aqui.': 'Nada puesto aquí.',
   'Na mochila:': 'En la mochila:',
-  'Nenhuma peça para este slot na mochila. Compre nos mercadinhos dos acampamentos.': 'Ninguna pieza para este espacio en la mochila. Cómpralas en los mercados de los campamentos.',
+  'Nenhuma peça para este slot na mochila. Compre nos mercadinhos dos acampamentos.':
+      'Ninguna pieza para este espacio en la mochila. Cómpralas en los mercados de los campamentos.',
   'Clique num slot para vestir ou tirar uma peça.': 'Haz clic en un espacio para ponerte o quitarte una pieza.',
   'Sem bônus de equipamento.': 'Sin bonificación de equipo.',
-  'Cada peça é vendida no mercadinho do acampamento de um lugar (passe o mouse para ver qual).': 'Cada pieza se vende en el mercado de un campamento (pasa el ratón para ver cuál).',
+  'Cada peça é vendida no mercadinho do acampamento de um lugar (passe o mouse para ver qual).':
+      'Cada pieza se vende en el mercado de un campamento (pasa el ratón para ver cuál).',
   'Só consumíveis podem ir para o atalho.': 'Solo los consumibles pueden ir al atajo.',
   'Atalhos (arraste um consumível):': 'Atajos (arrastra un consumible):',
-  'Clique num item para ver os detalhes. Arraste para mover ou juntar pilhas.': 'Haz clic en un objeto para ver los detalles. Arrastra para mover o juntar pilas.',
+  'Clique num item para ver os detalhes. Arraste para mover ou juntar pilhas.':
+      'Haz clic en un objeto para ver los detalles. Arrastra para mover o juntar pilas.',
   'Usar': 'Usar',
   'Largar no chão': 'Soltar en el suelo',
   'Descartar': 'Descartar',
@@ -850,11 +890,13 @@ const Map<String, String> esDict = {
   'Velocidade': 'Velocidad',
   '+2% de velocidade (andando e correndo) e pulo um pouco mais alto': '+2% de velocidad (andando y corriendo) y salto un poco más alto',
   'Agilidade': 'Agilidad',
-  'Ataques 3% mais rápidos, +0,5% de crítico e esquiva recarrega mais rápido': 'Ataques un 3% más rápidos, +0,5% de crítico y la esquiva se recarga antes',
+  'Ataques 3% mais rápidos, +0,5% de crítico e esquiva recarrega mais rápido':
+      'Ataques un 3% más rápidos, +0,5% de crítico y la esquiva se recarga antes',
   'Força': 'Fuerza',
   '+4% de dano em todos os ataques e poderes': '+4% de daño en todos los ataques y poderes',
   'Defesa': 'Defensa',
-  'Reduz o dano recebido, e cada ponto rende um pouco menos que o anterior: 10 pontos, -14%; 30 pontos, -33%; 60 pontos, -50%': 'Reduce el daño recibido, y cada punto rinde un poco menos que el anterior: 10 puntos, -14%; 30 puntos, -33%; 60 puntos, -50%',
+  'Reduz o dano recebido, e cada ponto rende um pouco menos que o anterior: 10 pontos, -14%; 30 pontos, -33%; 60 pontos, -50%':
+      'Reduce el daño recibido, y cada punto rinde un poco menos que el anterior: 10 puntos, -14%; 30 puntos, -33%; 60 puntos, -50%',
   'Caçada': 'Cacería',
   'Caçada dupla': 'Cacería doble',
   'Limpeza': 'Limpieza',
@@ -877,21 +919,29 @@ const Map<String, String> esDict = {
   'Abandonar': 'Abandonar',
   'Nenhuma missão ativa. Aceite uma abaixo.': 'Ninguna misión activa. Acepta una abajo.',
   'Disponíveis': 'Disponibles',
-  'Nada por enquanto. Fique por aqui: novas missões aparecem com o tempo.': 'Nada por ahora. Quédate por aquí: aparecen nuevas misiones con el tiempo.',
+  'Nada por enquanto. Fique por aqui: novas missões aparecem com o tempo.':
+      'Nada por ahora. Quédate por aquí: aparecen nuevas misiones con el tiempo.',
   'Caçada: {name}': 'Cacería: {name}',
   'Recompensa por {name}': 'Recompensa por {name}',
   'Fora daqui, {name}!': '¡Fuera de aquí, {name}!',
-  'Monstros do tipo {name} estão atacando quem passa por {place}. Derrote {n} deles.': 'Monstruos del tipo {name} atacan a quien pasa por {place}. Derrota a {n}.',
+  'Monstros do tipo {name} estão atacando quem passa por {place}. Derrote {n} deles.':
+      'Monstruos del tipo {name} atacan a quien pasa por {place}. Derrota a {n}.',
   'Um viajante pagou para tirar {name} do caminho. Derrote {n}.': 'Un viajero pagó para quitar a {name} del camino. Derrota a {n}.',
-  '{a} e {b} estão tomando conta de {place}. Derrote {n} deles, de qualquer um dos dois.': '{a} y {b} se están apoderando de {place}. Derrota a {n}, de cualquiera de los dos.',
+  '{a} e {b} estão tomando conta de {place}. Derrote {n} deles, de qualquer um dos dois.':
+      '{a} y {b} se están apoderando de {place}. Derrota a {n}, de cualquiera de los dos.',
   'Limpeza de {place}': 'Limpieza de {place}',
-  'Mostre que {place} é seguro: derrote {n} monstros quaisquer daqui.': 'Demuestra que {place} es seguro: derrota a {n} monstruos cualesquiera de aquí.',
+  'Mostre que {place} é seguro: derrote {n} monstros quaisquer daqui.':
+      'Demuestra que {place} es seguro: derrota a {n} monstruos cualesquiera de aquí.',
   'Precisam de {n} × {item}. Esse material cai de {name} em {place}.': 'Se necesitan {n} × {item}. Este material cae de {name} en {place}.',
   'Derrube {name}': 'Derriba a {name}',
-  '{name} domina o fim de {place}. Derrote-o (ajudar outro jogador também vale).': '{name} domina el final de {place}. Derrótalo (ayudar a otro jugador también vale).',
-  'Recolha {n} moedas dos monstros que caírem. A bolsa é sua, e a guarda ainda paga um extra.': 'Recoge {n} monedas de los monstruos que caigan. La bolsa es tuya, y la guardia paga un extra.',
-  'Derrote {n} monstros de {place} seguidos sem levar nenhum golpe. Apanhou, a contagem zera.': 'Derrota a {n} monstruos de {place} seguidos sin recibir ningún golpe. Si te golpean, la cuenta vuelve a cero.',
-  'Leve um recado até o portal do fim de {place}. Basta chegar ao último trecho do caminho.': 'Lleva un recado hasta el portal del final de {place}. Basta con llegar al último tramo del camino.',
+  '{name} domina o fim de {place}. Derrote-o (ajudar outro jogador também vale).':
+      '{name} domina el final de {place}. Derrótalo (ayudar a otro jugador también vale).',
+  'Recolha {n} moedas dos monstros que caírem. A bolsa é sua, e a guarda ainda paga um extra.':
+      'Recoge {n} monedas de los monstruos que caigan. La bolsa es tuya, y la guardia paga un extra.',
+  'Derrote {n} monstros de {place} seguidos sem levar nenhum golpe. Apanhou, a contagem zera.':
+      'Derrota a {n} monstruos de {place} seguidos sin recibir ningún golpe. Si te golpean, la cuenta vuelve a cero.',
+  'Leve um recado até o portal do fim de {place}. Basta chegar ao último trecho do caminho.':
+      'Lleva un recado hasta el portal del final de {place}. Basta con llegar al último tramo del camino.',
   'Praga dupla': 'Plaga doble',
   'Estrada segura': 'Camino seguro',
   'Batida da guarda': 'Batida de la guardia',
@@ -1005,16 +1055,19 @@ const Map<String, String> esDict = {
   '{name} foi derrotado! Ele vai se reerguer em 1 minuto.': '¡{name} fue derrotado! Se levantará en 1 minuto.',
   '{who} derrotou {name}!': '¡{who} derrotó a {name}!',
   'Você caiu! -{n} de vida.': '¡Te caíste! -{n} de vida.',
-  'Você desmaiou e acordou {where}. Perdeu {n} moedas, 70% do que levava (as do banco ficam seguras).': 'Te desmayaste y despertaste {where}. Perdiste {n} monedas, el 70% de lo que llevabas (las del banco están seguras).',
+  'Você desmaiou e acordou {where}. Perdeu {n} moedas, 70% do que levava (as do banco ficam seguras).':
+      'Te desmayaste y despertaste {where}. Perdiste {n} monedas, el 70% de lo que llevabas (las del banco están seguras).',
   'no acampamento de {place}': 'en el campamento de {place}',
-  'Atalho {n} vazio. Arraste um consumível para ele no inventário (I).': 'Atajo {n} vacío. Arrastra un consumible a él en el inventario (I).',
+  'Atalho {n} vazio. Arraste um consumível para ele no inventário (I).':
+      'Atajo {n} vacío. Arrastra un consumible a él en el inventario (I).',
   'NÍVEL {n}!': '¡NIVEL {n}!',
   '{name} subiu para o nível {n}! Vida e mana restauradas.': '¡{name} subió al nivel {n}! Vida y maná restaurados.',
   'Cuidado: {place} tem monstros de nível {n}+.': 'Cuidado: {place} tiene monstruos de nivel {n}+.',
   '{place} (fim da jornada!) →': '{place} (¡fin del viaje!) →',
   '{place} → (vença o chefe)': '{place} → (vence al jefe)',
   'O portal está selado. Derrote {name} para seguir em frente.': 'El portal está sellado. Derrota a {name} para seguir adelante.',
-  'Bem-vindo a {place}! Converse com os moradores (E) e siga em frente.': '¡Bienvenido a {place}! Habla con los aldeanos (E) y sigue adelante.',
+  'Bem-vindo a {place}! Converse com os moradores (E) e siga em frente.':
+      '¡Bienvenido a {place}! Habla con los aldeanos (E) y sigue adelante.',
   '{name} chegou em {place}.': '{name} llegó a {place}.',
   'o chefe': 'el jefe',
   '← Acampamento': '← Campamento',
@@ -1023,13 +1076,16 @@ const Map<String, String> esDict = {
   'E  Usar portal': 'E  Usar portal',
   'Sem mana! Use uma poção (2) ou troque de capacete.': '¡Sin maná! Usa una poción (2).',
   'Alguém': 'Alguien',
-  'Inventário cheio! Venda materiais ao mercador ou descarte itens (I).': '¡Inventario lleno! Vende materiales al mercader o descarta objetos (I).',
+  'Inventário cheio! Venda materiais ao mercador ou descarte itens (I).':
+      '¡Inventario lleno! Vende materiales al mercader o descarta objetos (I).',
   'A onda de choque do Golem te atingiu! Pule na hora da queda.': '¡La onda de choque del Gólem te alcanzó! Salta cuando caiga.',
   'no começo da trilha': 'al inicio del sendero',
-  '+3 pontos de atributo e +3 pontos de poder: use os botões Personagem e Poderes.': '+3 puntos de atributo y +3 de poder: usa los botones Personaje y Poderes.',
+  '+3 pontos de atributo e +3 pontos de poder: use os botões Personagem e Poderes.':
+      '+3 puntos de atributo y +3 de poder: usa los botones Personaje y Poderes.',
   'Avançar →': 'Avanzar →',
   '← Voltar': '← Volver',
-  'Você completou toda a jornada! Bem-vindo de volta ao começo, herói.': '¡Completaste todo el viaje! Bienvenido de nuevo al inicio, héroe.',
+  'Você completou toda a jornada! Bem-vindo de volta ao começo, herói.':
+      '¡Completaste todo el viaje! Bienvenido de nuevo al inicio, héroe.',
   'Chat indisponível: sem conexão com o servidor.': 'Chat no disponible: sin conexión con el servidor.',
   'BANCO DO ELMO': 'BANCO DEL YELMO',
   'AÇOUGUE': 'CARNICERÍA',
@@ -1053,57 +1109,95 @@ const Map<String, String> esDict = {
   'BANCA DOS JOGADORES': 'PUESTO DE JUGADORES',
   'MERCADÃO': 'GRAN MERCADO',
   'SAÍDA': 'SALIDA',
-  'Log de Atualização mais limpo: só a versão mais nova vem aberta, e as antigas abrem com um clique.': 'Registro de Actualizaciones más limpio: solo la versión más nueva viene abierta, y las antiguas se abren con un clic.',
-  'Preparação para novos idiomas nos bastidores. Nada muda no seu jogo por enquanto.': 'Preparación para nuevos idiomas entre bastidores. Nada cambia en tu juego por ahora.',
-  'Mercadão dos Moradores: toda vila tem uma porta para o mesmo salão, com barracas e comerciantes.': 'Gran Mercado de los Aldeanos: cada aldea tiene una puerta a la misma sala, con puestos y comerciantes.',
+  'Log de Atualização mais limpo: só a versão mais nova vem aberta, e as antigas abrem com um clique.':
+      'Registro de Actualizaciones más limpio: solo la versión más nueva viene abierta, y las antiguas se abren con un clic.',
+  'Preparação para novos idiomas nos bastidores. Nada muda no seu jogo por enquanto.':
+      'Preparación para nuevos idiomas entre bastidores. Nada cambia en tu juego por ahora.',
+  'Mercadão dos Moradores: toda vila tem uma porta para o mesmo salão, com barracas e comerciantes.':
+      'Gran Mercado de los Aldeanos: cada aldea tiene una puerta a la misma sala, con puestos y comerciantes.',
   'Banca dos Jogadores: venda qualquer item da mochila, com o seu preço e estoque, por 7 dias. Vendeu, as moedas chegam mesmo com você fora do jogo; não vendeu, o item volta.': 'Puesto de Jugadores: vende cualquier objeto de la mochila, con tu precio y existencias, durante 7 días. Si se vende, las monedas llegan aunque estés desconectado; si no, el objeto vuelve.',
-  'Sede de Batalha (Guerreiro) ficou bem mais fraca: rouba de 1% a 6% do dano, e cura no máximo 4% da vida por segundo.': 'Sed de Batalla (Guerrero) es mucho más débil: roba del 1% al 6% del daño y cura como máximo el 4% de la vida por segundo.',
+  'Sede de Batalha (Guerreiro) ficou bem mais fraca: rouba de 1% a 6% do dano, e cura no máximo 4% da vida por segundo.':
+      'Sed de Batalla (Guerrero) es mucho más débil: roba del 1% al 6% del daño y cura como máximo el 4% de la vida por segundo.',
   'Acampamentos novos: cada região tem o próprio jeito de construir, e cada um dos 21 lugares tem um marco só dele, como moinho, caldeirão, forja e torre de gelo.': 'Campamentos nuevos: cada región construye a su manera, y cada uno de los 21 lugares tiene su propio hito, como molino, caldero, forja o torre de hielo.',
-  'Mais vida nas vilas: fumaça nas chaminés, luzes, bandeiras, toldos, fogueiras e bichinhos andando.': 'Más vida en las aldeas: humo en las chimeneas, luces, banderas, toldos, hogueras y animalitos caminando.',
+  'Mais vida nas vilas: fumaça nas chaminés, luzes, bandeiras, toldos, fogueiras e bichinhos andando.':
+      'Más vida en las aldeas: humo en las chimeneas, luces, banderas, toldos, hogueras y animalitos caminando.',
   'A Vila do Elmo saiu: depois da trilha, você já chega ao acampamento de Campos Verdes. Quem estava na vila foi levado para lá.': 'La Aldea del Yelmo se fue: tras el sendero, llegas directamente al campamento de Campos Verdes. Quien estaba en la aldea fue llevado allí.',
   'Poções e comida custam o preço base em Campos Verdes.': 'Las pociones y la comida cuestan el precio base en Campos Verdes.',
-  'A vida não sobe mais escondida enquanto o jogo carrega ao entrar pelo acampamento ou pela vila.': 'La vida ya no sube a escondidas mientras el juego carga al entrar por el campamento o la aldea.',
-  'Sair e entrar no jogo não enche mais a vida e a mana: elas voltam como estavam.': 'Salir y volver a entrar ya no llena la vida y el maná: vuelven como estaban.',
-  'Página do jogo com cara de jogo: tela no centro, moldura de madeira e paisagem noturna ao fundo.': 'Página del juego con aspecto de juego: pantalla al centro, marco de madera y paisaje nocturno de fondo.',
+  'A vida não sobe mais escondida enquanto o jogo carrega ao entrar pelo acampamento ou pela vila.':
+      'La vida ya no sube a escondidas mientras el juego carga al entrar por el campamento o la aldea.',
+  'Sair e entrar no jogo não enche mais a vida e a mana: elas voltam como estavam.':
+      'Salir y volver a entrar ya no llena la vida y el maná: vuelven como estaban.',
+  'Página do jogo com cara de jogo: tela no centro, moldura de madeira e paisagem noturna ao fundo.':
+      'Página del juego con aspecto de juego: pantalla al centro, marco de madera y paisaje nocturno de fondo.',
   'Novo atributo: Defesa. Cada ponto reduz o dano recebido dos monstros. Use o botão de redistribuir pontos para colocar os que já gastou.': 'Nuevo atributo: Defensa. Cada punto reduce el daño recibido de los monstruos. Usa el botón de redistribuir para mover los que ya gastaste.',
-  'Clique em outro jogador para ver o perfil: classe, nível, estatísticas, equipamento e poderes.': 'Haz clic en otro jugador para ver su perfil: clase, nivel, estadísticas, equipo y poderes.',
+  'Clique em outro jogador para ver o perfil: classe, nível, estatísticas, equipamento e poderes.':
+      'Haz clic en otro jugador para ver su perfil: clase, nivel, estadísticas, equipo y poderes.',
   'Trocas agora só valem entre jogadores que estão no mesmo lugar.': 'Los intercambios ahora solo valen entre jugadores en el mismo lugar.',
-  'Economia: monstros soltam 40% menos moedas e as missões pagam metade.': 'Economía: los monstruos sueltan un 40% menos de monedas y las misiones pagan la mitad.',
+  'Economia: monstros soltam 40% menos moedas e as missões pagam metade.':
+      'Economía: los monstruos sueltan un 40% menos de monedas y las misiones pagan la mitad.',
   'Kits 50% mais caros.': 'Conjuntos un 50% más caros.',
   'Poções e comida custam mais quanto mais longe da vila.': 'Las pociones y la comida cuestan más cuanto más lejos de la aldea.',
   'Wiki do jogo: lugares, monstros, itens, kits, classes e poderes, com imagem e onde encontrar cada um. Abra pelo botão Wiki, ao lado de Tela cheia.': 'Wiki del juego: lugares, monstruos, objetos, conjuntos, clases y poderes, con imagen y dónde encontrar cada uno. Ábrela con el botón Wiki, junto a Pantalla completa.',
-  'Quando sair uma versão nova, o jogo avisa na hora, com o botão Atualizar. Seu progresso fica salvo.': 'Cuando salga una versión nueva, el juego avisa al momento, con el botón Actualizar. Tu progreso queda guardado.',
-  'Missões infinitas: enquanto você fica num lugar, novas missões vão aparecendo.': 'Misiones infinitas: mientras te quedas en un lugar, van apareciendo nuevas misiones.',
-  'Tipos novos: caçada dupla, limpeza, moedas, chefe, mensageiro e "sem um arranhão".': 'Tipos nuevos: cacería doble, limpieza, monedas, jefe, mensajero y "sin un rasguño".',
-  'Dá para aceitar a missão direto no aviso, ou dispensar as que não quiser.': 'Puedes aceptar la misión directamente en el aviso, o descartar las que no quieras.',
-  'As missões da lista antiga saíram: as que estavam ativas foram encerradas, e as já entregues seguem na sua contagem.': 'Las misiones de la lista antigua se fueron: las activas se cerraron, y las ya entregadas siguen en tu cuenta.',
-  'Flecha Perfurante pelo teclado agora vai onde o mouse está, grudando no monstro sob a mira.': 'La Flecha Perforante por teclado ahora va donde está el ratón, fijándose en el monstruo bajo la mira.',
-  'Monstros descem das plataformas para alcançar quem está mais abaixo.': 'Los monstruos bajan de las plataformas para alcanzar a quien está más abajo.',
-  'Movimento mais nítido: o personagem não treme mais contra o fundo ao andar, e os monstros andam sem engasgar.': 'Movimiento más nítido: el personaje ya no tiembla contra el fondo al andar, y los monstruos caminan sin tirones.',
+  'Quando sair uma versão nova, o jogo avisa na hora, com o botão Atualizar. Seu progresso fica salvo.':
+      'Cuando salga una versión nueva, el juego avisa al momento, con el botón Actualizar. Tu progreso queda guardado.',
+  'Missões infinitas: enquanto você fica num lugar, novas missões vão aparecendo.':
+      'Misiones infinitas: mientras te quedas en un lugar, van apareciendo nuevas misiones.',
+  'Tipos novos: caçada dupla, limpeza, moedas, chefe, mensageiro e "sem um arranhão".':
+      'Tipos nuevos: cacería doble, limpieza, monedas, jefe, mensajero y "sin un rasguño".',
+  'Dá para aceitar a missão direto no aviso, ou dispensar as que não quiser.':
+      'Puedes aceptar la misión directamente en el aviso, o descartar las que no quieras.',
+  'As missões da lista antiga saíram: as que estavam ativas foram encerradas, e as já entregues seguem na sua contagem.':
+      'Las misiones de la lista antigua se fueron: las activas se cerraron, y las ya entregadas siguen en tu cuenta.',
+  'Flecha Perfurante pelo teclado agora vai onde o mouse está, grudando no monstro sob a mira.':
+      'La Flecha Perforante por teclado ahora va donde está el ratón, fijándose en el monstruo bajo la mira.',
+  'Monstros descem das plataformas para alcançar quem está mais abaixo.':
+      'Los monstruos bajan de las plataformas para alcanzar a quien está más abajo.',
+  'Movimento mais nítido: o personagem não treme mais contra o fundo ao andar, e os monstros andam sem engasgar.':
+      'Movimiento más nítido: el personaje ya no tiembla contra el fondo al andar, y los monstruos caminan sin tirones.',
   'Log de Atualização: toda versão nova aparece aqui quando você entra no jogo. Clique na versão, no canto da tela, para rever.': 'Registro de Actualizaciones: cada versión nueva aparece aquí al entrar al juego. Haz clic en la versión, en la esquina de la pantalla, para volver a verlo.',
-  'Missão cumprida agora avisa na lateral da tela, com o botão Receber recompensa.': 'La misión cumplida ahora avisa en el lateral de la pantalla, con el botón Recibir recompensa.',
-  'As missões mostram a imagem do monstro e do item que você precisa.': 'Las misiones muestran la imagen del monstruo y del objeto que necesitas.',
-  'Amigo online também avisa na lateral, com atalho para a central de amigos.': 'Los amigos en línea también avisan en el lateral, con un atajo a la central de amigos.',
-  'Portais novos: arco de pedra com runas e um redemoinho de energia.': 'Portales nuevos: arco de piedra con runas y un remolino de energía.',
-  'Monstros redesenhados para combinar com o nome: besouro, morcego, cogumelo, lobo, esqueleto, espírito, aranha e golem.': 'Monstruos redibujados para combinar con su nombre: escarabajo, murciélago, hongo, lobo, esqueleto, espíritu, araña y gólem.',
-  'Itens largados no chão, central de amigos e trocas com moedas entre jogadores.': 'Objetos soltados en el suelo, central de amigos e intercambios con monedas entre jugadores.',
-  'Músicas por região, sons de ambiente e volumes separados nas opções.': 'Música por región, sonidos de ambiente y volúmenes separados en las opciones.',
-  'Trilha do Aprendiz para quem está começando, e conversas com os moradores na primeira visita.': 'Sendero del Aprendiz para quien empieza, y charlas con los aldeanos en la primera visita.',
-  'Os lugares agora se chamam só pelo nome (Campos Verdes, Bosque Sereno...), sem numeração.': 'Los lugares ahora se llaman solo por su nombre (Campos Verdes, Bosque Sereno...), sin numeración.',
-  'Monstros sempre ofensivos: perseguem pelo chão todo, saltam e atacam quando você está por perto.': 'Monstruos siempre ofensivos: persiguen por todo el suelo, saltan y atacan cuando estás cerca.',
-  'O jogo fica mais difícil a cada lugar, com menos experiência, menos moedas e drops mais raros.': 'El juego se vuelve más difícil en cada lugar, con menos experiencia, menos monedas y botines más raros.',
+  'Missão cumprida agora avisa na lateral da tela, com o botão Receber recompensa.':
+      'La misión cumplida ahora avisa en el lateral de la pantalla, con el botón Recibir recompensa.',
+  'As missões mostram a imagem do monstro e do item que você precisa.':
+      'Las misiones muestran la imagen del monstruo y del objeto que necesitas.',
+  'Amigo online também avisa na lateral, com atalho para a central de amigos.':
+      'Los amigos en línea también avisan en el lateral, con un atajo a la central de amigos.',
+  'Portais novos: arco de pedra com runas e um redemoinho de energia.':
+      'Portales nuevos: arco de piedra con runas y un remolino de energía.',
+  'Monstros redesenhados para combinar com o nome: besouro, morcego, cogumelo, lobo, esqueleto, espírito, aranha e golem.':
+      'Monstruos redibujados para combinar con su nombre: escarabajo, murciélago, hongo, lobo, esqueleto, espíritu, araña y gólem.',
+  'Itens largados no chão, central de amigos e trocas com moedas entre jogadores.':
+      'Objetos soltados en el suelo, central de amigos e intercambios con monedas entre jugadores.',
+  'Músicas por região, sons de ambiente e volumes separados nas opções.':
+      'Música por región, sonidos de ambiente y volúmenes separados en las opciones.',
+  'Trilha do Aprendiz para quem está começando, e conversas com os moradores na primeira visita.':
+      'Sendero del Aprendiz para quien empieza, y charlas con los aldeanos en la primera visita.',
+  'Os lugares agora se chamam só pelo nome (Campos Verdes, Bosque Sereno...), sem numeração.':
+      'Los lugares ahora se llaman solo por su nombre (Campos Verdes, Bosque Sereno...), sin numeración.',
+  'Monstros sempre ofensivos: perseguem pelo chão todo, saltam e atacam quando você está por perto.':
+      'Monstruos siempre ofensivos: persiguen por todo el suelo, saltan y atacan cuando estás cerca.',
+  'O jogo fica mais difícil a cada lugar, com menos experiência, menos moedas e drops mais raros.':
+      'El juego se vuelve más difícil en cada lugar, con menos experiencia, menos monedas y botines más raros.',
   'Equipamentos bem mais caros, e materiais valem mais no mercado.': 'Equipo mucho más caro, y los materiales valen más en el mercado.',
   'Corrida mais lenta e esquiva com recarga maior.': 'Carrera más lenta y esquiva con mayor recarga.',
-  'Botões e janelas com um visual só, no estilo da tela de login.': 'Botones y ventanas con un solo estilo, como la pantalla de inicio de sesión.',
-  'A habilidade da tecla K passou para a tecla C, e toda interação usa a tecla E.': 'La habilidad de la tecla K pasó a la tecla C, y toda interacción usa la tecla E.',
-  'Monstros não congelam mais quando um jogador minimiza ou troca de aba.': 'Los monstruos ya no se congelan cuando un jugador minimiza o cambia de pestaña.',
+  'Botões e janelas com um visual só, no estilo da tela de login.':
+      'Botones y ventanas con un solo estilo, como la pantalla de inicio de sesión.',
+  'A habilidade da tecla K passou para a tecla C, e toda interação usa a tecla E.':
+      'La habilidad de la tecla K pasó a la tecla C, y toda interacción usa la tecla E.',
+  'Monstros não congelam mais quando um jogador minimiza ou troca de aba.':
+      'Los monstruos ya no se congelan cuando un jugador minimiza o cambia de pestaña.',
   'O bestiário não abre e fecha mais sozinho.': 'El bestiario ya no se abre y cierra solo.',
-  'As teclas 1 e 2 funcionam nos campos de troca e das outras janelas.': 'Las teclas 1 y 2 funcionan en los campos de intercambio y de otras ventanas.',
-  'Monstro não para mais de atacar quem está na ponta da plataforma.': 'Los monstruos ya no dejan de atacar a quien está en el borde de la plataforma.',
-  'Entra no meio da briga. Combo de espada, Investida e um Grito de Guerra que aumenta o dano.': 'Se mete en medio de la pelea. Combo de espada, Embestida y un Grito de Guerra que aumenta el daño.',
-  'Briga de longe. As flechas fazem arco, miram pelo mouse e algumas atravessam a fila inteira.': 'Pelea de lejos. Las flechas hacen arco, apuntan con el ratón y algunas atraviesan toda la fila.',
-  'Pouca vida, muito estrago. Bola de fogo, Lança de Gelo que deixa lento e um Meteoro do céu.': 'Poca vida, mucho estrago. Bola de fuego, Lanza de Hielo que ralentiza y un Meteoro del cielo.',
-  'Onde todo mundo começa. Gosmas, besouros e um moinho no alto da colina.': 'Donde todos empiezan. Babosas, escarabajos y un molino en lo alto de la colina.',
+  'As teclas 1 e 2 funcionam nos campos de troca e das outras janelas.':
+      'Las teclas 1 y 2 funcionan en los campos de intercambio y de otras ventanas.',
+  'Monstro não para mais de atacar quem está na ponta da plataforma.':
+      'Los monstruos ya no dejan de atacar a quien está en el borde de la plataforma.',
+  'Entra no meio da briga. Combo de espada, Investida e um Grito de Guerra que aumenta o dano.':
+      'Se mete en medio de la pelea. Combo de espada, Embestida y un Grito de Guerra que aumenta el daño.',
+  'Briga de longe. As flechas fazem arco, miram pelo mouse e algumas atravessam a fila inteira.':
+      'Pelea de lejos. Las flechas hacen arco, apuntan con el ratón y algunas atraviesan toda la fila.',
+  'Pouca vida, muito estrago. Bola de fogo, Lança de Gelo que deixa lento e um Meteoro do céu.':
+      'Poca vida, mucho estrago. Bola de fuego, Lanza de Hielo que ralentiza y un Meteoro del cielo.',
+  'Onde todo mundo começa. Gosmas, besouros e um moinho no alto da colina.':
+      'Donde todos empiezan. Babosas, escarabajos y un molino en lo alto de la colina.',
   'Árvores altas, lobos, aranhas e o primeiro golem.': 'Árboles altos, lobos, arañas y el primer gólem.',
   'Neblina, vaga-lumes e espíritos flutuando.': 'Niebla, luciérnagas y espíritus flotando.',
   'Escuro, morcegos, esqueletos e um golem de cristal.': 'Oscuridad, murciélagos, esqueletos y un gólem de cristal.',
@@ -1118,7 +1212,8 @@ const Map<String, String> esDict = {
   'Pular para o conteúdo': 'Saltar al contenido',
   'o mapa': 'el mapa',
   'o mural': 'el tablón',
-  'Um RPG de pancadaria em pixel, que roda direto no navegador. Sem instalar nada.': 'Un RPG de tortazos en píxeles que funciona directo en el navegador. Sin instalar nada.',
+  'Um RPG de pancadaria em pixel, que roda direto no navegador. Sem instalar nada.':
+      'Un RPG de tortazos en píxeles que funciona directo en el navegador. Sin instalar nada.',
   'Escolha seu elmo': 'Elige tu yelmo',
   'O elmo é a classe. Cada personagem usa um só, e ele sobe de nível até o 100: a cada nível você distribui pontos em atributos e poderes. Os outros elmos ficam para outro personagem.': 'El yelmo es la clase. Cada personaje usa solo uno, y sube de nivel hasta el 100: en cada nivel distribuyes puntos en atributos y poderes. Los otros yelmos quedan para otro personaje.',
   'A estrada': 'El camino',
@@ -1126,11 +1221,13 @@ const Map<String, String> esDict = {
   'Mural da vila': 'Tablón de la aldea',
   'Procura-se ajuda': 'Se busca ayuda',
   'Os monstros são os mesmos para todo mundo por perto. Se alguém derruba o bicho, ele cai para todos, e quem ajudou nos últimos segundos também ganha a experiência.': 'Los monstruos son los mismos para todos los que están cerca. Si alguien derriba al bicho, cae para todos, y quien ayudó en los últimos segundos también gana la experiencia.',
-  'Enquanto você fica num lugar, novas missões vão aparecendo: caçar, coletar e desafios. É só abrir o botão Missões.': 'Mientras te quedas en un lugar, van apareciendo nuevas misiones: cazar, recolectar y desafíos. Solo abre el botón Misiones.',
+  'Enquanto você fica num lugar, novas missões vão aparecendo: caçar, coletar e desafios. É só abrir o botão Missões.':
+      'Mientras te quedas en un lugar, van apareciendo nuevas misiones: cazar, recolectar y desafíos. Solo abre el botón Misiones.',
   'Chegou mercadoria': 'Llegó mercancía',
   'Kits completos para as três classes, de 10 em 10 níveis: elmo, peitoral, shorts, bota e arma. Tudo aparece no seu herói. Vestindo o kit inteiro, mais dano e mais vida.': 'Conjuntos completos para las tres clases, de 10 en 10 niveles: yelmo, peto, pantalón corto, botas y arma. Todo aparece en tu héroe. Con el conjunto entero, más daño y más vida.',
   'Aviso': 'Aviso',
-  'Quem desmaia perde 70% das moedas que carrega. O que está no banco fica guardado.': 'Quien se desmaya pierde el 70% de las monedas que lleva. Lo que está en el banco queda a salvo.',
+  'Quem desmaia perde 70% das moedas que carrega. O que está no banco fica guardado.':
+      'Quien se desmaya pierde el 70% de las monedas que lleva. Lo que está en el banco queda a salvo.',
   'Cuidado com o Golem': 'Cuidado con el Gólem',
   'Quando ele pula, a terra treme. Pule na hora em que ele cair.': 'Cuando salta, la tierra tiembla. Salta justo cuando caiga.',
   'Para quem chegou agora': 'Para quien acaba de llegar',
@@ -1144,7 +1241,8 @@ const Map<String, String> esDict = {
   'fala com quem está por perto': 'habla con quienes están cerca',
   'Espaço': 'Espacio',
   '— o banqueiro': '— el banquero',
-  'Elmolândia · arte e código originais, desenhados pelo próprio jogo · ': 'Elmolandia · arte y código originales, dibujados por el propio juego · ',
+  'Elmolândia · arte e código originais, desenhados pelo próprio jogo · ':
+      'Elmolandia · arte y código originales, dibujados por el propio juego · ',
   'Um RPG de ação 2D gratuito, feito em pixel art, que roda no navegador. Escolha seu elmo e atravesse 21 terras com outros aventureiros.': 'Un RPG de acción 2D gratuito, en pixel art, que funciona en el navegador. Elige tu yelmo y atraviesa 21 tierras con otros aventureros.',
   ' · 1 portal desde a trilha até o acampamento': ' · 1 portal desde el sendero hasta el campamento',
   ' · {n} portais desde a trilha até o acampamento': ' · {n} portales desde el sendero hasta el campamento',
@@ -1166,7 +1264,8 @@ const Map<String, String> esDict = {
   '{a} (+{b}/nível)': '{a} (+{b}/nivel)',
   'Ver os {n} kits': 'Ver los {n} conjuntos',
   'a partir do nível {n}': 'desde el nivel {n}',
-  'Cuida do cofre: moedas e até {n} pilhas de itens guardadas não se perdem ao desmaiar.': 'Cuida de la caja: las monedas y hasta {n} pilas de objetos guardadas no se pierden al desmayarte.',
+  'Cuida do cofre: moedas e até {n} pilhas de itens guardadas não se perdem ao desmaiar.':
+      'Cuida de la caja: las monedas y hasta {n} pilas de objetos guardadas no se pierden al desmayarte.',
   'As missões não acabam. A primeira de um lugar aparece depois de {a} s por lá, e as seguintes a cada {b} minutos. Você guarda até {c} ofertas e faz até {d} missões ao mesmo tempo. Na Trilha do Aprendiz não surgem missões. Quando terminar, é só receber a recompensa no aviso da lateral.': 'Las misiones no se acaban. La primera de un lugar aparece tras {a} s allí, y las siguientes cada {b} minutos. Guardas hasta {c} ofertas y haces hasta {d} misiones a la vez. En el Sendero del Aprendiz no surgen misiones. Al terminar, solo recibe la recompensa en el aviso lateral.',
   'Peça': 'Pieza',
   'O que dá': 'Qué da',
@@ -1198,7 +1297,8 @@ const Map<String, String> esDict = {
   'Resistente e bate forte.': 'Resistente y pega fuerte.',
   'Voa, enxerga longe e bate forte, mas tem pouca vida.': 'Vuela, ve lejos y pega fuerte, pero tiene poca vida.',
   'Rápida e sempre atrás de você.': 'Rápida y siempre detrás de ti.',
-  'Chefe: salta e faz o chão tremer ao cair. Pule na hora da queda para fugir da onda de choque.': 'Jefe: salta y hace temblar el suelo al caer. Salta en la caída para huir de la onda de choque.',
+  'Chefe: salta e faz o chão tremer ao cair. Pule na hora da queda para fugir da onda de choque.':
+      'Jefe: salta y hace temblar el suelo al caer. Salta en la caída para huir de la onda de choque.',
   'Wiki da Elmolândia': 'Wiki de Elmolandia',
   'Primeiros passos': 'Primeros pasos',
   'Crie o personagem e escolha a classe.': 'Crea el personaje y elige la clase.',
@@ -1211,8 +1311,10 @@ const Map<String, String> esDict = {
   'missões': 'misiones',
   ' e junte moedas para o primeiro ': ' y junta monedas para el primer ',
   'kit': 'conjunto',
-  'Guarde as moedas no banco antes de arriscar: ao desmaiar, você perde 70% do que leva.': 'Guarda las monedas en el banco antes de arriesgar: al desmayarte, pierdes el 70% de lo que llevas.',
-  'Trilha do Aprendiz → portal → os lugares em sequência. Cada lugar tem ': 'Sendero del Aprendiz → portal → los lugares en secuencia. Cada lugar tiene ',
+  'Guarde as moedas no banco antes de arriscar: ao desmaiar, você perde 70% do que leva.':
+      'Guarda las monedas en el banco antes de arriesgar: al desmayarte, pierdes el 70% de lo que llevas.',
+  'Trilha do Aprendiz → portal → os lugares em sequência. Cada lugar tem ':
+      'Sendero del Aprendiz → portal → los lugares en secuencia. Cada lugar tiene ',
   ' trechos ligados por portais: o do começo volta, o do fim avança. O primeiro trecho sempre tem um acampamento seguro, com a cara da região.': ' tramos unidos por portales: el del inicio vuelve, el del final avanza. El primer tramo siempre tiene un campamento seguro, con el aspecto de la región.',
   'Chefes guardam a saída de ': 'Los jefes guardan la salida de ',
   ' e ': ' y ',
@@ -1222,7 +1324,8 @@ const Map<String, String> esDict = {
   'Como chegar': 'Cómo llegar',
   'Monstros': 'Monstruos',
   'Acampamento': 'Campamento',
-  'Lugar seguro no primeiro trecho, com banco, mercado, açougue e missões.': 'Lugar seguro en el primer tramo, con banco, mercado, carnicería y misiones.',
+  'Lugar seguro no primeiro trecho, com banco, mercado, açougue e missões.':
+      'Lugar seguro en el primer tramo, con banco, mercado, carnicería y misiones.',
   'Lugares': 'Lugares',
   'A estrada, na ordem em que você passa por ela.': 'El camino, en el orden en que pasas por él.',
   'Começo': 'Inicio',
@@ -1230,7 +1333,8 @@ const Map<String, String> esDict = {
   'Dano': 'Daño',
   'Onde encontrar': 'Dónde encontrar',
   'Solta': 'Suelta',
-  'Todo monstro persegue quem chega perto, e desce de tábuas e beiras atrás de você. Dentro do acampamento, nenhum ataca.': 'Todo monstruo persigue a quien se acerca, y baja de tablas y bordes tras de ti. Dentro del campamento, ninguno ataca.',
+  'Todo monstro persegue quem chega perto, e desce de tábuas e beiras atrás de você. Dentro do acampamento, nenhum ataca.':
+      'Todo monstruo persigue a quien se acerca, y baja de tablas y bordes tras de ti. Dentro del campamento, ninguno ataca.',
   'Compra': 'Compra',
   'Venda': 'Venta',
   'Pilha': 'Pila',
@@ -1248,18 +1352,25 @@ const Map<String, String> esDict = {
   'Kits': 'Conjuntos',
   'Vende poções e as peças de kit daquele acampamento. Compra materiais e as peças da mochila; as que você veste nunca são vendidas.': 'Vende pociones y las piezas de conjunto de ese campamento. Compra materiales y las piezas de la mochila; las que llevas puestas nunca se venden.',
   'Vende comida, que recupera vida.': 'Vende comida, que recupera vida.',
-  'Mostra as missões. O botão Missões faz o mesmo em qualquer lugar.': 'Muestra las misiones. El botón Misiones hace lo mismo en cualquier lugar.',
+  'Mostra as missões. O botão Missões faz o mesmo em qualquer lugar.':
+      'Muestra las misiones. El botón Misiones hace lo mismo en cualquier lugar.',
   'Cuida da banca dos jogadores no Mercadão: anuncie qualquer item da mochila, com seu preço e estoque, por 7 dias.': 'Cuida del puesto de jugadores en el Gran Mercado: anuncia cualquier objeto de la mochila, con tu precio y existencias, durante 7 días.',
   'Moradores': 'Aldeanos',
-  'Todos estão no acampamento de cada lugar. Chegue perto e aperte E. Na primeira conversa, eles contam a própria história.': 'Todos están en el campamento de cada lugar. Acércate y pulsa E. En la primera charla, cuentan su propia historia.',
+  'Todos estão no acampamento de cada lugar. Chegue perto e aperte E. Na primeira conversa, eles contam a própria história.':
+      'Todos están en el campamento de cada lugar. Acércate y pulsa E. En la primera charla, cuentan su propia historia.',
   'Todo acampamento': 'Todo campamento',
   'Derrote um número de monstros de uma espécie.': 'Derrota un número de monstruos de una especie.',
-  'Derrote um número de monstros de duas espécies, em qualquer combinação.': 'Derrota un número de monstruos de dos especies, en cualquier combinación.',
+  'Derrote um número de monstros de duas espécies, em qualquer combinação.':
+      'Derrota un número de monstruos de dos especies, en cualquier combinación.',
   'Derrote um número de monstros quaisquer do lugar.': 'Derrota un número de monstruos cualesquiera del lugar.',
-  'Junte um material na mochila; ele é entregue ao receber a recompensa.': 'Reúne un material en la mochila; se entrega al recibir la recompensa.',
-  'Derrote o chefe. Só nos lugares que têm um, e ajudar outro jogador também vale.': 'Derrota al jefe. Solo en los lugares que tienen uno, y ayudar a otro jugador también vale.',
-  'Recolha moedas dos monstros. As moedas são suas, e a guarda ainda paga um extra.': 'Recoge monedas de los monstruos. Las monedas son tuyas, y la guardia paga un extra.',
-  'Derrote monstros seguidos sem levar nenhum golpe; apanhar zera a contagem.': 'Derrota monstruos seguidos sin recibir golpes; si te golpean, la cuenta vuelve a cero.',
+  'Junte um material na mochila; ele é entregue ao receber a recompensa.':
+      'Reúne un material en la mochila; se entrega al recibir la recompensa.',
+  'Derrote o chefe. Só nos lugares que têm um, e ajudar outro jogador também vale.':
+      'Derrota al jefe. Solo en los lugares que tienen uno, y ayudar a otro jugador también vale.',
+  'Recolha moedas dos monstros. As moedas são suas, e a guarda ainda paga um extra.':
+      'Recoge monedas de los monstruos. Las monedas son tuyas, y la guardia paga un extra.',
+  'Derrote monstros seguidos sem levar nenhum golpe; apanhar zera a contagem.':
+      'Derrota monstruos seguidos sin recibir golpes; si te golpean, la cuenta vuelve a cero.',
   'Chegue ao último trecho do lugar.': 'Llega al último tramo del lugar.',
   'A e D (ou ← →)': 'A y D (o ← →)',
   'Andar. Dois toques rápidos para correr, gastando mana.': 'Andar. Dos toques rápidos para correr, gastando maná.',
@@ -1281,7 +1392,8 @@ const Map<String, String> esDict = {
   'Como jogar': 'Cómo jugar',
   'Teclas': 'Teclas',
   'Ao desmaiar': 'Al desmayarte',
-  'Você acorda no acampamento do lugar onde caiu e perde 70% das moedas que carrega. As do ': 'Despiertas en el campamento del lugar donde caíste y pierdes el 70% de las monedas que llevas. Las del ',
+  'Você acorda no acampamento do lugar onde caiu e perde 70% das moedas que carrega. As do ':
+      'Despiertas en el campamento del lugar donde caíste y pierdes el 70% de las monedas que llevas. Las del ',
   'banco': 'banco',
   ' ficam seguras.': ' quedan a salvo.',
   'Com outros jogadores': 'Con otros jugadores',
@@ -1305,7 +1417,8 @@ const Map<String, String> esDict = {
   'Quantidade inválida.': 'Cantidad no válida.',
   'Esse anúncio é seu.': 'Ese anuncio es tuyo.',
   'Não há mais essa quantidade à venda.': 'Ya no hay esa cantidad a la venta.',
-  '{name} comprou {n} unidade(s) sua(s) no Mercadão por {total} moedas.': '{name} compró {n} unidad(es) tuya(s) en el Gran Mercado por {total} monedas.',
+  '{name} comprou {n} unidade(s) sua(s) no Mercadão por {total} moedas.':
+      '{name} compró {n} unidad(es) tuya(s) en el Gran Mercado por {total} monedas.',
   'Chão cheio aqui: pegue alguns itens antes de largar mais.': 'Suelo lleno aquí: recoge algunos objetos antes de soltar más.',
   'Esse jogador não está online.': 'Ese jugador no está en línea.',
   'Termine a troca atual antes.': 'Termina primero el intercambio actual.',
@@ -1353,13 +1466,16 @@ const Map<String, String> esDict = {
   'Erro no servidor.': 'Error del servidor.',
   'mouse': 'ratón',
   'O jogo agora também está em inglês e espanhol: escolha o idioma na tela de entrada. Tudo muda junto, inclusive a wiki e a página inicial.': 'El juego ahora también está en inglés y español: elige el idioma en la pantalla de entrada. Todo cambia a la vez, incluso la wiki y la página de inicio.',
-  'Quem usa o navegador em inglês ou espanhol já entra no próprio idioma na primeira visita.': 'Si tu navegador está en inglés o español, ya entras en tu idioma en la primera visita.',
+  'Quem usa o navegador em inglês ou espanhol já entra no próprio idioma na primeira visita.':
+      'Si tu navegador está en inglés o español, ya entras en tu idioma en la primera visita.',
   'Andar novo: as pernas agora têm joelho e pé, com passada de verdade ao andar e correr. O corpo sobe e desce no ritmo dos passos.': 'Nuevo andar: las piernas ahora tienen rodilla y pie, con zancadas de verdad al andar y correr. El cuerpo sube y baja al ritmo de los pasos.',
   'Personagens mais detalhados: rosto com nariz e bochecha, orelha, gola e dobras na roupa, e pernas um pouco mais longas. O herói também pisca quando está parado.': 'Personajes más detallados: rostro con nariz y mejilla, oreja, cuello y pliegues en la ropa, y piernas un poco más largas. El héroe también parpadea cuando está quieto.',
-  'Pulo e queda com pose própria, de pernas encolhidas ou abertas.': 'El salto y la caída tienen pose propia, con las piernas encogidas o abiertas.',
+  'Pulo e queda com pose própria, de pernas encolhidas ou abertas.':
+      'El salto y la caída tienen pose propia, con las piernas encogidas o abiertas.',
   '★ {n} de atributo': '★ {n} de atributo',
   '★ {n} de poder': '★ {n} de poder',
-  'Quadro do jogador novo: mostra o retrato do seu personagem como ele está vestido, com barras mais legíveis.': 'Nuevo panel del jugador: muestra el retrato de tu personaje tal como va vestido, con barras más legibles.',
+  'Quadro do jogador novo: mostra o retrato do seu personagem como ele está vestido, com barras mais legíveis.':
+      'Nuevo panel del jugador: muestra el retrato de tu personaje tal como va vestido, con barras más legibles.',
   'Campos de digitar e barras de rolagem das janelas não travam nem voltam sozinhos: o que você digita fica lá enquanto a vida e a mana sobem.': 'Los campos de texto y las barras de desplazamiento de las ventanas ya no se traban ni vuelven solos: lo que escribes se queda mientras suben la vida y el maná.',
   'Agora todo mundo vê todo mundo lutar: ataques, poderes, flechas, magias e esquivas dos outros jogadores aparecem na sua tela, com som.': 'Ahora todos ven luchar a todos: los ataques, poderes, flechas, hechizos y esquivas de los otros jugadores aparecen en tu pantalla, con sonido.',
   'Agora dá para apoiar o jogo: o botão Faça uma doação abre o pagamento pela LivePix. A doação não dá vantagem dentro do jogo.': 'Ahora puedes apoyar el juego: el botón Haz una donación abre el pago por LivePix. La donación no da ninguna ventaja dentro del juego.',
@@ -1370,21 +1486,26 @@ const Map<String, String> esDict = {
   'Preparando o pagamento...': 'Preparando el pago...',
   'Elmolândia é um jogo gratuito e feito com carinho. Sua doação ajuda a manter o servidor no ar e o jogo crescendo. Ela não dá nenhuma vantagem dentro do jogo.': 'Elmolandia es un juego gratuito y hecho con cariño. Tu donación ayuda a mantener el servidor activo y a que el juego crezca. No da ninguna ventaja dentro del juego.',
   'Outro valor (R\$)': 'Otro importe (R\$)',
-  'O pagamento é feito na página da LivePix, em outra aba. Seu progresso continua salvo.': 'El pago se hace en la página de LivePix, en otra pestaña. Tu progreso sigue guardado.',
+  'O pagamento é feito na página da LivePix, em outra aba. Seu progresso continua salvo.':
+      'El pago se hace en la página de LivePix, en otra pestaña. Tu progreso sigue guardado.',
   'Obrigado por apoiar a Elmolândia!': '¡Gracias por apoyar Elmolandia!',
   'Doações indisponíveis agora.': 'Las donaciones no están disponibles ahora.',
   'Valor inválido.': 'Importe no válido.',
   'Loja': 'Tienda',
   'Teleporte': 'Teletransporte',
   'Teleporte permanente': 'Teletransporte permanente',
-  'Viaje na hora para o acampamento de qualquer lugar que você já explorou. Vale para sempre, em todos os personagens da conta.': 'Viaja al instante al campamento de cualquier lugar que ya exploraste. Vale para siempre, en todos los personajes de la cuenta.',
+  'Viaje na hora para o acampamento de qualquer lugar que você já explorou. Vale para sempre, em todos os personagens da conta.':
+      'Viaja al instante al campamento de cualquier lugar que ya exploraste. Vale para siempre, en todos los personajes de la cuenta.',
   'Comprar elmoneys': 'Comprar elmoneys',
-  'O pagamento é feito na LivePix, em outra aba. Elmoneys ficam na sua conta e só valem dentro do jogo.': 'El pago se hace en LivePix, en otra pestaña. Los elmoneys quedan en tu cuenta y solo valen dentro del juego.',
-  'Pague na aba da LivePix. Os elmoneys aparecem aqui assim que o pagamento for confirmado.': 'Paga en la pestaña de LivePix. Los elmoneys aparecen aquí en cuanto se confirme el pago.',
+  'O pagamento é feito na LivePix, em outra aba. Elmoneys ficam na sua conta e só valem dentro do jogo.':
+      'El pago se hace en LivePix, en otra pestaña. Los elmoneys quedan en tu cuenta y solo valen dentro del juego.',
+  'Pague na aba da LivePix. Os elmoneys aparecem aqui assim que o pagamento for confirmado.':
+      'Paga en la pestaña de LivePix. Los elmoneys aparecen aquí en cuanto se confirme el pago.',
   'Você está aqui': 'Estás aquí',
   'Vai para o acampamento': 'Va al campamento',
   'Viajar': 'Viajar',
-  'Obrigado! Volte para a aba do jogo: os elmoneys aparecem na Loja assim que o pagamento for confirmado.': '¡Gracias! Vuelve a la pestaña del juego: los elmoneys aparecen en la Tienda en cuanto se confirme el pago.',
+  'Obrigado! Volte para a aba do jogo: os elmoneys aparecem na Loja assim que o pagamento for confirmado.':
+      '¡Gracias! Vuelve a la pestaña del juego: los elmoneys aparecen en la Tienda en cuanto se confirme el pago.',
   'Pacote inválido.': 'Paquete no válido.',
   'Vantagem inválida.': 'Ventaja no válida.',
   'Elmoneys insuficientes.': 'Elmoneys insuficientes.',
@@ -1392,33 +1513,44 @@ const Map<String, String> esDict = {
   'Problema com uma compra? Fale com {email}': '¿Problema con una compra? Escribe a {email}',
   'Aceite as condições para comprar.': 'Acepta las condiciones para comprar.',
   'Extras': 'Extras',
-  'Compre o Teleporte na Loja para viajar na hora aos lugares que você já explorou.': 'Compra el Teletransporte en la Tienda para viajar al instante a los lugares que ya exploraste.',
+  'Compre o Teleporte na Loja para viajar na hora aos lugares que você já explorou.':
+      'Compra el Teletransporte en la Tienda para viajar al instante a los lugares que ya exploraste.',
   'Você ainda não explorou nenhum lugar.': 'Aún no has explorado ningún lugar.',
   'Comprado: use na aba Extras': 'Comprado: úsalo en la pestaña Extras',
-  'Teleporte liberado para sempre! Use na aba Extras, na janela do personagem.': '¡Teletransporte desbloqueado para siempre! Úsalo en la pestaña Extras de la ventana del personaje.',
+  'Teleporte liberado para sempre! Use na aba Extras, na janela do personagem.':
+      '¡Teletransporte desbloqueado para siempre! Úsalo en la pestaña Extras de la ventana del personaje.',
   'toque para seguir': 'toca para seguir',
   'Loja de elmoneys: compre elmoneys pela LivePix e troque por vantagens permanentes. A primeira é o Teleporte, que leva na hora ao acampamento de qualquer lugar já explorado, pela nova aba Extras do personagem.': 'Tienda de elmoneys: compra elmoneys por LivePix y cámbialos por ventajas permanentes. La primera es el Teletransporte, que te lleva al instante al campamento de cualquier lugar ya explorado, en la nueva pestaña Extras del personaje.',
   'No celular: o quadro do jogador não cobre mais os botões, a criação de personagem mostra o herói ao lado das opções, e as janelas cabem melhor na tela deitada.': 'En el móvil: el panel del jugador ya no tapa los botones, la creación de personaje muestra al héroe junto a las opciones, y las ventanas caben mejor en horizontal.',
-  'No celular, Wiki e Faça uma doação ficam nas Opções, e as dicas de teclado viraram dicas de toque.': 'En el móvil, Wiki y Haz una donación están en Opciones, y las pistas de teclado ahora son de toque.',
+  'No celular, Wiki e Faça uma doação ficam nas Opções, e as dicas de teclado viraram dicas de toque.':
+      'En el móvil, Wiki y Haz una donación están en Opciones, y las pistas de teclado ahora son de toque.',
   'No celular: botões de poção mais visíveis, e em telas de 120 Hz o jogo roda a 60 quadros, o que esquenta menos o aparelho e evita que ele fique lento.': 'En el móvil: botones de poción más visibles, y en pantallas de 120 Hz el juego corre a 60 fotogramas, lo que calienta menos el aparato y evita que se vuelva lento.',
   'Menos lagadas na luta, principalmente no celular: os números de dano e os nomes dos poderes agora são reaproveitados em vez de criados a cada golpe.': 'Menos tirones en combate, sobre todo en el móvil: los números de daño y los nombres de los poderes ahora se reutilizan en lugar de crearse en cada golpe.',
-  'No celular, as poções foram para baixo, ao lado da esquiva: não cobrem mais o nome do lugar nem as missões.': 'En el móvil, las pociones bajaron, junto a la esquiva: ya no tapan el nombre del lugar ni las misiones.',
-  'O jogo agora se chama Elmolândia! Seu progresso, personagens e elmoneys continuam iguais.': '¡El juego ahora se llama Elmolandia! Tu progreso, personajes y elmoneys siguen igual.',
+  'No celular, as poções foram para baixo, ao lado da esquiva: não cobrem mais o nome do lugar nem as missões.':
+      'En el móvil, las pociones bajaron, junto a la esquiva: ya no tapan el nombre del lugar ni las misiones.',
+  'O jogo agora se chama Elmolândia! Seu progresso, personagens e elmoneys continuam iguais.':
+      '¡El juego ahora se llama Elmolandia! Tu progreso, personajes y elmoneys siguen igual.',
   'Clique nos monstros ou no chão!': '¡Haz clic en los monstruos o en el suelo!',
   'Toque nos monstros ou no chão!': '¡Toca los monstruos o el suelo!',
   'Monstros derrotados: {n}': 'Monstruos derrotados: {n}',
   'Página inicial nova: o trio de heróis viaja pelas 7 regiões lutando contra os monstros de cada lugar. Clique nos monstros para bater neles, ou no chão para derrubar um meteoro.': 'Nueva página de inicio: el trío de héroes viaja por las 7 regiones luchando contra los monstruos de cada lugar. Haz clic en los monstruos para golpearlos, o en el suelo para lanzar un meteoro.',
-  'A tela de entrada mostra a mesma jornada: as regiões vão mudando enquanto os heróis enfrentam monstros e chefes.': 'La pantalla de entrada muestra el mismo viaje: las regiones van cambiando mientras los héroes enfrentan monstruos y jefes.',
+  'A tela de entrada mostra a mesma jornada: as regiões vão mudando enquanto os heróis enfrentam monstros e chefes.':
+      'La pantalla de entrada muestra el mismo viaje: las regiones van cambiando mientras los héroes enfrentan monstruos y jefes.',
   'Músicas novas e animadas em todas as regiões, com teclado e saxofone: pop nos Campos, funk na Floresta, jazz no Pântano, tambores na Gruta e no Deserto, festa na Neve e rock no Vulcão.': 'Músicas nuevas y animadas en todas las regiones, con teclado y saxofón: pop en los Campos, funk en el Bosque, jazz en el Pantano, tambores en la Gruta y el Desierto, fiesta en la Nieve y rock en el Volcán.',
-  'Monstros mais naturais: percebem você (com um "!") antes de vir, aceleram e viram com calma, e cada um tem o próprio ritmo.': 'Monstruos más naturales: te notan (con un "!") antes de venir, aceleran y giran con calma, y cada uno tiene su propio ritmo.',
+  'Monstros mais naturais: percebem você (com um "!") antes de vir, aceleram e viram com calma, e cada um tem o próprio ritmo.':
+      'Monstruos más naturales: te notan (con un "!") antes de venir, aceleran y giran con calma, y cada uno tiene su propio ritmo.',
   'Os monstros agora preparam o golpe antes de atacar: dá para ver, desviar ou se afastar. Encostar neles andando não tira mais vida.': 'Los monstruos ahora preparan el golpe antes de atacar: puedes verlo, esquivarlo o alejarte. Tocarlos mientras caminan ya no quita vida.',
-  'Morcegos e espíritos rondam você e dão rasantes, em vez de seguir cada passo seu.': 'Murciélagos y espíritus te rondan y hacen pasadas rasantes, en lugar de seguir cada paso tuyo.',
-  'Os números de pontos livres nas abas Atributos e Poderes não ficam mais cortados.': 'Los números de puntos libres en las pestañas Atributos y Poderes ya no aparecen cortados.',
-  'O título e o botão de fechar (X) de todas as janelas ficam presos no alto, mesmo rolando o conteúdo.': 'El título y el botón de cerrar (X) de todas las ventanas quedan fijos arriba, aunque se desplace el contenido.',
+  'Morcegos e espíritos rondam você e dão rasantes, em vez de seguir cada passo seu.':
+      'Murciélagos y espíritus te rondan y hacen pasadas rasantes, en lugar de seguir cada paso tuyo.',
+  'Os números de pontos livres nas abas Atributos e Poderes não ficam mais cortados.':
+      'Los números de puntos libres en las pestañas Atributos y Poderes ya no aparecen cortados.',
+  'O título e o botão de fechar (X) de todas as janelas ficam presos no alto, mesmo rolando o conteúdo.':
+      'El título y el botón de cerrar (X) de todas las ventanas quedan fijos arriba, aunque se desplace el contenido.',
   'Entendi': 'Entendido',
   'Como jogar:': 'Cómo jugar:',
   'O botão Ajuda saiu de dentro do jogo e foi para o lado do Wiki (no celular, nas Opções), abrindo uma janela com os controles. O botão Chat saiu da barra: o chat continua no Enter.': 'El botón Ayuda salió del juego y quedó junto a Wiki (en el móvil, en Opciones), y abre una ventana con los controles. El botón Chat salió de la barra: el chat sigue en Enter.',
-  'Os números de pontos livres nas abas do personagem aparecem inteiros, sem ficarem espremidos.': 'Los números de puntos libres en las pestañas del personaje se ven completos, sin quedar apretados.',
+  'Os números de pontos livres nas abas do personagem aparecem inteiros, sem ficarem espremidos.':
+      'Los números de puntos libres en las pestañas del personaje se ven completos, sin quedar apretados.',
   'Lança de gelo com {a} do ataque que estilhaça ao bater: monstros num raio de {d}px levam {e} do dano e ficam 60% mais lentos por {b}. Recarga {c}.': 'Lanza de hielo con {a} del ataque que se rompe al impactar: los monstruos en un radio de {d}px reciben {e} del daño y quedan un 60% más lentos durante {b}. Recarga {c}.',
   'Lança de Gelo do mago mais forte: mais dano e, ao bater, ela estilhaça e deixa lentos (e feridos) todos os monstros em volta.': 'La Lanza de Hielo del mago es más fuerte: más daño y, al impactar, se rompe y deja lentos (y heridos) a todos los monstruos alrededor.',
   'Corrigido: depois da nova IA, quem ataca corpo a corpo (como o guerreiro) quase não levava dano. Agora o monstro que já começou o bote aguenta o golpe e ataca, e apanhar sem parar não o deixa mais tonto o tempo todo.': 'Corregido: tras la nueva IA, quien ataca cuerpo a cuerpo (como el guerrero) casi no recibía daño. Ahora el monstruo que ya empezó su embestida aguanta el golpe y ataca, y recibir golpes sin parar ya no lo deja aturdido todo el tiempo.',
@@ -1430,4 +1562,147 @@ const Map<String, String> esDict = {
   'Paga o teleporte': 'Paga el teletransporte',
   'Marque a caixa acima para liberar a compra.': 'Marca la casilla de arriba para habilitar la compra.',
   'A Loja ficou com cara de loja de jogo: a moeda de elmoney ganhou desenho próprio (também no quadro do jogador), o saldo aparece em destaque, o Teleporte tem um cartão especial e os pacotes viraram cartas com pilhas de moedas.': 'La Tienda ahora parece una tienda de juego: la moneda de elmoney tiene su propio dibujo (también en el panel del jugador), el saldo aparece destacado, el Teletransporte tiene una tarjeta especial y los paquetes son cartas con pilas de monedas.',
+  // telas do app
+  'Forjando capacetes...': 'Forjando yelmos...',
+  'Afiando espadas...': 'Afilando espadas...',
+  'Plantando as árvores da vila...': 'Plantando los árboles de la aldea...',
+  'Acordando os monstros...': 'Despertando a los monstruos...',
+  'Acendendo os portais...': 'Encendiendo los portales...',
+  'Elmos Lendários': 'Yelmos Legendarios',
+  'verificando quem está online': 'comprobando quién está en línea',
+  'informe o endereço do servidor para jogar online': 'indica la dirección del servidor para jugar en línea',
+  'servidor indisponível no momento': 'servidor no disponible por ahora',
+  'jogadores online. Seja o primeiro!': 'jugadores en línea. ¡Sé el primero!',
+  'jogador online agora': 'jugador en línea ahora',
+  'jogadores online agora': 'jugadores en línea ahora',
+  'Informe o endereço do servidor (ou jogue offline).': 'Indica la dirección del servidor (o juega sin conexión).',
+  'Cada capacete, um herói diferente.': 'Cada yelmo, un héroe distinto.',
+  '• 21 fases e 5 chefes\n• 3 classes e 15 poderes\n• Multijogador com chat\n• Modo offline salvo no aparelho':
+      '• 21 fases y 5 jefes\n• 3 clases y 15 poderes\n• Multijugador con chat\n• Modo sin conexión guardado en el dispositivo',
+  'Criar conta': 'Crear cuenta',
+  'Servidor': 'Servidor',
+  'meusite.com ou 192.168.0.10:3001': 'misitio.com o 192.168.0.10:3001',
+  '3 a 20 caracteres: letras, números ou _': '3 a 20 caracteres: letras, números o _',
+  'Mínimo de 6 caracteres.': 'Mínimo de 6 caracteres.',
+  'Jogar offline (salva no aparelho)': 'Jugar sin conexión (se guarda en el dispositivo)',
+  'Modo offline': 'Modo sin conexión',
+  'Olá, {username}!': '¡Hola, {username}!',
+  'Seus heróis ficam salvos neste aparelho.': 'Tus héroes se guardan en este dispositivo.',
+  '+{v} dano': '+{v} daño',
+  '−{v} dano recebido': '−{v} daño recibido',
+  '{v} roubo de vida': '{v} robo de vida',
+  '+{v} crítico': '+{v} crítico',
+  '+{v} velocidade': '+{v} velocidad',
+  '+{v} regen. de mana': '+{v} regen. de maná',
+  '−{v} custo': '−{v} coste',
+  '+{v}px explosão': '+{v}px explosión',
+  'pontos livres': 'puntos libres',
+  'Redistribuir (● {cost})': 'Redistribuir (● {cost})',
+  'Devolver todos os pontos de {kind} por {cost} moedas?': '¿Devolver todos los puntos de {kind} por {cost} monedas?',
+  'Você precisa de {cost} moedas.': 'Necesitas {cost} monedas.',
+  '{v} px/s · correndo {v2}': '{v} px/s · corriendo {v2}',
+  'ataques +{v} · crítico {v2}': 'ataques +{v} · crítico {v2}',
+  'dano +{v}': 'daño +{v}',
+  'dano recebido {v}': 'daño recibido {v}',
+  '{pointsPerLevel} por nível': '{pointsPerLevel} por nivel',
+  'Ataque {attack}': 'Ataque {attack}',
+  'Dano recebido {v}': 'Daño recibido {v}',
+  'Crítico {v}': 'Crítico {v}',
+  'Botão {name}': 'Botón {name}',
+  'Aprender · {cost} pt': 'Aprender · {cost} pt',
+  '{name}: nível {v}.': '{name}: nivel {v}.',
+  ' fases visitadas': ' fases visitadas',
+  'Fase {phase} · {v}': 'Fase {phase} · {v}',
+  'Nv {v}–{v2} · {seen}/{length} espécies': 'Nv {v}–{v2} · {seen}/{length} especies',
+  'Solta: {v}': 'Suelta: {v}',
+  'Toque num slot para vestir ou tirar uma peça.': 'Toca un hueco para ponerte o quitarte una pieza.',
+  'Nenhuma peça para este slot na mochila. Compre no mercadinho das fases.':
+      'No hay piezas para este hueco en la mochila. Compra en los mercadillos de las fases.',
+  'Kit completo ({v}): +{v2}% de dano e +{v3}% de vida': 'Kit completo ({v}): +{v2}% de daño y +{v3}% de vida',
+  'Vista as 5 peças do mesmo kit: +{v}% de dano e +{v2}% de vida.': 'Ponte las 5 piezas del mismo kit: +{v}% de daño y +{v2}% de vida.',
+  'Kits do {v}': 'Kits del {v}',
+  'Cada peça é vendida no mercadinho do acampamento de uma fase (toque para ver qual).':
+      'Cada pieza se vende en el mercadillo del campamento de una fase (toca para ver cuál).',
+  '{name} ({v})\nFase {phase} · {price} moedas\n{v2}': '{name} ({v})\nFase {phase} · {price} monedas\n{v2}',
+  '{v} no atalho {v2}.': '{v} en el atajo {v2}.',
+  'Toque num item para ver os detalhes. Use "Mover" e toque em outro slot para mover ou juntar pilhas.':
+      'Toca un objeto para ver los detalles. Usa "Mover" y toca otro hueco para mover o juntar pilas.',
+  'O mercador paga ● {sell} cada.': 'El mercader paga ● {sell} cada uno.',
+  'Atalho {v}': 'Atajo {v}',
+  '{name} no atalho {v}.': '{name} en el atajo {v}.',
+  'Toque no destino…': 'Toca el destino…',
+  'Mover': 'Mover',
+  'Jogar fora {qty}× {name}?': '¿Tirar {qty}× {name}?',
+  'Atalhos (escolha um consumível e toque):': 'Atajos (elige un consumible y toca):',
+  '● {gold} · {used}/{bagSize} slots': '● {gold} · {used}/{bagSize} huecos',
+  '{name}  [em uso]': '{name}  [en uso]',
+  '{name}  — {price} moedas': '{name}  — {price} monedas',
+  '{description} Nv {v}. Poder K: {v2}.': '{description} Nv {v}. Poder K: {v2}.',
+  'Escolha o {name} na tela de personagens, no próximo login.':
+      'Elige el {name} en la pantalla de personajes en tu próximo inicio de sesión.',
+  'Novo capacete: {name}! Escolha essa classe na tela de personagens no próximo login.':
+      '¡Nuevo yelmo: {name}! Elige esta clase en la pantalla de personajes en tu próximo inicio de sesión.',
+  'Comprado: {name}. Use no próximo login.': 'Comprado: {name}. Úsalo en tu próximo inicio de sesión.',
+  'Comprou {name}! Vista no Equipamento.': '¡Compraste {name}! Póntelo en Equipo.',
+  'Comprou {name}. Dá para vestir no nível {level}.': 'Compraste {name}. Podrás ponértelo en el nivel {level}.',
+  'Vender equipamentos da mochila  — ● {v}': 'Vender equipo de la mochila  — ● {v}',
+  'Tem certeza? Toque de novo em 3 segundos para vender.': '¿Seguro? Toca de nuevo en 3 segundos para vender.',
+  'Vendeu as peças por {value} moedas.': 'Vendiste las piezas por {value} monedas.',
+  '{name}  — {price} moedas  (tem {v})': '{name}  — {price} monedas  (tienes {v})',
+  'Vender materiais  — ● {v}': 'Vender materiales  — ● {v}',
+  'Vendeu tudo por {value} moedas.': 'Vendiste todo por {value} monedas.',
+  'Seu Joaquim, o açougueiro': 'Don Joaquim, el carnicero',
+  '"Um bom capacete muda tudo, aventureiro!"': '"¡Un buen yelmo lo cambia todo, aventurero!"',
+  'Toque para comprar ou vender.': 'Toca para comprar o vender.',
+  'Depositou ● {done}.': 'Depositaste ● {done}.',
+  'Sacou ● {done}.': 'Retiraste ● {done}.',
+  'Pegou': 'Tomaste',
+  'Na mochila  ● {gold}': 'En la mochila  ● {gold}',
+  'No cofre  ● {bankGold}': 'En la caja fuerte  ● {bankGold}',
+  'Mochila ({usedBag}/{length})': 'Mochila ({usedBag}/{length})',
+  'Cofre ({usedBank}/{bankSize})': 'Caja fuerte ({usedBank}/{bankSize})',
+  'Toque num item para passar a pilha para o outro lado.': 'Toca un objeto para pasar la pila al otro lado.',
+  'Mensagem para quem está nesta fase': 'Mensaje para quien está en esta fase',
+  'Enviar': 'Enviar',
+  // telas do app
+  '1 jogador aqui': '1 jugador aquí',
+  '3 a 14 letras ou números, sem espaços. Precisa ser único.': '3 a 14 letras o números, sin espacios. Debe ser único.',
+  'Aleatório': 'Aleatorio',
+  'Amigos e trocas precisam do servidor: entre com uma conta online.':
+      'Amigos e intercambios necesitan el servidor: entra con una cuenta en línea.',
+  'Aparência': 'Apariencia',
+  'Atualização': 'Actualización',
+  'Chat': 'Chat',
+  'Chat indisponível: multijogador desconectado.': 'Chat no disponible: multijugador desconectado.',
+  'Classe inicial': 'Clase inicial',
+  'Criar herói': 'Crear héroe',
+  'Disponível só jogando online.': 'Disponible solo jugando en línea.',
+  'Entrar no Mercadão': 'Entrar al Mercadón',
+  'Erro no multijogador.': 'Error en el multijugador.',
+  'Habilidade: {name}': 'Habilidad: {name}',
+  'Modo offline: progresso salvo no celular': 'Modo sin conexión: progreso guardado en el móvil',
+  'Na tela': 'En pantalla',
+  'Novo herói': 'Nuevo héroe',
+  'Não foi possível sair agora. Tente de novo.': 'No se pudo salir ahora. Inténtalo de nuevo.',
+  'Os outros capacetes podem ser comprados na vila depois.': 'Los otros yelmos se pueden comprar en la aldea más tarde.',
+  'Para trocar o idioma, o jogo volta ao login. Seu progresso fica salvo.':
+      'Para cambiar el idioma, el juego vuelve al inicio de sesión. Tu progreso queda guardado.',
+  'Saiu uma versão nova do jogo. Atualize o aplicativo para continuar jogando online.':
+      'Salió una nueva versión del juego. Actualiza la aplicación para seguir jugando en línea.',
+  'Salvando...': 'Guardando...',
+  'Sem conexão: salvo só neste celular': 'Sin conexión: guardado solo en este móvil',
+  'Servidor indisponível. Confira o endereço do servidor ou jogue no modo offline.':
+      'Servidor no disponible. Revisa la dirección del servidor o juega en modo sin conexión.',
+  'Teclado': 'Teclado',
+  'Toque nos itens da mochila para oferecer.': 'Toca los objetos de la mochila para ofrecerlos.',
+  'Usar portal': 'Usar portal',
+  'Voltar para {place}': 'Volver a {place}',
+  'ajuda': 'ayuda',
+  '{n} atributo': '{n} atributo',
+  '{n} jogadores aqui': '{n} jugadores aquí',
+  '{n} poder': '{n} poder',
+  '🎵 Desligar a música': '🎵 Apagar la música',
+  '🎵 Ligar a música': '🎵 Encender la música',
+  '🔇 Ligar os sons': '🔇 Activar los sonidos',
+  '🔇 Silenciar tudo': '🔇 Silenciar todo',
 };

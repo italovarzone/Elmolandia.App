@@ -12,14 +12,14 @@ import '../i18n/i18n.dart';
 import '../net/api.dart';
 import 'theme.dart';
 
-String errorText(Object err) => err is ApiError ? err.message : 'Algo deu errado. Tente de novo.';
+String errorText(Object err) => err is ApiError ? err.message : t('Algo deu errado. Tente de novo.');
 
-const _bootPhrases = [
-  'Forjando capacetes...',
-  'Afiando espadas...',
-  'Plantando as árvores da vila...',
-  'Acordando os monstros...',
-  'Acendendo os portais...',
+List<String> get _bootPhrases => [
+  t('Forjando capacetes...'),
+  t('Afiando espadas...'),
+  t('Plantando as árvores da vila...'),
+  t('Acordando os monstros...'),
+  t('Acendendo os portais...'),
 ];
 
 // ---------- carregamento ----------
@@ -60,19 +60,22 @@ class _BootScreenState extends State<BootScreen> {
     final phrase = _bootPhrases[(_progress * (_bootPhrases.length - 1)).floor().clamp(0, _bootPhrases.length - 1)];
     return Scaffold(
       body: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Logo(),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: 320,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(value: _progress, minHeight: 12, color: Palette.gold, backgroundColor: Palette.wood2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Logo(),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: 320,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(value: _progress, minHeight: 12, color: Palette.gold, backgroundColor: Palette.wood2),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Hint(phrase, size: 13),
-        ]),
+            const SizedBox(height: 10),
+            Hint(phrase, size: 13),
+          ],
+        ),
       ),
     );
   }
@@ -83,17 +86,28 @@ class Logo extends StatelessWidget {
   const Logo({super.key, this.size = 40});
   @override
   Widget build(BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('Elmolandia',
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Elmolandia',
           style: TextStyle(
             fontSize: size,
             fontWeight: FontWeight.w900,
             color: Palette.gold,
             letterSpacing: 1.5,
-            shadows: const [Shadow(color: Color(0xff7a4a1a), offset: Offset(3, 3)), Shadow(color: Colors.black, blurRadius: 8)],
-          )),
-      Text('Elmos Lendários', style: TextStyle(fontSize: size * 0.38, color: Palette.border, fontWeight: FontWeight.bold)),
-    ]);
+            shadows: const [
+              Shadow(color: Color(0xff7a4a1a), offset: Offset(3, 3)),
+              Shadow(color: Colors.black, blurRadius: 8),
+            ],
+          ),
+        ),
+        Text(
+          t('Elmos Lendários'),
+          style: TextStyle(fontSize: size * 0.38, color: Palette.border, fontWeight: FontWeight.bold),
+        ),
+      ],
+    );
   }
 }
 
@@ -103,10 +117,13 @@ class MenuBackdrop extends StatelessWidget {
   const MenuBackdrop({super.key, required this.child});
   @override
   Widget build(BuildContext context) {
-    return Stack(fit: StackFit.expand, children: [
-      CustomPaint(painter: _BackdropPainter()),
-      SafeArea(child: child),
-    ]);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        CustomPaint(painter: _BackdropPainter()),
+        SafeArea(child: child),
+      ],
+    );
   }
 }
 
@@ -127,7 +144,12 @@ class _BackdropPainter extends CustomPainter {
       final w = img.width * scale;
       final h = img.height * scale;
       for (var x = 0.0; x < size.width; x += w) {
-        canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), Rect.fromLTWH(x, size.height - h, w, h), paint);
+        canvas.drawImageRect(
+          img,
+          Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+          Rect.fromLTWH(x, size.height - h, w, h),
+          paint,
+        );
       }
     }
     canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x66000000));
@@ -156,7 +178,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _pass = TextEditingController();
   final _pass2 = TextEditingController();
   String _online = '…';
-  String _onlineLabel = 'verificando quem está online';
+  String _onlineLabel = t('verificando quem está online');
   Timer? _timer;
   SharedPreferences? _prefs;
 
@@ -184,7 +206,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (mounted) {
         setState(() {
           _online = '–';
-          _onlineLabel = 'informe o endereço do servidor para jogar online';
+          _onlineLabel = t('informe o endereço do servidor para jogar online');
         });
       }
       return;
@@ -194,22 +216,22 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() {
       _online = ok ? '$n' : '–';
       _onlineLabel = !ok
-          ? 'servidor indisponível no momento'
+          ? t('servidor indisponível no momento')
           : n == 0
-              ? 'jogadores online. Seja o primeiro!'
-              : n == 1
-                  ? 'jogador online agora'
-                  : 'jogadores online agora';
+          ? t('jogadores online. Seja o primeiro!')
+          : n == 1
+          ? t('jogador online agora')
+          : t('jogadores online agora');
     });
   }
 
   Future<void> _submit() async {
     if (!_login && _pass.text != _pass2.text) {
-      setState(() => _error = 'As senhas não conferem.');
+      setState(() => _error = t('As senhas não conferem.'));
       return;
     }
     if (_server.text.trim().isEmpty) {
-      setState(() => _error = 'Informe o endereço do servidor (ou jogue offline).');
+      setState(() => _error = t('Informe o endereço do servidor (ou jogue offline).'));
       return;
     }
     setState(() {
@@ -241,22 +263,35 @@ class _AuthScreenState extends State<AuthScreen> {
       children: [
         const Logo(size: 34),
         const SizedBox(height: 6),
-        const Hint('Cada capacete, um herói diferente.', size: 14, color: Palette.text),
+        Hint(t('Cada capacete, um herói diferente.'), size: 14, color: Palette.text),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(color: const Color(0x55000000), borderRadius: BorderRadius.circular(8)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 10, height: 10, decoration: BoxDecoration(color: _online == '–' ? Palette.muted : Palette.ok, shape: BoxShape.circle)),
-            const SizedBox(width: 8),
-            Text(_online, style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold, fontSize: 16)),
-            const SizedBox(width: 6),
-            Flexible(child: Hint(_onlineLabel)),
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: _online == '–' ? Palette.muted : Palette.ok, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _online,
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold, fontSize: 16),
+              ),
+              const SizedBox(width: 6),
+              Flexible(child: Hint(_onlineLabel)),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        const Hint('• 21 fases e 5 chefes\n• 3 classes e 15 poderes\n• Multijogador com chat\n• Modo offline salvo no aparelho',
-            size: 13, color: Palette.text),
+        Hint(
+          t('• 21 fases e 5 chefes\n• 3 classes e 15 poderes\n• Multijogador com chat\n• Modo offline salvo no aparelho'),
+          size: 13,
+          color: Palette.text,
+        ),
       ],
     );
 
@@ -264,33 +299,58 @@ class _AuthScreenState extends State<AuthScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(children: [
-          Expanded(child: WoodButton('Entrar', selected: _login, onPressed: () => setState(() => _login = true))),
-          const SizedBox(width: 8),
-          Expanded(child: WoodButton('Criar conta', selected: !_login, onPressed: () => setState(() => _login = false))),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: WoodButton(t('Entrar'), selected: _login, onPressed: () => setState(() => _login = true)),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: WoodButton(t('Criar conta'), selected: !_login, onPressed: () => setState(() => _login = false)),
+            ),
+          ],
+        ),
         const SizedBox(height: 10),
         TextField(
           controller: _server,
-          decoration: const InputDecoration(labelText: 'Servidor', hintText: 'meusite.com ou 192.168.0.10:3001'),
+          decoration: InputDecoration(labelText: t('Servidor'), hintText: t('meusite.com ou 192.168.0.10:3001')),
           keyboardType: TextInputType.url,
           autocorrect: false,
           onSubmitted: (_) => _checkOnline(),
           onEditingComplete: _checkOnline,
         ),
         const SizedBox(height: 8),
-        TextField(controller: _user, decoration: const InputDecoration(labelText: 'Usuário', counterText: ''), maxLength: 20, autocorrect: false),
-        if (!_login) const Hint('3 a 20 caracteres: letras, números ou _'),
-        TextField(controller: _pass, decoration: const InputDecoration(labelText: 'Senha', counterText: ''), obscureText: true, maxLength: 72),
+        TextField(
+          controller: _user,
+          decoration: InputDecoration(labelText: t('Usuário'), counterText: ''),
+          maxLength: 20,
+          autocorrect: false,
+        ),
+        if (!_login) Hint(t('3 a 20 caracteres: letras, números ou _')),
+        TextField(
+          controller: _pass,
+          decoration: InputDecoration(labelText: t('Senha'), counterText: ''),
+          obscureText: true,
+          maxLength: 72,
+        ),
         if (!_login) ...[
-          TextField(controller: _pass2, decoration: const InputDecoration(labelText: 'Confirmar senha', counterText: ''), obscureText: true, maxLength: 72),
-          const Hint('Mínimo de 6 caracteres.'),
+          TextField(
+            controller: _pass2,
+            decoration: InputDecoration(labelText: t('Confirmar senha'), counterText: ''),
+            obscureText: true,
+            maxLength: 72,
+          ),
+          Hint(t('Mínimo de 6 caracteres.')),
         ],
-        if (_error.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Hint(_error, color: Palette.danger, size: 13)),
+        if (_error.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Hint(_error, color: Palette.danger, size: 13),
+          ),
         const SizedBox(height: 6),
-        WoodButton(_login ? 'Entrar' : 'Criar conta', kind: BtnKind.primary, expand: true, onPressed: _busy ? null : _submit),
+        WoodButton(_login ? t('Entrar') : t('Criar conta'), kind: BtnKind.primary, expand: true, onPressed: _busy ? null : _submit),
         const SizedBox(height: 10),
-        WoodButton('Jogar offline (salva no aparelho)', expand: true, onPressed: _busy ? null : () => widget.onReady(LocalBackend())),
+        WoodButton(t('Jogar offline (salva no aparelho)'), expand: true, onPressed: _busy ? null : () => widget.onReady(LocalBackend())),
       ],
     );
 
@@ -302,16 +362,21 @@ class _AuthScreenState extends State<AuthScreen> {
             padding: const EdgeInsets.all(12),
             child: WoodPanel(
               width: 760,
-              child: LayoutBuilder(builder: (context, c) {
-                final wide = c.maxWidth > 560;
-                return wide
-                    ? Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                        Expanded(child: side),
-                        const SizedBox(width: 20),
-                        Expanded(child: form),
-                      ])
-                    : Column(children: [side, const SizedBox(height: 16), form]);
-              }),
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final wide = c.maxWidth > 560;
+                  return wide
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(child: side),
+                            const SizedBox(width: 20),
+                            Expanded(child: form),
+                          ],
+                        )
+                      : Column(children: [side, const SizedBox(height: 16), form]);
+                },
+              ),
             ),
           ),
         ),
@@ -328,7 +393,14 @@ class SelectScreen extends StatefulWidget {
   final Future<void> Function(String id, HelmetId helmet) onPlay;
   final VoidCallback onCreate;
   final VoidCallback onLogout;
-  const SelectScreen({super.key, required this.backend, this.message = '', required this.onPlay, required this.onCreate, required this.onLogout});
+  const SelectScreen({
+    super.key,
+    required this.backend,
+    this.message = '',
+    required this.onPlay,
+    required this.onCreate,
+    required this.onLogout,
+  });
   @override
   State<SelectScreen> createState() => _SelectScreenState();
 }
@@ -377,39 +449,66 @@ class _SelectScreenState extends State<SelectScreen> {
     final chosen = _chosen[c.id] ?? c.current;
     final owned = helmetOrder.where(c.owned.contains).toList();
     return _SlotBox(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        HeroPreview(helmet: chosen, look: c.appearance, gearKey: c.gear[chosen] ?? '00000', scale: 2.4),
-        const SizedBox(height: 4),
-        Text(c.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Palette.gold)),
-        Hint('${classLabel(c.helmet)} · ${helmets[c.current]!.name} Nv ${c.level}', align: TextAlign.center),
-        Hint('${zoneName(c.zone)} · ● ${c.gold}', align: TextAlign.center),
-        if (owned.length > 1)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Wrap(spacing: 4, runSpacing: 4, alignment: WrapAlignment.center, children: [
-              for (final id in owned)
-                WoodButton(helmets[id]!.name, fontSize: 11, selected: id == chosen, onPressed: () => setState(() => _chosen[c.id] = id)),
-            ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          HeroPreview(helmet: chosen, look: c.appearance, gearKey: c.gear[chosen] ?? '00000', scale: 2.4),
+          const SizedBox(height: 4),
+          Text(
+            c.name,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Palette.gold),
           ),
-        const SizedBox(height: 8),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          WoodButton('Jogar', kind: BtnKind.primary, onPressed: _busy ? null : () => _run(() => widget.onPlay(c.id, chosen))),
-          const SizedBox(width: 8),
-          WoodButton('Excluir',
-              kind: BtnKind.danger,
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      if (!await confirmDialog(context, 'Excluir ${c.name} para sempre? Todo o progresso dele será perdido.', ok: 'Excluir')) return;
-                      await _run(() async {
-                        await widget.backend.deleteCharacter(c.id);
-                        await state.forgetLocal(c.id);
-                        _message = '${c.name} foi excluído.';
-                        await _load();
-                      });
-                    }),
-        ]),
-      ]),
+          Hint('${classLabel(c.helmet)} · ${helmets[c.current]!.name} Nv ${c.level}', align: TextAlign.center),
+          Hint('${zoneName(c.zone)} · ● ${c.gold}', align: TextAlign.center),
+          if (owned.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final id in owned)
+                    WoodButton(
+                      helmets[id]!.name,
+                      fontSize: 11,
+                      selected: id == chosen,
+                      onPressed: () => setState(() => _chosen[c.id] = id),
+                    ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              WoodButton(t('Jogar'), kind: BtnKind.primary, onPressed: _busy ? null : () => _run(() => widget.onPlay(c.id, chosen))),
+              const SizedBox(width: 8),
+              WoodButton(
+                t('Excluir'),
+                kind: BtnKind.danger,
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        if (!await confirmDialog(
+                          context,
+                          t('Excluir {name} para sempre? Todo o progresso dele será perdido.', {'name': c.name}),
+                          ok: t('Excluir'),
+                        )) {
+                          return;
+                        }
+                        await _run(() async {
+                          await widget.backend.deleteCharacter(c.id);
+                          await state.forgetLocal(c.id);
+                          _message = t('{name} foi excluído.', {'name': c.name});
+                          await _load();
+                        });
+                      },
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -422,11 +521,14 @@ class _SelectScreenState extends State<SelectScreen> {
         for (var i = list.length; i < 3; i++)
           _SlotBox(
             empty: true,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Hint('Espaço livre', size: 14),
-              const SizedBox(height: 10),
-              WoodButton('+ Criar personagem', onPressed: widget.onCreate),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Hint(t('Espaço livre'), size: 14),
+                const SizedBox(height: 10),
+                WoodButton(t('+ Criar personagem'), onPressed: widget.onCreate),
+              ],
+            ),
           ),
     ];
     return Scaffold(
@@ -436,22 +538,52 @@ class _SelectScreenState extends State<SelectScreen> {
             padding: const EdgeInsets.all(12),
             child: WoodPanel(
               width: 820,
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [
-                  Expanded(
-                      child: Text(widget.backend.isLocal ? 'Modo offline' : 'Olá, ${widget.backend.username}!',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Palette.gold))),
-                  WoodButton(widget.backend.isLocal ? 'Voltar' : 'Sair da conta', kind: BtnKind.link, onPressed: widget.onLogout),
-                ]),
-                Hint(widget.backend.isLocal ? 'Seus heróis ficam salvos neste aparelho.' : 'Escolha um herói ou crie um novo.', size: 13),
-                const SizedBox(height: 12),
-                if (list == null && _error.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Hint('Carregando personagens...'))),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  for (final c in cards) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: c)),
-                ]),
-                if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Hint(_error, color: Palette.danger, size: 13)),
-                if (_message.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Hint(_message, color: Palette.ok, size: 13)),
-              ]),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.backend.isLocal ? t('Modo offline') : t('Olá, {username}!', {'username': widget.backend.username}),
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Palette.gold),
+                        ),
+                      ),
+                      WoodButton(widget.backend.isLocal ? t('Voltar') : t('Sair da conta'), kind: BtnKind.link, onPressed: widget.onLogout),
+                    ],
+                  ),
+                  Hint(
+                    widget.backend.isLocal ? t('Seus heróis ficam salvos neste aparelho.') : t('Escolha um herói ou crie um novo.'),
+                    size: 13,
+                  ),
+                  const SizedBox(height: 12),
+                  if (list == null && _error.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: Hint(t('Carregando personagens...'))),
+                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final c in cards)
+                        Expanded(
+                          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: c),
+                        ),
+                    ],
+                  ),
+                  if (_error.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Hint(_error, color: Palette.danger, size: 13),
+                    ),
+                  if (_message.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Hint(_message, color: Palette.ok, size: 13),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -520,94 +652,145 @@ class _CreateScreenState extends State<CreateScreen> {
     final colors = f.colors;
     final title = Text(f.label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12));
     if (colors != null) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        title,
-        const SizedBox(height: 4),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (var k = 0; k < colors.length; k++)
-            Tooltip(
-              message: f.options[k],
-              child: GestureDetector(
-                onTap: () => setState(() => _look[i] = k),
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: hexColor(colors[k]),
-                    borderRadius: BorderRadius.circular(7),
-                    border: Border.all(color: k == _look[i] ? Palette.gold : Palette.wood3, width: k == _look[i] ? 3 : 2),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          title,
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (var k = 0; k < colors.length; k++)
+                Tooltip(
+                  message: f.options[k],
+                  child: GestureDetector(
+                    onTap: () => setState(() => _look[i] = k),
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: hexColor(colors[k]),
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(color: k == _look[i] ? Palette.gold : Palette.wood3, width: k == _look[i] ? 3 : 2),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-        ]),
-      ]);
+            ],
+          ),
+        ],
+      );
     }
     void step(int d) => setState(() => _look[i] = (_look[i] + d + f.count) % f.count);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      title,
-      const SizedBox(height: 4),
-      Row(children: [
-        IconButton(icon: const Icon(Icons.chevron_left, color: Palette.gold), onPressed: () => step(-1)),
-        Expanded(child: Text(f.options[_look[i]], textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis)),
-        IconButton(icon: const Icon(Icons.chevron_right, color: Palette.gold), onPressed: () => step(1)),
-      ]),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        title,
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.chevron_left, color: Palette.gold),
+              onPressed: () => step(-1),
+            ),
+            Expanded(
+              child: Text(f.options[_look[i]], textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            IconButton(
+              icon: const Icon(Icons.chevron_right, color: Palette.gold),
+              onPressed: () => step(1),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width > 700;
-    final classes = Wrap(spacing: 6, runSpacing: 6, children: [
-      for (final id in helmetOrder)
-        GestureDetector(
-          onTap: () => setState(() => _helmet = id),
-          child: Container(
-            width: wide ? 250 : 210,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: id == _helmet ? Palette.wood3 : Palette.wood2,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: id == _helmet ? Palette.gold : Palette.wood3, width: 2),
+    final classes = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final id in helmetOrder)
+          GestureDetector(
+            onTap: () => setState(() => _helmet = id),
+            child: Container(
+              width: wide ? 250 : 210,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: id == _helmet ? Palette.wood3 : Palette.wood2,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: id == _helmet ? Palette.gold : Palette.wood3, width: 2),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    classLabel(id),
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold),
+                  ),
+                  Text('${helmets[id]!.name}. ${helmets[id]!.description}', style: const TextStyle(fontSize: 11)),
+                  const SizedBox(height: 4),
+                  Hint(t('Habilidade: {name}', {'name': helmets[id]!.skillName}), size: 11),
+                ],
+              ),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(classLabel(id), style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold)),
-              Text('${helmets[id]!.name}. ${helmets[id]!.description}', style: const TextStyle(fontSize: 11)),
-              const SizedBox(height: 4),
-              Hint(t('Habilidade: {name}', {'name': helmets[id]!.skillName}), size: 11),
-            ]),
           ),
-        ),
-    ]);
+      ],
+    );
     final preview = Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: const Color(0x55000000), borderRadius: BorderRadius.circular(10)),
-      child: Column(children: [
-        HeroPreview(helmet: _helmet, look: _appearance, scale: wide ? 4 : 3),
-        const SizedBox(height: 8),
-        WoodButton(t('Aleatório'), leading: const Icon(Icons.casino_outlined, size: 16), onPressed: () => setState(() => _look = randomAppearance().values)),
-      ]),
+      child: Column(
+        children: [
+          HeroPreview(helmet: _helmet, look: _appearance, scale: wide ? 4 : 3),
+          const SizedBox(height: 8),
+          WoodButton(
+            t('Aleatório'),
+            leading: const Icon(Icons.casino_outlined, size: 16),
+            onPressed: () => setState(() => _look = randomAppearance().values),
+          ),
+        ],
+      ),
     );
-    final fields = LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth > 520 ? 2 : 1;
-      final w = (c.maxWidth - (cols - 1) * 12) / cols;
-      return Wrap(spacing: 12, runSpacing: 10, children: [
-        for (var i = 0; i < appearanceFields.length; i++) SizedBox(width: w, child: _field(i)),
-      ]);
-    });
-    final form = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      TextField(controller: _name, maxLength: 14, decoration: InputDecoration(labelText: t('Nome do herói'), counterText: ''), autocorrect: false),
-      Hint(t('3 a 14 letras ou números, sem espaços. Precisa ser único.')),
-      const SizedBox(height: 8),
-      Text(t('Classe inicial'), style: const TextStyle(fontWeight: FontWeight.bold)),
-      const SizedBox(height: 4),
-      classes,
-      Hint(t('Os outros capacetes podem ser comprados na vila depois.')),
-      const SizedBox(height: 10),
-      Text(t('Aparência'), style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold)),
-      const SizedBox(height: 6),
-      fields,
-    ]);
+    final fields = LayoutBuilder(
+      builder: (context, c) {
+        final cols = c.maxWidth > 520 ? 2 : 1;
+        final w = (c.maxWidth - (cols - 1) * 12) / cols;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: [for (var i = 0; i < appearanceFields.length; i++) SizedBox(width: w, child: _field(i))],
+        );
+      },
+    );
+    final form = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _name,
+          maxLength: 14,
+          decoration: InputDecoration(labelText: t('Nome do herói'), counterText: ''),
+          autocorrect: false,
+        ),
+        Hint(t('3 a 14 letras ou números, sem espaços. Precisa ser único.')),
+        const SizedBox(height: 8),
+        Text(t('Classe inicial'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4),
+        classes,
+        Hint(t('Os outros capacetes podem ser comprados na vila depois.')),
+        const SizedBox(height: 10),
+        Text(
+          t('Aparência'),
+          style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold),
+        ),
+        const SizedBox(height: 6),
+        fields,
+      ],
+    );
 
     return Scaffold(
       body: MenuBackdrop(
@@ -617,24 +800,45 @@ class _CreateScreenState extends State<CreateScreen> {
               padding: const EdgeInsets.all(12),
               child: WoodPanel(
                 width: 900,
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(t('Novo herói'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Palette.gold)),
-                  const SizedBox(height: 10),
-                  if (wide)
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [preview, const SizedBox(width: 16), Expanded(child: form)])
-                  else ...[
-                    Center(child: preview),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      t('Novo herói'),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Palette.gold),
+                    ),
                     const SizedBox(height: 10),
-                    form,
+                    if (wide)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          preview,
+                          const SizedBox(width: 16),
+                          Expanded(child: form),
+                        ],
+                      )
+                    else ...[
+                      Center(child: preview),
+                      const SizedBox(height: 10),
+                      form,
+                    ],
+                    if (_error.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Hint(_error, color: Palette.danger, size: 13),
+                      ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        WoodButton(t('Voltar'), onPressed: widget.onBack),
+                        const SizedBox(width: 10),
+                        WoodButton(t('Criar herói'), kind: BtnKind.primary, onPressed: _busy ? null : _create),
+                      ],
+                    ),
                   ],
-                  if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Hint(_error, color: Palette.danger, size: 13)),
-                  const SizedBox(height: 10),
-                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                    WoodButton(t('Voltar'), onPressed: widget.onBack),
-                    const SizedBox(width: 10),
-                    WoodButton(t('Criar herói'), kind: BtnKind.primary, onPressed: _busy ? null : _create),
-                  ]),
-                ]),
+                ),
               ),
             ),
           ),

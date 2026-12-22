@@ -31,15 +31,17 @@ class Ambient extends Node {
       ParticleKind.neve: 'p_neve',
       ParticleKind.brasas: 'p_brasa',
     }[kind]!;
-    _freq = const {
-      ParticleKind.polen: 260.0,
-      ParticleKind.folhas: 420.0,
-      ParticleKind.vagalumes: 220.0,
-      ParticleKind.poeira: 200.0,
-      ParticleKind.areia: 60.0,
-      ParticleKind.neve: 45.0,
-      ParticleKind.brasas: 90.0,
-    }[kind]! / (amount <= 0 ? 1 : amount);
+    _freq =
+        const {
+          ParticleKind.polen: 260.0,
+          ParticleKind.folhas: 420.0,
+          ParticleKind.vagalumes: 220.0,
+          ParticleKind.poeira: 200.0,
+          ParticleKind.areia: 60.0,
+          ParticleKind.neve: 45.0,
+          ParticleKind.brasas: 90.0,
+        }[kind]! /
+        (amount <= 0 ? 1 : amount);
     _add = kind == ParticleKind.vagalumes || kind == ParticleKind.poeira || kind == ParticleKind.brasas;
     depth = kind == ParticleKind.folhas || kind == ParticleKind.neve ? 26 : 12;
     // começa com a tela já povoada

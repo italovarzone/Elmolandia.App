@@ -134,20 +134,20 @@ class Appearance {
   List<int> get values => [skin, hair, hairColor, eyes, eyeColor, brows, beard, glasses, outfit, tunic, pants, boots, cape];
 
   static Appearance fromValues(List<int> v) => Appearance(
-        skin: v[0],
-        hair: v[1],
-        hairColor: v[2],
-        eyes: v[3],
-        eyeColor: v[4],
-        brows: v[5],
-        beard: v[6],
-        glasses: v[7],
-        outfit: v[8],
-        tunic: v[9],
-        pants: v[10],
-        boots: v[11],
-        cape: v[12],
-      );
+    skin: v[0],
+    hair: v[1],
+    hairColor: v[2],
+    eyes: v[3],
+    eyeColor: v[4],
+    brows: v[5],
+    beard: v[6],
+    glasses: v[7],
+    outfit: v[8],
+    tunic: v[9],
+    pants: v[10],
+    boots: v[11],
+    cape: v[12],
+  );
 
   int operator [](String key) => values[appearanceFields.indexWhere((f) => f.key == key)];
 

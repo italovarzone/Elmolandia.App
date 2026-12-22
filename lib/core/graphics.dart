@@ -6,7 +6,11 @@ import '../i18n/i18n.dart';
 
 enum Quality { baixo, medio, alto }
 
-String qualityLabel(Quality q) => switch (q) { Quality.baixo => t('Baixo'), Quality.medio => t('Médio'), Quality.alto => t('Alto') };
+String qualityLabel(Quality q) => switch (q) {
+  Quality.baixo => t('Baixo'),
+  Quality.medio => t('Médio'),
+  Quality.alto => t('Alto'),
+};
 
 class _Level {
   final double fx, ambient;

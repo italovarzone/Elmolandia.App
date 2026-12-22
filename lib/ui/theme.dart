@@ -37,9 +37,18 @@ ThemeData buildTheme() {
       fillColor: const Color(0xff1c130d),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Palette.wood3)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Palette.wood3)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Palette.focus, width: 2)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: Palette.wood3),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: Palette.wood3),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: Palette.focus, width: 2),
+      ),
       labelStyle: const TextStyle(color: Palette.muted),
       hintStyle: const TextStyle(color: Color(0xff8f8270)),
     ),
@@ -80,8 +89,16 @@ class WoodButton extends StatelessWidget {
   final bool selected;
   final Widget? leading;
   final double fontSize;
-  const WoodButton(this.label,
-      {super.key, this.onPressed, this.kind = BtnKind.normal, this.expand = false, this.selected = false, this.leading, this.fontSize = 14});
+  const WoodButton(
+    this.label, {
+    super.key,
+    this.onPressed,
+    this.kind = BtnKind.normal,
+    this.expand = false,
+    this.selected = false,
+    this.leading,
+    this.fontSize = 14,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -98,14 +115,17 @@ class WoodButton extends StatelessWidget {
       children: [
         if (leading != null) ...[leading!, const SizedBox(width: 6)],
         Flexible(
-          child: Text(label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: fg,
-                  fontSize: fontSize,
-                  fontWeight: kind == BtnKind.primary ? FontWeight.bold : FontWeight.w600,
-                  decoration: kind == BtnKind.link ? TextDecoration.underline : null,
-                  decorationColor: fg)),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: fg,
+              fontSize: fontSize,
+              fontWeight: kind == BtnKind.primary ? FontWeight.bold : FontWeight.w600,
+              decoration: kind == BtnKind.link ? TextDecoration.underline : null,
+              decorationColor: fg,
+            ),
+          ),
         ),
       ],
     );
@@ -113,7 +133,10 @@ class WoodButton extends StatelessWidget {
       opacity: enabled ? 1 : 0.45,
       child: Material(
         color: bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: bd, width: 2)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: bd, width: 2),
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: onPressed == null
@@ -124,7 +147,10 @@ class WoodButton extends StatelessWidget {
                 },
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 40, minWidth: 40),
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Center(widthFactor: 1, child: content)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Center(widthFactor: 1, child: content),
+            ),
           ),
         ),
       ),
@@ -139,7 +165,11 @@ class Hint extends StatelessWidget {
   final Color color;
   const Hint(this.text, {super.key, this.align, this.size = 12, this.color = Palette.muted});
   @override
-  Widget build(BuildContext context) => Text(text, textAlign: align, style: TextStyle(color: color, fontSize: size));
+  Widget build(BuildContext context) => Text(
+    text,
+    textAlign: align,
+    style: TextStyle(color: color, fontSize: size),
+  );
 }
 
 /// Mostra uma textura gerada (pixel art, sem suavização).
@@ -177,7 +207,9 @@ class ItemIcon extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: Center(child: TexImage('item_$id', scale: s, opacity: opacity)),
+      child: Center(
+        child: TexImage('item_$id', scale: s, opacity: opacity),
+      ),
     );
   }
 }
@@ -195,7 +227,9 @@ class HeroPreview extends StatelessWidget {
     final p = ensureHeroSet(helmet, look, gearKey);
     final arm = Tex.get('${p}arm');
     final h = (52 + math.max(0, arm.height - 48)) * scale;
-    return ClipRect(child: CustomPaint(size: Size(32 * scale, h.toDouble()), painter: _HeroPainter(p, helmet, scale)));
+    return ClipRect(
+      child: CustomPaint(size: Size(32 * scale, h.toDouble()), painter: _HeroPainter(p, helmet, scale)),
+    );
   }
 }
 
@@ -208,7 +242,8 @@ class _HeroPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..filterQuality = FilterQuality.none;
-    void draw(ui.Image img, Rect dst) => canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), dst, paint);
+    void draw(ui.Image img, Rect dst) =>
+        canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), dst, paint);
     final s = scale;
     final top = 8 * s;
     final shoulderX = 16 * s;
@@ -236,15 +271,21 @@ Future<bool> confirmDialog(BuildContext context, String text, {String ok = 'Conf
         width: 380,
         child: Material(
           color: Colors.transparent,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15)),
-            const SizedBox(height: 16),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              WoodButton('Cancelar', onPressed: () => Navigator.pop(ctx, false)),
-              const SizedBox(width: 12),
-              WoodButton(ok, kind: BtnKind.danger, onPressed: () => Navigator.pop(ctx, true)),
-            ]),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15)),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  WoodButton('Cancelar', onPressed: () => Navigator.pop(ctx, false)),
+                  const SizedBox(width: 12),
+                  WoodButton(ok, kind: BtnKind.danger, onPressed: () => Navigator.pop(ctx, true)),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -259,10 +300,17 @@ class PanelTop extends StatelessWidget {
   const PanelTop({super.key, required this.title, required this.onClose});
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      Expanded(child: DefaultTextStyle.merge(style: const TextStyle(fontSize: 19, color: Palette.gold, fontWeight: FontWeight.bold), child: title)),
-      CloseBtn(onClose: onClose),
-    ]);
+    return Row(
+      children: [
+        Expanded(
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(fontSize: 19, color: Palette.gold, fontWeight: FontWeight.bold),
+            child: title,
+          ),
+        ),
+        CloseBtn(onClose: onClose),
+      ],
+    );
   }
 }
 
@@ -271,14 +319,14 @@ class CloseBtn extends StatelessWidget {
   const CloseBtn({super.key, required this.onClose});
   @override
   Widget build(BuildContext context) => Material(
-        color: Palette.wood2,
-        shape: const CircleBorder(side: BorderSide(color: Palette.wood3, width: 2)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onClose,
-          child: const SizedBox(width: 40, height: 40, child: Icon(Icons.close, color: Palette.text)),
-        ),
-      );
+    color: Palette.wood2,
+    shape: const CircleBorder(side: BorderSide(color: Palette.wood3, width: 2)),
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onClose,
+      child: const SizedBox(width: 40, height: 40, child: Icon(Icons.close, color: Palette.text)),
+    ),
+  );
 }
 
 String pct(double v) => '${jsRound(v * 100)}%';
@@ -305,7 +353,13 @@ class GameFrame extends StatelessWidget {
           height: size.height - 16,
           child: WoodPanel(
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            child: Material(color: Colors.transparent, child: DefaultTextStyle.merge(style: const TextStyle(color: Palette.text, fontSize: 13), child: child)),
+            child: Material(
+              color: Colors.transparent,
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(color: Palette.text, fontSize: 13),
+                child: child,
+              ),
+            ),
           ),
         ),
       ),
@@ -319,18 +373,22 @@ class PanelNote extends StatelessWidget {
   const PanelNote(this.text, {super.key, this.color = Palette.ok});
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 20,
-        child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontSize: 13)),
-      );
+    height: 20,
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: color, fontSize: 13),
+    ),
+  );
 }
 
 Widget boxed({required Widget child, Color? color, Color? border, EdgeInsets padding = const EdgeInsets.all(8)}) => Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? Palette.wood2,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: border ?? Palette.wood3, width: 2),
-      ),
-      child: child,
-    );
-
+  padding: padding,
+  decoration: BoxDecoration(
+    color: color ?? Palette.wood2,
+    borderRadius: BorderRadius.circular(8),
+    border: Border.all(color: border ?? Palette.wood3, width: 2),
+  ),
+  child: child,
+);

@@ -75,10 +75,10 @@ const List<String> _known = [
 List<(RegExp, List<String>, String)>? _compiled;
 
 List<(RegExp, List<String>, String)> _build() => _known.map((pt) {
-      final fields = RegExp(r'\{(\w+)\}').allMatches(pt).map((m) => m.group(1)!).toList();
-      final pattern = RegExp.escape(pt).replaceAll(RegExp(r'\\\{\w+\\\}|\{\w+\}'), '(.+)');
-      return (RegExp('^$pattern\$'), fields, pt);
-    }).toList();
+  final fields = RegExp(r'\{(\w+)\}').allMatches(pt).map((m) => m.group(1)!).toList();
+  final pattern = RegExp.escape(pt).replaceAll(RegExp(r'\\\{\w+\\\}|\{\w+\}'), '(.+)');
+  return (RegExp('^$pattern\$'), fields, pt);
+}).toList();
 
 /// Traduz uma mensagem do servidor; frase desconhecida fica como veio. Aceita texto ou um
 /// objeto {text} vindo do servidor.

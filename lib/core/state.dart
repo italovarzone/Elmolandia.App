@@ -65,37 +65,37 @@ class SaveData {
   (int, int)? spot;
   int updatedAt = 0;
 
-  SaveData.fresh([HelmetId helmet = HelmetId.guerreiro])
-      : owned = [helmet],
-        current = helmet {
+  SaveData.fresh([HelmetId helmet = HelmetId.guerreiro]) : owned = [helmet], current = helmet {
     inventory[0] = Slot('pocao_vida', 3);
     inventory[1] = Slot('pocao_mana', 1);
   }
 
   Map<String, Object?> toJson() => {
-        'gold': gold,
-        'owned': owned.map((h) => h.name).toList(),
-        'current': current.name,
-        'progress': {for (final e in progress.entries) e.key.name: {'level': e.value.level, 'xp': e.value.xp}},
-        'zone': zone,
-        'attributes': {for (final e in attributes.entries) e.key.name: e.value},
-        'powers': {for (final e in powers.entries) e.key.name: e.value},
-        'inventory': inventory.map((s) => s?.toJson()).toList(),
-        'quick': quick,
-        'bank': {'gold': bankGold, 'items': bankItems.map((s) => s?.toJson()).toList()},
-        'kills': kills,
-        'quests': {'active': questsActive, 'offers': questOffers, 'count': questCount},
-        'portals': portals,
-        'met': met.map((n) => n.name).toList(),
-        'txApplied': txApplied,
-        if (marketFrom != null) 'marketFrom': marketFrom,
-        if (vitals != null) 'vitals': {'hp': vitals!.$1, 'mp': vitals!.$2},
-        'equipment': {
-          for (final e in equipment.entries) e.key.name: {for (final s in e.value.entries) s.key.name: s.value}
-        },
-        if (spot != null) 'spot': {'x': spot!.$1, 'y': spot!.$2},
-        'updatedAt': updatedAt,
-      };
+    'gold': gold,
+    'owned': owned.map((h) => h.name).toList(),
+    'current': current.name,
+    'progress': {
+      for (final e in progress.entries) e.key.name: {'level': e.value.level, 'xp': e.value.xp},
+    },
+    'zone': zone,
+    'attributes': {for (final e in attributes.entries) e.key.name: e.value},
+    'powers': {for (final e in powers.entries) e.key.name: e.value},
+    'inventory': inventory.map((s) => s?.toJson()).toList(),
+    'quick': quick,
+    'bank': {'gold': bankGold, 'items': bankItems.map((s) => s?.toJson()).toList()},
+    'kills': kills,
+    'quests': {'active': questsActive, 'offers': questOffers, 'count': questCount},
+    'portals': portals,
+    'met': met.map((n) => n.name).toList(),
+    'txApplied': txApplied,
+    if (marketFrom != null) 'marketFrom': marketFrom,
+    if (vitals != null) 'vitals': {'hp': vitals!.$1, 'mp': vitals!.$2},
+    'equipment': {
+      for (final e in equipment.entries) e.key.name: {for (final s in e.value.entries) s.key.name: s.value},
+    },
+    if (spot != null) 'spot': {'x': spot!.$1, 'y': spot!.$2},
+    'updatedAt': updatedAt,
+  };
 
   /// Lê um save de qualquer versão, corrigindo o que estiver fora do formato.
   static SaveData normalize(Object? raw, HelmetId helmet) {
@@ -105,7 +105,11 @@ class SaveData {
 
     final gold = asInt(p['gold']);
     if (gold != null && gold >= 0) d.gold = gold;
-    final owned = (p['owned'] is List ? p['owned'] as List : const []).map((e) => helmetFromName(e?.toString())).whereType<HelmetId>().toSet().toList();
+    final owned = (p['owned'] is List ? p['owned'] as List : const [])
+        .map((e) => helmetFromName(e?.toString()))
+        .whereType<HelmetId>()
+        .toSet()
+        .toList();
     if (owned.isNotEmpty) d.owned = owned;
     final current = helmetFromName(p['current']?.toString());
     if (current != null && d.owned.contains(current)) d.current = current;
@@ -212,7 +216,10 @@ class SaveData {
         }
       }
       if (q['offers'] is List) {
-        final offers = (q['offers'] as List).whereType<String>().where((id) => questById(id) != null && !d.questsActive.containsKey(id)).toList();
+        final offers = (q['offers'] as List)
+            .whereType<String>()
+            .where((id) => questById(id) != null && !d.questsActive.containsKey(id))
+            .toList();
         d.questOffers = offers.length > maxQuestOffers ? offers.sublist(offers.length - maxQuestOffers) : offers;
       }
     }
@@ -438,7 +445,9 @@ class GameState extends ChangeNotifier {
   /// mudança, como save(), garante só que um envio vai sair em breve.
   void _vitalsChanged() {
     _vitalsDirty = true;
-    if (character.id.isNotEmpty && _syncTimer == null) _syncTimer = Timer(const Duration(milliseconds: vitalsSaveMs), () => unawaited(_pushRemote()));
+    if (character.id.isNotEmpty && _syncTimer == null) {
+      _syncTimer = Timer(const Duration(milliseconds: vitalsSaveMs), () => unawaited(_pushRemote()));
+    }
   }
 
   void save() {
@@ -653,8 +662,7 @@ class GameState extends ChangeNotifier {
   double get jumpPower => helmet.jump * (1 + math.min(0.15, attr(AttrId.velocidade) * 0.005));
   double get attackCooldownMult => 1 / (1 + attr(AttrId.agilidade) * 0.03);
 
-  double get critChance =>
-      math.min(0.75, 0.1 + attr(AttrId.agilidade) * 0.005 + passive(PowerId.olho_aguia, 'crit') + gearStats.crit);
+  double get critChance => math.min(0.75, 0.1 + attr(AttrId.agilidade) * 0.005 + passive(PowerId.olho_aguia, 'crit') + gearStats.crit);
 
   double get dashCooldownMult => math.max(0.4, 1 - attr(AttrId.agilidade) * 0.015 - passive(PowerId.pes_leves, 'dash'));
 
@@ -1158,10 +1166,19 @@ PlayerStats statsOf(HelmetId helmet, int level, Object? equipment, Object? attri
     'attributes': attributes,
     'powers': powers,
     'progress': {
-      helmet.name: {'level': level, 'xp': 0}
+      helmet.name: {'level': level, 'xp': 0},
     },
     'equipment': {helmet.name: equipment},
   }, helmet);
-  return PlayerStats(s.maxHp, s.maxMp, s.attack * s.damageMult, s.critChance, s.damageTakenMult, s.moveSpeed, 1 / s.attackCooldownMult - 1,
-      s.manaRegen, s.fullKit > 0);
+  return PlayerStats(
+    s.maxHp,
+    s.maxMp,
+    s.attack * s.damageMult,
+    s.critChance,
+    s.damageTakenMult,
+    s.moveSpeed,
+    1 / s.attackCooldownMult - 1,
+    s.manaRegen,
+    s.fullKit > 0,
+  );
 }

@@ -8,9 +8,7 @@ import 'engine.dart';
 class Range {
   final double min, max;
   const Range(this.min, this.max);
-  const Range.v(double v)
-      : min = v,
-        max = v;
+  const Range.v(double v) : min = v, max = v;
   double roll() => min + rnd.nextDouble() * (max - min);
 }
 

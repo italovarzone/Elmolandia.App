@@ -53,7 +53,10 @@ class CharacterSummary {
 
   factory CharacterSummary.fromJson(Map<String, dynamic> j) {
     final helmet = helmetFromName(j['helmet']?.toString()) ?? HelmetId.guerreiro;
-    final owned = (j['owned'] is List ? j['owned'] as List : const []).map((e) => helmetFromName(e?.toString())).whereType<HelmetId>().toList();
+    final owned = (j['owned'] is List ? j['owned'] as List : const [])
+        .map((e) => helmetFromName(e?.toString()))
+        .whereType<HelmetId>()
+        .toList();
     final gearMap = <HelmetId, String>{};
     if (j['gear'] is Map) {
       for (final e in (j['gear'] as Map).entries) {
@@ -149,8 +152,14 @@ class ShopInfo {
         if (v is Map) perks[e.key.toString()] = (v['price'] as num?)?.toInt() ?? 0;
       }
     }
-    return ShopInfo(m['enabled'] == true, m['contact']?.toString() ?? '', (m['elmoney'] as num?)?.toInt() ?? 0,
-        (m['owned'] is List ? (m['owned'] as List).map((e) => e.toString()).toList() : <String>[]), packs, perks);
+    return ShopInfo(
+      m['enabled'] == true,
+      m['contact']?.toString() ?? '',
+      (m['elmoney'] as num?)?.toInt() ?? 0,
+      (m['owned'] is List ? (m['owned'] as List).map((e) => e.toString()).toList() : <String>[]),
+      packs,
+      perks,
+    );
   }
 }
 
@@ -166,8 +175,15 @@ class MarketListing {
 
   static MarketListing fromJson(Object? j) {
     final m = j as Map;
-    return MarketListing(m['id'].toString(), m['item'].toString(), (m['qty'] as num).toInt(), (m['price'] as num).toInt(),
-        m['seller']?.toString() ?? '', m['mine'] == true, (m['expiresAt'] as num?)?.toInt() ?? 0);
+    return MarketListing(
+      m['id'].toString(),
+      m['item'].toString(),
+      (m['qty'] as num).toInt(),
+      (m['price'] as num).toInt(),
+      m['seller']?.toString() ?? '',
+      m['mine'] == true,
+      (m['expiresAt'] as num?)?.toInt() ?? 0,
+    );
   }
 }
 
@@ -182,7 +198,17 @@ class PlayerProfile {
   final Map<String, Object?> powers;
   final int kills;
   final int quests;
-  const PlayerProfile(this.name, this.helmet, this.appearance, this.level, this.equipment, this.attributes, this.powers, this.kills, this.quests);
+  const PlayerProfile(
+    this.name,
+    this.helmet,
+    this.appearance,
+    this.level,
+    this.equipment,
+    this.attributes,
+    this.powers,
+    this.kills,
+    this.quests,
+  );
 
   static PlayerProfile fromJson(Object? j) {
     final m = j as Map;
@@ -217,7 +243,18 @@ class FriendInfo {
   final int? lastSeen;
   final bool online;
   final String? zone;
-  const FriendInfo(this.id, this.characterId, this.name, this.helmet, this.level, this.pending, this.incoming, this.lastSeen, this.online, this.zone);
+  const FriendInfo(
+    this.id,
+    this.characterId,
+    this.name,
+    this.helmet,
+    this.level,
+    this.pending,
+    this.incoming,
+    this.lastSeen,
+    this.online,
+    this.zone,
+  );
 
   static FriendInfo fromJson(Object? j) {
     final m = j as Map;
@@ -278,10 +315,10 @@ class RemoteBackend implements Backend {
   Uri _u(String path) => base.replace(path: '${base.path}/api$path');
 
   Map<String, String> _headers(bool json) => {
-        'X-Client-Version': appVersion,
-        if (json) 'Content-Type': 'application/json',
-        if (_token != null) 'Authorization': 'Bearer $_token',
-      };
+    'X-Client-Version': appVersion,
+    if (json) 'Content-Type': 'application/json',
+    if (_token != null) 'Authorization': 'Bearer $_token',
+  };
 
   Future<dynamic> _request(String method, String path, [Object? body, Duration timeout = const Duration(seconds: 8)]) async {
     http.Response res;
@@ -398,10 +435,7 @@ class RemoteBackend implements Backend {
   @override
   Future<(List<MarketListing>, List<MarketListing>)> market(String id) async {
     final r = await _request('GET', '/characters/$id/market');
-    return (
-      (r['listings'] as List).map(MarketListing.fromJson).toList(),
-      (r['mine'] as List).map(MarketListing.fromJson).toList(),
-    );
+    return ((r['listings'] as List).map(MarketListing.fromJson).toList(), (r['mine'] as List).map(MarketListing.fromJson).toList());
   }
 
   @override
@@ -422,7 +456,8 @@ class RemoteBackend implements Backend {
       PlayerProfile.fromJson(await _request('GET', '/players/${Uri.encodeComponent(name)}'));
 
   @override
-  Future<List<FriendInfo>> friends(String id) async => (await _request('GET', '/characters/$id/friends') as List).map(FriendInfo.fromJson).toList();
+  Future<List<FriendInfo>> friends(String id) async =>
+      (await _request('GET', '/characters/$id/friends') as List).map(FriendInfo.fromJson).toList();
   @override
   Future<(String, bool)> addFriend(String id, String name) async {
     final r = await _request('POST', '/characters/$id/friends', {'name': name});
@@ -475,22 +510,24 @@ class LocalBackend implements Backend {
   }
 
   static Map<String, dynamic> initialSave(HelmetId helmet) => {
-        'gold': 20,
-        'owned': [helmet.name],
-        'current': helmet.name,
-        'progress': {for (final h in HelmetId.values) h.name: {'level': 1, 'xp': 0}},
-        'zone': 'tutorial',
-        'attributes': {'vida': 0, 'mana': 0, 'recuperacao': 0, 'velocidade': 0, 'agilidade': 0, 'forca': 0, 'defesa': 0},
-        'powers': <String, int>{},
-        'inventory': [
-          {'id': 'pocao_vida', 'qty': 3},
-          {'id': 'pocao_mana', 'qty': 1},
-          for (var i = 0; i < 22; i++) null,
-        ],
-        'quick': ['pocao_vida', 'pocao_mana'],
-        'bank': {'gold': 0, 'items': List<Object?>.filled(36, null)},
-        'updatedAt': DateTime.now().millisecondsSinceEpoch,
-      };
+    'gold': 20,
+    'owned': [helmet.name],
+    'current': helmet.name,
+    'progress': {
+      for (final h in HelmetId.values) h.name: {'level': 1, 'xp': 0},
+    },
+    'zone': 'tutorial',
+    'attributes': {'vida': 0, 'mana': 0, 'recuperacao': 0, 'velocidade': 0, 'agilidade': 0, 'forca': 0, 'defesa': 0},
+    'powers': <String, int>{},
+    'inventory': [
+      {'id': 'pocao_vida', 'qty': 3},
+      {'id': 'pocao_mana', 'qty': 1},
+      for (var i = 0; i < 22; i++) null,
+    ],
+    'quick': ['pocao_vida', 'pocao_mana'],
+    'bank': {'gold': 0, 'items': List<Object?>.filled(36, null)},
+    'updatedAt': DateTime.now().millisecondsSinceEpoch,
+  };
 
   static CharacterSummary _summary(Map<String, dynamic> c, {bool withSave = false}) {
     final save = c['save'] as Map<String, dynamic>? ?? {};

@@ -160,12 +160,43 @@ class Sprite extends Node {
   @override
   void render(ui.Canvas c) {
     if (!visible || alpha <= 0) return;
-    drawImageAt(c, image, x, y, originX, originY, scaleX * (flipX ? -1 : 1), scaleY, angle, alpha, tint, tintMode, additive, displayW, displayH);
+    drawImageAt(
+      c,
+      image,
+      x,
+      y,
+      originX,
+      originY,
+      scaleX * (flipX ? -1 : 1),
+      scaleY,
+      angle,
+      alpha,
+      tint,
+      tintMode,
+      additive,
+      displayW,
+      displayH,
+    );
   }
 }
 
-void drawImageAt(ui.Canvas c, ui.Image img, double x, double y, double ox, double oy, double sx, double sy, double angleDeg, double alpha,
-    int? tint, TintMode mode, bool additive, [double? dw, double? dh]) {
+void drawImageAt(
+  ui.Canvas c,
+  ui.Image img,
+  double x,
+  double y,
+  double ox,
+  double oy,
+  double sx,
+  double sy,
+  double angleDeg,
+  double alpha,
+  int? tint,
+  TintMode mode,
+  bool additive, [
+  double? dw,
+  double? dh,
+]) {
   final w = dw ?? img.width.toDouble();
   final h = dh ?? img.height.toDouble();
   c.save();
@@ -174,9 +205,16 @@ void drawImageAt(ui.Canvas c, ui.Image img, double x, double y, double ox, doubl
   c.scale(sx, sy);
   final paint = _imgPaint;
   paint.color = ui.Color.fromARGB((alpha.clamp(0, 1) * 255).round(), 255, 255, 255);
-  paint.colorFilter = tint == null ? null : ui.ColorFilter.mode(rgb(tint), mode == TintMode.fill ? ui.BlendMode.srcIn : ui.BlendMode.modulate);
+  paint.colorFilter = tint == null
+      ? null
+      : ui.ColorFilter.mode(rgb(tint), mode == TintMode.fill ? ui.BlendMode.srcIn : ui.BlendMode.modulate);
   paint.blendMode = additive ? ui.BlendMode.plus : ui.BlendMode.srcOver;
-  c.drawImageRect(img, ui.Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), ui.Rect.fromLTWH(-ox * w, -oy * h, w, h), paint);
+  c.drawImageRect(
+    img,
+    ui.Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+    ui.Rect.fromLTWH(-ox * w, -oy * h, w, h),
+    paint,
+  );
   c.restore();
   paint.colorFilter = null;
   paint.blendMode = ui.BlendMode.srcOver;
@@ -261,20 +299,24 @@ class Label extends Node {
   double scaleBy = 1;
   TextPainter? _fillP, _strokeP;
 
-  Label(this._text, double x, double y,
-      {this.size = 12,
-      this.color = 0xffffff,
-      this.bold = false,
-      this.stroke = 3,
-      this.strokeColor = 0x000000,
-      this.background,
-      this.backgroundAlpha = 1,
-      this.originX = 0.5,
-      this.originY = 1,
-      this.padX = 0,
-      this.padY = 0,
-      this.wrapWidth,
-      double depth = 0}) {
+  Label(
+    this._text,
+    double x,
+    double y, {
+    this.size = 12,
+    this.color = 0xffffff,
+    this.bold = false,
+    this.stroke = 3,
+    this.strokeColor = 0x000000,
+    this.background,
+    this.backgroundAlpha = 1,
+    this.originX = 0.5,
+    this.originY = 1,
+    this.padX = 0,
+    this.padY = 0,
+    this.wrapWidth,
+    double depth = 0,
+  }) {
     this.x = x;
     this.y = y;
     this.depth = depth;
@@ -299,14 +341,18 @@ class Label extends Node {
       color: strokePass ? null : rgb(color),
       foreground: strokePass
           ? (ui.Paint()
-            ..style = ui.PaintingStyle.stroke
-            ..strokeWidth = stroke
-            ..strokeJoin = ui.StrokeJoin.round
-            ..color = rgb(strokeColor))
+              ..style = ui.PaintingStyle.stroke
+              ..strokeWidth = stroke
+              ..strokeJoin = ui.StrokeJoin.round
+              ..color = rgb(strokeColor))
           : null,
       shadows: const <Shadow>[],
     );
-    final tp = TextPainter(text: TextSpan(text: _text, style: style), textAlign: TextAlign.center, textDirection: TextDirection.ltr);
+    final tp = TextPainter(
+      text: TextSpan(text: _text, style: style),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    );
     tp.layout(maxWidth: wrapWidth ?? double.infinity);
     return tp;
   }
@@ -330,8 +376,10 @@ class Label extends Node {
     }
     if (alpha < 1) c.saveLayer(null, ui.Paint()..color = ui.Color.fromARGB((alpha * 255).round(), 0, 0, 0));
     if (background != null) {
-      c.drawRRect(ui.RRect.fromRectAndRadius(ui.Rect.fromLTWH(left, top, w, h), const ui.Radius.circular(3)),
-          ui.Paint()..color = rgb(background!, backgroundAlpha));
+      c.drawRRect(
+        ui.RRect.fromRectAndRadius(ui.Rect.fromLTWH(left, top, w, h), const ui.Radius.circular(3)),
+        ui.Paint()..color = rgb(background!, backgroundAlpha),
+      );
     }
     if (stroke > 0) {
       final s = _strokeP ??= _make(true);
@@ -593,9 +641,16 @@ class Stage {
   }
 
   /// Atalho: anima de 0 a 1 em [ms] milissegundos.
-  Tween anim(double ms, void Function(double k) update,
-          {Ease ease = linear, double delay = 0, bool yoyo = false, double hold = 0, int repeat = 0, void Function()? done}) =>
-      tween(Tween(duration: ms, update: update, ease: ease, delay: delay, yoyo: yoyo, hold: hold, repeat: repeat, onComplete: done));
+  Tween anim(
+    double ms,
+    void Function(double k) update, {
+    Ease ease = linear,
+    double delay = 0,
+    bool yoyo = false,
+    double hold = 0,
+    int repeat = 0,
+    void Function()? done,
+  }) => tween(Tween(duration: ms, update: update, ease: ease, delay: delay, yoyo: yoyo, hold: hold, repeat: repeat, onComplete: done));
 
   Timer delayedCall(double ms, void Function() fn) {
     final t = Timer(now + ms, fn);
@@ -657,7 +712,10 @@ class Stage {
       c.restore();
     }
     if (cam.fade > 0) {
-      c.drawRect(ui.Rect.fromLTWH(-10, -10, cam.viewW + 20, gameHeight + 20), ui.Paint()..color = ui.Color.fromARGB((cam.fade.clamp(0, 1) * 255).round(), 0, 0, 0));
+      c.drawRect(
+        ui.Rect.fromLTWH(-10, -10, cam.viewW + 20, gameHeight + 20),
+        ui.Paint()..color = ui.Color.fromARGB((cam.fade.clamp(0, 1) * 255).round(), 0, 0, 0),
+      );
     }
     c.restore();
   }

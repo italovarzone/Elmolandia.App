@@ -367,7 +367,9 @@ ZoneDef _buildArea(int phase, int area) {
     if (range != null) spawns.add(Spawn(id, sx, ground[sx]! - 1, range));
   }
   for (final p in platforms) {
-    if (!p.oneWay || p.kind == PlatformKind.step || p.kind == PlatformKind.bridge || p.w < 4 || rng.frac() < 0.3 || walkers.isEmpty) continue;
+    if (!p.oneWay || p.kind == PlatformKind.step || p.kind == PlatformKind.bridge || p.w < 4 || rng.frac() < 0.3 || walkers.isEmpty) {
+      continue;
+    }
     spawns.add(Spawn(walkers[rng.between(0, walkers.length - 1)], p.x + p.w ~/ 2, p.y - 1, math.max(1, (p.w - 2) ~/ 2)));
   }
   if (boss) spawns.add(Spawn('chefe_$phase', width - 14, groundRow - 2, 7));

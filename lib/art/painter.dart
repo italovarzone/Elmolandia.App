@@ -31,7 +31,8 @@ class Gfx {
   void fillCircle(double x, double y, double r) => c.drawCircle(ui.Offset(x, y), r, _fill);
 
   /// Elipse com largura e altura totais [w] e [h], centrada em (x, y).
-  void fillEllipse(double x, double y, double w, double h) => c.drawOval(ui.Rect.fromCenter(center: ui.Offset(x, y), width: w, height: h), _fill);
+  void fillEllipse(double x, double y, double w, double h) =>
+      c.drawOval(ui.Rect.fromCenter(center: ui.Offset(x, y), width: w, height: h), _fill);
 
   void fillTriangle(double x1, double y1, double x2, double y2, double x3, double y3) {
     final p = ui.Path()
@@ -47,8 +48,13 @@ class Gfx {
 
   void fillRoundedRectCorners(double x, double y, double w, double h, {double tl = 0, double tr = 0, double bl = 0, double br = 0}) {
     c.drawRRect(
-      ui.RRect.fromRectAndCorners(ui.Rect.fromLTWH(x, y, w, h),
-          topLeft: ui.Radius.circular(tl), topRight: ui.Radius.circular(tr), bottomLeft: ui.Radius.circular(bl), bottomRight: ui.Radius.circular(br)),
+      ui.RRect.fromRectAndCorners(
+        ui.Rect.fromLTWH(x, y, w, h),
+        topLeft: ui.Radius.circular(tl),
+        topRight: ui.Radius.circular(tr),
+        bottomLeft: ui.Radius.circular(bl),
+        bottomRight: ui.Radius.circular(br),
+      ),
       _fill,
     );
   }
@@ -134,7 +140,8 @@ ui.Image pixelsToImage(Int32List px, int w, int h) {
   });
 }
 
-List<String> _grid(List<String> rows, int width) => rows.map((r) => r.length >= width ? r.substring(0, width) : r.padRight(width, '.')).toList();
+List<String> _grid(List<String> rows, int width) =>
+    rows.map((r) => r.length >= width ? r.substring(0, width) : r.padRight(width, '.')).toList();
 
 /// Pernas articuladas do herói, desenhadas já ampliadas.
 class LegPaint {
@@ -166,7 +173,14 @@ double _rad(double d) => d * math.pi / 180;
 
 /// Mapa de pixels: cada caractere é uma cor da paleta ('.' = transparente). Na escala 2,
 /// amplia com a regra EPX e pinta luz, sombra e contornos internos (como a versão web).
-ui.Image drawPixels(List<List<String>> layers, Map<String, int> palette, int width, int scale, [List<List<String>> hi = const [], LegPaint? legs]) {
+ui.Image drawPixels(
+  List<List<String>> layers,
+  Map<String, int> palette,
+  int width,
+  int scale, [
+  List<List<String>> hi = const [],
+  LegPaint? legs,
+]) {
   var height = 0;
   for (final l in layers) {
     height = math.max(height, l.length);

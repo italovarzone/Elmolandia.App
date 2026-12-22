@@ -39,24 +39,32 @@ class RemoteInfo {
   });
 
   factory RemoteInfo.fromJson(Map<String, dynamic> j) => RemoteInfo(
-        id: (j['id'] as num).toInt(),
-        name: j['name']?.toString() ?? '',
-        look: Appearance.clamp(j['look']),
-        h: helmetFromName(j['h']?.toString()) ?? HelmetId.guerreiro,
-        x: (j['x'] as num?)?.toDouble() ?? 0,
-        y: (j['y'] as num?)?.toDouble() ?? 0,
-        f: (j['f'] as num?)?.toInt() == -1 ? -1 : 1,
-        fr: j['fr']?.toString() ?? 'idle',
-        arm: (j['arm'] as num?)?.toDouble() ?? 0,
-        g: j['g']?.toString() ?? '00000',
-      );
+    id: (j['id'] as num).toInt(),
+    name: j['name']?.toString() ?? '',
+    look: Appearance.clamp(j['look']),
+    h: helmetFromName(j['h']?.toString()) ?? HelmetId.guerreiro,
+    x: (j['x'] as num?)?.toDouble() ?? 0,
+    y: (j['y'] as num?)?.toDouble() ?? 0,
+    f: (j['f'] as num?)?.toInt() == -1 ? -1 : 1,
+    fr: j['fr']?.toString() ?? 'idle',
+    arm: (j['arm'] as num?)?.toDouble() ?? 0,
+    g: j['g']?.toString() ?? '00000',
+  );
 }
 
 class LocalNetState {
   final int x, y, f;
   final double arm;
   final String fr, h, g;
-  const LocalNetState({required this.x, required this.y, required this.f, required this.fr, required this.arm, required this.h, required this.g});
+  const LocalNetState({
+    required this.x,
+    required this.y,
+    required this.f,
+    required this.fr,
+    required this.arm,
+    required this.h,
+    required this.g,
+  });
   Map<String, Object> toJson() => {'t': 's', 'x': x, 'y': y, 'f': f, 'fr': fr, 'arm': (arm * 100).round() / 100, 'h': h, 'g': g};
 }
 
@@ -68,8 +76,14 @@ class MobPos {
   final bool lunge;
   const MobPos(this.i, this.x, this.y, this.f, this.frame, [this.lunge = false]);
   List<Object> toJson() => [i, x.round(), y.round(), f, frame, if (lunge) 1];
-  static MobPos fromJson(List<dynamic> e) => MobPos((e[0] as num).toInt(), (e[1] as num).toDouble(), (e[2] as num).toDouble(),
-      (e[3] as num).toInt() == -1 ? -1 : 1, (e[4] as num).toInt(), e.length > 5 && e[5] == 1);
+  static MobPos fromJson(List<dynamic> e) => MobPos(
+    (e[0] as num).toInt(),
+    (e[1] as num).toDouble(),
+    (e[2] as num).toDouble(),
+    (e[3] as num).toInt() == -1 ? -1 : 1,
+    (e[4] as num).toInt(),
+    e.length > 5 && e[5] == 1,
+  );
 }
 
 /// Item largado no chão por algum jogador (some sozinho em 2 minutos).
@@ -81,7 +95,13 @@ class GroundItem {
   const GroundItem(this.gid, this.item, this.qty, this.x, this.y);
   static GroundItem fromJson(Object? j) {
     final m = j as Map;
-    return GroundItem(m['gid'].toString(), m['item'].toString(), (m['qty'] as num).toInt(), (m['x'] as num).toDouble(), (m['y'] as num).toDouble());
+    return GroundItem(
+      m['gid'].toString(),
+      m['item'].toString(),
+      (m['qty'] as num).toInt(),
+      (m['x'] as num).toDouble(),
+      (m['y'] as num).toDouble(),
+    );
   }
 }
 
@@ -329,7 +349,8 @@ class Realtime {
 
   void tradeRequest(String name) => _send({'t': 'trade-req', 'name': name});
   void tradeAnswer(String from, bool yes) => _send({'t': 'trade-answer', 'from': from, 'yes': yes});
-  void tradeOffer(TradeOffer offer) => _send({'t': 'trade-offer', 'gold': offer.gold, 'items': offer.items.map((i) => i.toJson()).toList()});
+  void tradeOffer(TradeOffer offer) =>
+      _send({'t': 'trade-offer', 'gold': offer.gold, 'items': offer.items.map((i) => i.toJson()).toList()});
   void tradeOk() => _send({'t': 'trade-ok'});
   void tradeCancel() => _send({'t': 'trade-cancel'});
 
@@ -461,8 +482,16 @@ class Realtime {
       case 'trade-open':
         _events.add(NetSocial('trade-open', msg['partner'].toString()));
       case 'trade-state':
-        _events.add(NetTradeState(TradeState(
-            TradeOffer.fromJson(msg['mine']), TradeOffer.fromJson(msg['theirs']), msg['okMine'] == true, msg['okTheirs'] == true)));
+        _events.add(
+          NetTradeState(
+            TradeState(
+              TradeOffer.fromJson(msg['mine']),
+              TradeOffer.fromJson(msg['theirs']),
+              msg['okMine'] == true,
+              msg['okTheirs'] == true,
+            ),
+          ),
+        );
       case 'market-tx' || 'trade-done':
         final tx = Transfer.fromJson(msg['tx']);
         if (tx != null) _events.add(NetTransfer(type as String, tx));

@@ -54,9 +54,9 @@ class HelmetDef {
     required this.skillCooldown,
     required this.skillMpCost,
     required this.color,
-  })  : _name = name,
-        _description = description,
-        _skillName = skillName;
+  }) : _name = name,
+       _description = description,
+       _skillName = skillName;
 }
 
 const Map<HelmetId, HelmetDef> helmets = {
@@ -121,11 +121,7 @@ const Map<HelmetId, HelmetDef> helmets = {
 
 const List<HelmetId> helmetOrder = HelmetId.values;
 
-const Map<HelmetId, String> _classLabel = {
-  HelmetId.guerreiro: 'Guerreiro',
-  HelmetId.arqueiro: 'Arqueiro',
-  HelmetId.mago: 'Mago',
-};
+const Map<HelmetId, String> _classLabel = {HelmetId.guerreiro: 'Guerreiro', HelmetId.arqueiro: 'Arqueiro', HelmetId.mago: 'Mago'};
 
 /// Nome da classe ligada a cada capacete, no idioma do jogador.
 String classLabel(HelmetId h) => t(_classLabel[h]!);

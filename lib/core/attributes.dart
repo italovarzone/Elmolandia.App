@@ -20,8 +20,11 @@ const List<AttrDef> attributes = [
   AttrDef(AttrId.velocidade, 'Velocidade', '+2% de velocidade (andando e correndo) e pulo um pouco mais alto'),
   AttrDef(AttrId.agilidade, 'Agilidade', 'Ataques 3% mais rápidos, +0,5% de crítico e esquiva recarrega mais rápido'),
   AttrDef(AttrId.forca, 'Força', '+4% de dano em todos os ataques e poderes'),
-  AttrDef(AttrId.defesa, 'Defesa',
-      'Reduz o dano recebido, e cada ponto rende um pouco menos que o anterior: 10 pontos, -14%; 30 pontos, -33%; 60 pontos, -50%'),
+  AttrDef(
+    AttrId.defesa,
+    'Defesa',
+    'Reduz o dano recebido, e cada ponto rende um pouco menos que o anterior: 10 pontos, -14%; 30 pontos, -33%; 60 pontos, -50%',
+  ),
 ];
 
 /// Pontos ganhos por nível de capacete, para atributos e para poderes.

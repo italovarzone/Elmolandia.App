@@ -75,9 +75,10 @@ class ToastHost extends StatelessWidget {
       width: 300,
       child: ListenableBuilder(
         listenable: toasts,
-        builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          for (final d in toasts.items) _ToastCard(d, key: ValueKey(d.id)),
-        ]),
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [for (final d in toasts.items) _ToastCard(d, key: ValueKey(d.id))],
+        ),
       ),
     );
   }
@@ -104,34 +105,61 @@ class _ToastCard extends StatelessWidget {
         ),
         child: Material(
           color: Colors.transparent,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (d.media != null) ...[SizedBox(width: 40, height: 40, child: Center(child: d.media)), const SizedBox(width: 8)],
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (d.title != null) Text(d.title!, style: const TextStyle(color: Palette.gold, fontWeight: FontWeight.bold, fontSize: 13)),
-                  Text(d.text, style: const TextStyle(color: Palette.text, fontSize: 12)),
-                ]),
-              ),
-              InkWell(
-                onTap: () {
-                  toasts.dismiss(d);
-                },
-                child: const Padding(padding: EdgeInsets.all(2), child: Icon(Icons.close, size: 16, color: Palette.muted)),
-              ),
-            ]),
-            if (d.actions.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Wrap(alignment: WrapAlignment.end, spacing: 6, runSpacing: 4, children: [
-                for (final a in d.actions)
-                  WoodButton(a.label, fontSize: 12, kind: a.primary ? BtnKind.primary : BtnKind.normal, onPressed: () {
-                    if (a.onTap()) {
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (d.media != null) ...[SizedBox(width: 40, height: 40, child: Center(child: d.media)), const SizedBox(width: 8)],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (d.title != null)
+                          Text(
+                            d.title!,
+                            style: const TextStyle(color: Palette.gold, fontWeight: FontWeight.bold, fontSize: 13),
+                          ),
+                        Text(d.text, style: const TextStyle(color: Palette.text, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
                       toasts.dismiss(d);
-                    }
-                  }),
-              ]),
+                    },
+                    child: const Padding(
+                      padding: EdgeInsets.all(2),
+                      child: Icon(Icons.close, size: 16, color: Palette.muted),
+                    ),
+                  ),
+                ],
+              ),
+              if (d.actions.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    for (final a in d.actions)
+                      WoodButton(
+                        a.label,
+                        fontSize: 12,
+                        kind: a.primary ? BtnKind.primary : BtnKind.normal,
+                        onPressed: () {
+                          if (a.onTap()) {
+                            toasts.dismiss(d);
+                          }
+                        },
+                      ),
+                  ],
+                ),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     );

@@ -24,23 +24,135 @@ class VStyle {
   final String light, plaque;
   final int smoke;
   final bool stilts;
-  const VStyle(this.wall, this.roof, this.w, this.r, this.wood, this.stone, this.awning, this.light, this.plaque, this.smoke, [this.stilts = false]);
+  const VStyle(
+    this.wall,
+    this.roof,
+    this.w,
+    this.r,
+    this.wood,
+    this.stone,
+    this.awning,
+    this.light,
+    this.plaque,
+    this.smoke, [
+    this.stilts = false,
+  ]);
 }
 
 const Map<ThemeId, VStyle> _styles = {
-  ThemeId.campos: VStyle(Wall.reboco, Roof.telha, ['#f6e8c8', '#e8d4ac', '#c4aa80'], ['#d8604a', '#b8433a', '#86302a'], ['#a8703c', '#7f5028', '#55341a'], ['#c8c8bc', '#a0a098', '#74747a'], ['#d94a3a', '#f4efe0'], '#ffe9a3', '#f0dfb8', 0xd8d8d8),
-  ThemeId.floresta: VStyle(Wall.tronco, Roof.musgo, ['#a87a4c', '#855a34', '#5a3c22'], ['#6fae52', '#4a8a3e', '#2c5c2c'], ['#8a5e34', '#664424', '#402a16'], ['#8e9c84', '#6a7a64', '#4a584a'], ['#3e7a3a', '#e4d8a8'], '#ffd878', '#e0cc98', 0xb8c8b0),
-  ThemeId.pantano: VStyle(Wall.palha, Roof.sape, ['#8c8a58', '#6c6c44', '#4a4c32'], ['#a89a56', '#807440', '#574e2c'], ['#6a5a3a', '#4c4028', '#30281a'], ['#7c8470', '#5a6252', '#3e4438'], ['#5a7a4a', '#c4bc84'], '#a8f07a', '#c8bc88', 0x9fb08a, true),
-  ThemeId.gruta: VStyle(Wall.mina, Roof.escora, ['#74788c', '#565a6e', '#3a3c4e'], ['#6a5238', '#4e3a26', '#322416'], ['#7a5c3a', '#5a4228', '#382818'], ['#7c7e92', '#5a5c70', '#3c3e50'], ['#3f4a7a', '#a8b0d0'], '#ffc060', '#c8c4b0', 0x7c7c90),
-  ThemeId.deserto: VStyle(Wall.adobe, Roof.plano, ['#f2d8a0', '#dcb878', '#b88f54'], ['#e8c88c', '#cca468', '#a07c48'], ['#a07a48', '#7a5a30', '#523a1c'], ['#e0c490', '#c0a06c', '#927648'], ['#2f8a8a', '#f4e8c4'], '#ffdc8c', '#f4e4bc', 0xe8d8b8),
-  ThemeId.neve: VStyle(Wall.gelo, Roof.neve, ['#a88a68', '#86684a', '#5c4632'], ['#ffffff', '#dfeaf8', '#a8bcd8'], ['#8a6a4a', '#664c34', '#443222'], ['#c4d4e8', '#94a8c4', '#687c9c'], ['#3f6fb0', '#f0f4fa'], '#ffcf7a', '#eaf0f8', 0xeef2f8),
-  ThemeId.vulcao: VStyle(Wall.basalto, Roof.laje, ['#544a4c', '#3c3438', '#262024'], ['#5a4a48', '#42363a', '#2a2226'], ['#5c4030', '#402c22', '#281a14'], ['#5e5456', '#443c40', '#2c2628'], ['#a83a22', '#d8a860'], '#ff8a3a', '#c8a884', 0x6a6064),
+  ThemeId.campos: VStyle(
+    Wall.reboco,
+    Roof.telha,
+    ['#f6e8c8', '#e8d4ac', '#c4aa80'],
+    ['#d8604a', '#b8433a', '#86302a'],
+    ['#a8703c', '#7f5028', '#55341a'],
+    ['#c8c8bc', '#a0a098', '#74747a'],
+    ['#d94a3a', '#f4efe0'],
+    '#ffe9a3',
+    '#f0dfb8',
+    0xd8d8d8,
+  ),
+  ThemeId.floresta: VStyle(
+    Wall.tronco,
+    Roof.musgo,
+    ['#a87a4c', '#855a34', '#5a3c22'],
+    ['#6fae52', '#4a8a3e', '#2c5c2c'],
+    ['#8a5e34', '#664424', '#402a16'],
+    ['#8e9c84', '#6a7a64', '#4a584a'],
+    ['#3e7a3a', '#e4d8a8'],
+    '#ffd878',
+    '#e0cc98',
+    0xb8c8b0,
+  ),
+  ThemeId.pantano: VStyle(
+    Wall.palha,
+    Roof.sape,
+    ['#8c8a58', '#6c6c44', '#4a4c32'],
+    ['#a89a56', '#807440', '#574e2c'],
+    ['#6a5a3a', '#4c4028', '#30281a'],
+    ['#7c8470', '#5a6252', '#3e4438'],
+    ['#5a7a4a', '#c4bc84'],
+    '#a8f07a',
+    '#c8bc88',
+    0x9fb08a,
+    true,
+  ),
+  ThemeId.gruta: VStyle(
+    Wall.mina,
+    Roof.escora,
+    ['#74788c', '#565a6e', '#3a3c4e'],
+    ['#6a5238', '#4e3a26', '#322416'],
+    ['#7a5c3a', '#5a4228', '#382818'],
+    ['#7c7e92', '#5a5c70', '#3c3e50'],
+    ['#3f4a7a', '#a8b0d0'],
+    '#ffc060',
+    '#c8c4b0',
+    0x7c7c90,
+  ),
+  ThemeId.deserto: VStyle(
+    Wall.adobe,
+    Roof.plano,
+    ['#f2d8a0', '#dcb878', '#b88f54'],
+    ['#e8c88c', '#cca468', '#a07c48'],
+    ['#a07a48', '#7a5a30', '#523a1c'],
+    ['#e0c490', '#c0a06c', '#927648'],
+    ['#2f8a8a', '#f4e8c4'],
+    '#ffdc8c',
+    '#f4e4bc',
+    0xe8d8b8,
+  ),
+  ThemeId.neve: VStyle(
+    Wall.gelo,
+    Roof.neve,
+    ['#a88a68', '#86684a', '#5c4632'],
+    ['#ffffff', '#dfeaf8', '#a8bcd8'],
+    ['#8a6a4a', '#664c34', '#443222'],
+    ['#c4d4e8', '#94a8c4', '#687c9c'],
+    ['#3f6fb0', '#f0f4fa'],
+    '#ffcf7a',
+    '#eaf0f8',
+    0xeef2f8,
+  ),
+  ThemeId.vulcao: VStyle(
+    Wall.basalto,
+    Roof.laje,
+    ['#544a4c', '#3c3438', '#262024'],
+    ['#5a4a48', '#42363a', '#2a2226'],
+    ['#5c4030', '#402c22', '#281a14'],
+    ['#5e5456', '#443c40', '#2c2628'],
+    ['#a83a22', '#d8a860'],
+    '#ff8a3a',
+    '#c8a884',
+    0x6a6064,
+  ),
 };
 
 VStyle villageStyle(int phase) => _styles[phaseTheme(phase)]!;
 
 /// Cor de destaque de cada lugar: bandeiras e detalhes, para dois vizinhos não ficarem iguais.
-const List<String> _accent = ['#d94a3a', '#3f8fd0', '#d860a8', '#4aa84a', '#2f9a78', '#b0d040', '#a0a040', '#7a9a30', '#4a70a0', '#7a6ad0', '#c88a3a', '#60d0e8', '#e8a030', '#d8c050', '#30b0a0', '#6090e0', '#a0c8e8', '#4a60c0', '#c8603a', '#ff7a2a', '#ffb020'];
+const List<String> _accent = [
+  '#d94a3a',
+  '#3f8fd0',
+  '#d860a8',
+  '#4aa84a',
+  '#2f9a78',
+  '#b0d040',
+  '#a0a040',
+  '#7a9a30',
+  '#4a70a0',
+  '#7a6ad0',
+  '#c88a3a',
+  '#60d0e8',
+  '#e8a030',
+  '#d8c050',
+  '#30b0a0',
+  '#6090e0',
+  '#a0c8e8',
+  '#4a60c0',
+  '#c8603a',
+  '#ff7a2a',
+  '#ffb020',
+];
 
 /// '#rgb', '#rgba', '#rrggbb' ou '#rrggbbaa' (como o canvas aceita).
 int hexColor(String s) {
@@ -143,7 +255,11 @@ void _drawWall(C c, VStyle s, num x, num y, num w, num h) {
       for (var ly = iy; ly < iy + ih; ly += 12, row++) {
         for (var bx = ix - (row % 2) * 10; bx < ix + iw; bx += 20) {
           final n = noise(bx, ly);
-          final tone = n > 0.6 ? s.w[0] : n > 0.25 ? s.w[1] : s.w[2];
+          final tone = n > 0.6
+              ? s.w[0]
+              : n > 0.25
+              ? s.w[1]
+              : s.w[2];
           final left = math.max(ix, bx);
           c.box(left, ly, math.min(19, ix + iw - left), 11, tone);
           c.box(left, ly + 10, math.min(19, ix + iw - left), 1, _ink);
@@ -180,14 +296,28 @@ void _drawGable(C c, VStyle s, num x, num baseY, num w, num topY) {
     if (i < 2) continue;
     final inner = half - 1;
     final band = i ~/ 7;
-    final tone = i % 7 == 0 ? s.r[2] : band % 2 == 1 ? s.r[1] : s.r[0];
+    final tone = i % 7 == 0
+        ? s.r[2]
+        : band % 2 == 1
+        ? s.r[1]
+        : s.r[0];
     c.box(x + w / 2 - inner, y, inner * 2, 1, tone);
     if (i % 7 > 2) {
       for (var k = (band % 2) * 6; k < inner * 2; k += 12) {
         c.box(x + w / 2 - inner + k, y, 1, 1, s.r[2]);
       }
     }
-    c.box(x + w / 2, y, inner, 1, tone == s.r[0] ? s.r[1] : tone == s.r[1] ? s.r[2] : _ink);
+    c.box(
+      x + w / 2,
+      y,
+      inner,
+      1,
+      tone == s.r[0]
+          ? s.r[1]
+          : tone == s.r[1]
+          ? s.r[2]
+          : _ink,
+    );
   }
   c.box(x - 2, baseY, w + 4, 4, s.r[2]);
   c.box(x - 2, baseY + 3, w + 4, 2, _ink);
@@ -250,7 +380,10 @@ void _windowLit(C c, VStyle s, num x, num y, num w, num h, [String? flowers]) {
 void _plaque(C c, VStyle s, num x, num y, num w, num h) {
   c.framed(x, y, w, h, s.plaque);
   c.box(x + 2, y + h - 4, w - 4, 2, '#00000022');
-  for (final p in [[x + 3, y + 3], [x + w - 5, y + 3]]) {
+  for (final p in [
+    [x + 3, y + 3],
+    [x + w - 5, y + 3],
+  ]) {
     c.box(p[0], p[1], 2, 2, s.wood[2]);
   }
 }
@@ -428,7 +561,13 @@ void _paintBoard(String key, VStyle s, String accent) {
       c.box(2, y, 92, 1, s.wood[2]);
     }
     _plaque(c, s, 16, 2, 64, 16);
-    const papers = [[10, 24, '#f4ecd8'], [34, 26, '#fff4c0'], [58, 22, '#f4ecd8'], [20, 46, '#e8dcc0'], [50, 48, '#fff4c0']];
+    const papers = [
+      [10, 24, '#f4ecd8'],
+      [34, 26, '#fff4c0'],
+      [58, 22, '#f4ecd8'],
+      [20, 46, '#e8dcc0'],
+      [50, 48, '#fff4c0'],
+    ];
     for (final p in papers) {
       final px = p[0] as int, py = p[1] as int, color = p[2] as String;
       c.box(px + 1, py + 1, 22, 18, '#0005');
@@ -542,15 +681,15 @@ void _tree(C c, num x, num base, num trunkH, num crown, List<String> colors, Lis
 }
 
 void _palmLeaf(String key) => _paint(key, 80, 40, (c) {
-      for (var i = 0; i < 6; i++) {
-        final dir = i % 2 == 1 ? 1 : -1;
-        for (var t = 0; t < 34; t += 2) {
-          final x = 40 + dir * t;
-          final y = 12 - (i % 3) * 3 + (t * t) / 42 - t * 0.2;
-          c.box(x, y, 3, 4, t % 8 < 4 ? '#3f9a4a' : '#2c7238');
-        }
-      }
-    });
+  for (var i = 0; i < 6; i++) {
+    final dir = i % 2 == 1 ? 1 : -1;
+    for (var t = 0; t < 34; t += 2) {
+      final x = 40 + dir * t;
+      final y = 12 - (i % 3) * 3 + (t * t) / 42 - t * 0.2;
+      c.box(x, y, 3, 4, t % 8 < 4 ? '#3f9a4a' : '#2c7238');
+    }
+  }
+});
 
 void _cone(C c, num x, num h, num w, num bottom, VStyle s) {
   for (var i = 0; i < h; i++) {
@@ -573,7 +712,11 @@ final List<Landmark> landmarks = [
     c.box(34, 0, 18, 9, '#6a4828');
     c.box(38, 18, 3, 3, _ink);
     c.box(45, 18, 3, 3, _ink);
-    for (final p in [[90, 70], [118, 70], [104, 48]]) {
+    for (final p in [
+      [90, 70],
+      [118, 70],
+      [104, 48],
+    ]) {
       final hx = p[0], hy = p[1];
       c.framed(hx, hy, 30, 26, '#e0c060');
       for (var i = 0; i < 12; i++) {
@@ -582,31 +725,37 @@ final List<Landmark> landmarks = [
     }
   }),
   // 2. Colinas do Vento: moinho (as pás giram)
-  Landmark(110, 150, (c, s, a) {
-    for (var y = 34; y < 150; y++) {
-      final half = 20 + ((y - 34) / 116) * 22;
-      c.box(55 - half - 2, y, half * 2 + 4, 1, _ink);
-      c.box(55 - half, y, half * 2, 1, y % 14 < 2 ? s.w[2] : s.w[1]);
-      c.box(55 - half, y, 5, 1, s.w[0]);
-    }
-    _drawGable(c, s, 27, 40, 56, 14);
-    _door(c, s, 44, 116, 22, 34);
-    _windowLit(c, s, 47, 66, 16, 18);
-  }, const [VAnim(AnimKind.spin, 55, 44, texture: 'v_pas')], (s, a) {
-    _paint('v_pas', 112, 112, (c) {
-      for (var k = 0; k < 4; k++) {
-        final dx = [0, 1, 0, -1][k];
-        final dy = [-1, 0, 1, 0][k];
-        for (var t = 4; t < 54; t++) {
-          c.box(55 + dx * t, 55 + dy * t, 3, 3, s.wood[2]);
-        }
-        for (var t = 18; t < 54; t += 5) {
-          c.box(55 + dx * t + (dy != 0 ? 3 : 0), 55 + dy * t + (dx != 0 ? 3 : 0), dy != 0 ? 12 : 4, dx != 0 ? 12 : 4, '#f4ecd8');
-        }
+  Landmark(
+    110,
+    150,
+    (c, s, a) {
+      for (var y = 34; y < 150; y++) {
+        final half = 20 + ((y - 34) / 116) * 22;
+        c.box(55 - half - 2, y, half * 2 + 4, 1, _ink);
+        c.box(55 - half, y, half * 2, 1, y % 14 < 2 ? s.w[2] : s.w[1]);
+        c.box(55 - half, y, 5, 1, s.w[0]);
       }
-      c.box(52, 52, 9, 9, s.wood[1]);
-    });
-  }),
+      _drawGable(c, s, 27, 40, 56, 14);
+      _door(c, s, 44, 116, 22, 34);
+      _windowLit(c, s, 47, 66, 16, 18);
+    },
+    const [VAnim(AnimKind.spin, 55, 44, texture: 'v_pas')],
+    (s, a) {
+      _paint('v_pas', 112, 112, (c) {
+        for (var k = 0; k < 4; k++) {
+          final dx = [0, 1, 0, -1][k];
+          final dy = [-1, 0, 1, 0][k];
+          for (var t = 4; t < 54; t++) {
+            c.box(55 + dx * t, 55 + dy * t, 3, 3, s.wood[2]);
+          }
+          for (var t = 18; t < 54; t += 5) {
+            c.box(55 + dx * t + (dy != 0 ? 3 : 0), 55 + dy * t + (dx != 0 ? 3 : 0), dy != 0 ? 12 : 4, dx != 0 ? 12 : 4, '#f4ecd8');
+          }
+        }
+        c.box(52, 52, 9, 9, s.wood[1]);
+      });
+    },
+  ),
   // 3. Vale das Flores: fonte entre canteiros
   Landmark(170, 74, (c, s, a) {
     c.framed(50, 50, 70, 24, s.stone[1]);
@@ -636,7 +785,11 @@ final List<Landmark> landmarks = [
   }, const [VAnim(AnimKind.glow, 75, 81, color: 0xffd878, size: 42)]),
   // 5. Floresta Úmida: cogumelos gigantes que brilham
   Landmark(150, 120, (c, s, a) {
-    for (final m in [[40, 70, 34, '#c04a68'], [100, 104, 44, '#3f8aa0'], [130, 36, 20, '#c04a68']]) {
+    for (final m in [
+      [40, 70, 34, '#c04a68'],
+      [100, 104, 44, '#3f8aa0'],
+      [130, 36, 20, '#c04a68'],
+    ]) {
       final x = m[0] as int, stem = m[1] as int, cap = m[2] as int, color = m[3] as String;
       c.framed(x - 7, 120 - stem, 14, stem, '#e8dcc0');
       final top = 120 - stem - cap / 1.6;
@@ -652,17 +805,30 @@ final List<Landmark> landmarks = [
     }
   }, const [VAnim(AnimKind.glow, 100, 22, color: 0x60e0e8, size: 70), VAnim(AnimKind.glow, 40, 40, color: 0xff80a0, size: 54)]),
   // 6. Coração da Mata: árvore anciã com lanternas
-  Landmark(170, 170, (c, s, a) {
-    _tree(c, 85, 170, 96, 78, ['#3f8a4a', '#2c6a3a', '#1c4a2c'], s.wood);
-    c.framed(72, 140, 26, 30, '#2a1c10');
-    for (final p in [[40, 96], [130, 92], [86, 112]]) {
-      c.box(p[0], p[1] - 12, 1, 12, _ink);
-      c.framed(p[0] - 5, p[1], 11, 13, '#ffd878');
-    }
-    for (var i = 0; i < 5; i++) {
-      c.box(60 + i * 12, 158 + (i % 2) * 4, 8, 12, '#553a20');
-    }
-  }, const [VAnim(AnimKind.glow, 40, 102, color: 0xffd878, size: 30), VAnim(AnimKind.glow, 130, 98, color: 0xffd878, size: 30), VAnim(AnimKind.glow, 86, 118, color: 0xffd878, size: 30)]),
+  Landmark(
+    170,
+    170,
+    (c, s, a) {
+      _tree(c, 85, 170, 96, 78, ['#3f8a4a', '#2c6a3a', '#1c4a2c'], s.wood);
+      c.framed(72, 140, 26, 30, '#2a1c10');
+      for (final p in [
+        [40, 96],
+        [130, 92],
+        [86, 112],
+      ]) {
+        c.box(p[0], p[1] - 12, 1, 12, _ink);
+        c.framed(p[0] - 5, p[1], 11, 13, '#ffd878');
+      }
+      for (var i = 0; i < 5; i++) {
+        c.box(60 + i * 12, 158 + (i % 2) * 4, 8, 12, '#553a20');
+      }
+    },
+    const [
+      VAnim(AnimKind.glow, 40, 102, color: 0xffd878, size: 30),
+      VAnim(AnimKind.glow, 130, 98, color: 0xffd878, size: 30),
+      VAnim(AnimKind.glow, 86, 118, color: 0xffd878, size: 30),
+    ],
+  ),
   // 7. Brejo Nebuloso: torre de vigia sobre palafitas
   Landmark(110, 170, (c, s, a) {
     _stilts(c, s, 10, 66, 90, 104);
@@ -678,7 +844,11 @@ final List<Landmark> landmarks = [
   }, const [VAnim(AnimKind.glow, 55, 49, color: 0xa8f07a, size: 56)]),
   // 8. Pântano Podre: caldeirão da bruxa
   Landmark(120, 74, (c, s, a) {
-    for (final p in [[8, 36], [112, 28], [26, 20]]) {
+    for (final p in [
+      [8, 36],
+      [112, 28],
+      [26, 20],
+    ]) {
       c.framed(p[0], 74 - p[1], 6, p[1], s.wood[1]);
     }
     c.box(34, 30, 52, 6, _ink);
@@ -710,7 +880,12 @@ final List<Landmark> landmarks = [
   }, const [VAnim(AnimKind.ripple, 115, 50, w: 140)]),
   // 10. Gruta Sombria: fogueira entre estalagmites
   Landmark(150, 90, (c, s, a) {
-    for (final p in [[6, 86, 28], [116, 68, 28], [36, 40, 18], [94, 34, 18]]) {
+    for (final p in [
+      [6, 86, 28],
+      [116, 68, 28],
+      [36, 40, 18],
+      [94, 34, 18],
+    ]) {
       _cone(c, p[0], p[1], p[2], 90, s);
     }
     c.framed(58, 80, 36, 8, s.wood[1]);
@@ -742,18 +917,32 @@ final List<Landmark> landmarks = [
     }
   }, const [VAnim(AnimKind.glow, 50, 84, color: 0xffd34d, size: 40)]),
   // 12. Abismo de Cristal: cristais que pulsam
-  Landmark(150, 120, (c, s, a) {
-    for (final p in [[34, 108, 26, a], [80, 78, 22, '#a8e8ff'], [118, 118, 28, a], [8, 54, 16, '#a8e8ff']]) {
-      final x = p[0] as int, h = p[1] as int, w = p[2] as int, tone = p[3] as String;
-      for (var i = 0; i < h; i++) {
-        final half = i < h * 0.3 ? (w / 2) * (i / (h * 0.3)) : w / 2;
-        c.box(x - half - 2, 120 - h + i, half * 2 + 4, 1, _ink);
-        c.box(x - half, 120 - h + i, half, 1, tone);
-        c.box(x, 120 - h + i, half, 1, '#3a6aa0');
+  Landmark(
+    150,
+    120,
+    (c, s, a) {
+      for (final p in [
+        [34, 108, 26, a],
+        [80, 78, 22, '#a8e8ff'],
+        [118, 118, 28, a],
+        [8, 54, 16, '#a8e8ff'],
+      ]) {
+        final x = p[0] as int, h = p[1] as int, w = p[2] as int, tone = p[3] as String;
+        for (var i = 0; i < h; i++) {
+          final half = i < h * 0.3 ? (w / 2) * (i / (h * 0.3)) : w / 2;
+          c.box(x - half - 2, 120 - h + i, half * 2 + 4, 1, _ink);
+          c.box(x - half, 120 - h + i, half, 1, tone);
+          c.box(x, 120 - h + i, half, 1, '#3a6aa0');
+        }
+        c.box(x - w / 4, 120 - h + h * 0.3, 3, h * 0.4, '#ffffff');
       }
-      c.box(x - w / 4, 120 - h + h * 0.3, 3, h * 0.4, '#ffffff');
-    }
-  }, const [VAnim(AnimKind.glow, 34, 40, color: 0x60d0e8, size: 90), VAnim(AnimKind.glow, 118, 30, color: 0x60d0e8, size: 100), VAnim(AnimKind.glow, 80, 80, color: 0xa8e8ff, size: 60)]),
+    },
+    const [
+      VAnim(AnimKind.glow, 34, 40, color: 0x60d0e8, size: 90),
+      VAnim(AnimKind.glow, 118, 30, color: 0x60d0e8, size: 100),
+      VAnim(AnimKind.glow, 80, 80, color: 0xa8e8ff, size: 60),
+    ],
+  ),
   // 13. Dunas Douradas: tenda de caravana com camelo
   Landmark(200, 94, (c, s, a) {
     for (var i = 0; i < 74; i++) {
@@ -776,7 +965,11 @@ final List<Landmark> landmarks = [
   }),
   // 14. Ruínas do Sol: colunas quebradas e obelisco
   Landmark(190, 150, (c, s, a) {
-    for (final p in [[12, 112, 24], [60, 64, 24], [150, 90, 24]]) {
+    for (final p in [
+      [12, 112, 24],
+      [60, 64, 24],
+      [150, 90, 24],
+    ]) {
       final x = p[0], h = p[1], w = p[2];
       c.framed(x, 150 - h, w, h, s.stone[1]);
       c.box(x + 4, 152 - h, 5, h - 4, s.stone[0]);
@@ -796,21 +989,30 @@ final List<Landmark> landmarks = [
     }
   }, const [VAnim(AnimKind.glow, 117, 28, color: 0xffd34d, size: 56)]),
   // 15. Oásis Perdido: palmeiras (balançam) em volta da água
-  Landmark(200, 124, (c, s, a) {
-    c.box(34, 108, 134, 16, '#2f8ab0');
-    c.box(34, 108, 134, 3, '#70c8e0');
-    c.box(26, 118, 150, 6, s.w[1]);
-    for (final p in [[30, 94], [158, 112]]) {
-      final x = p[0], h = p[1];
-      for (var i = 0; i < h; i++) {
-        c.box(x + math.sin(i / 22) * 5 - 4, 124 - i, 9, 1, i % 8 < 2 ? s.wood[2] : s.wood[1]);
+  Landmark(
+    200,
+    124,
+    (c, s, a) {
+      c.box(34, 108, 134, 16, '#2f8ab0');
+      c.box(34, 108, 134, 3, '#70c8e0');
+      c.box(26, 118, 150, 6, s.w[1]);
+      for (final p in [
+        [30, 94],
+        [158, 112],
+      ]) {
+        final x = p[0], h = p[1];
+        for (var i = 0; i < h; i++) {
+          c.box(x + math.sin(i / 22) * 5 - 4, 124 - i, 9, 1, i % 8 < 2 ? s.wood[2] : s.wood[1]);
+        }
       }
-    }
-  }, const [
-    VAnim(AnimKind.sway, 30, 30, texture: 'v_palma', originY: 0.3),
-    VAnim(AnimKind.sway, 158, 12, texture: 'v_palma', originY: 0.3),
-    VAnim(AnimKind.ripple, 100, 113, w: 120),
-  ], (s, a) => _palmLeaf('v_palma')),
+    },
+    const [
+      VAnim(AnimKind.sway, 30, 30, texture: 'v_palma', originY: 0.3),
+      VAnim(AnimKind.sway, 158, 12, texture: 'v_palma', originY: 0.3),
+      VAnim(AnimKind.ripple, 100, 113, w: 120),
+    ],
+    (s, a) => _palmLeaf('v_palma'),
+  ),
   // 16. Picos Gelados: boneco de neve e trenó
   Landmark(170, 80, (c, s, a) {
     void ball(num x, num y, int r) {
@@ -841,23 +1043,32 @@ final List<Landmark> landmarks = [
     c.framed(130, 42, 18, 12, '#ffd34d');
   }),
   // 17. Tundra Silenciosa: iglu com fogueira
-  Landmark(170, 74, (c, s, a) {
-    for (var i = 0; i < 62; i++) {
-      final half = 62 * math.sqrt(1 - math.pow((62 - i) / 62, 2));
-      c.box(66 - half - 2, 12 + i, half * 2 + 4, 1, _ink);
-      c.box(66 - half, 12 + i, half * 2, 1, i < 24 ? '#ffffff' : '#dfeaf8');
-      if (i % 12 == 0) c.box(66 - half, 12 + i, half * 2, 1, '#a8bcd8');
-      if (i % 12 < 11) {
-        for (var bx = -half + ((i ~/ 12) % 2) * 9; bx < half; bx += 18) {
-          c.box(66 + bx, 12 + i, 1, 1, '#a8bcd8');
+  Landmark(
+    170,
+    74,
+    (c, s, a) {
+      for (var i = 0; i < 62; i++) {
+        final half = 62 * math.sqrt(1 - math.pow((62 - i) / 62, 2));
+        c.box(66 - half - 2, 12 + i, half * 2 + 4, 1, _ink);
+        c.box(66 - half, 12 + i, half * 2, 1, i < 24 ? '#ffffff' : '#dfeaf8');
+        if (i % 12 == 0) c.box(66 - half, 12 + i, half * 2, 1, '#a8bcd8');
+        if (i % 12 < 11) {
+          for (var bx = -half + ((i ~/ 12) % 2) * 9; bx < half; bx += 18) {
+            c.box(66 + bx, 12 + i, 1, 1, '#a8bcd8');
+          }
         }
       }
-    }
-    c.framed(44, 48, 44, 26, '#3a4a68');
-    c.framed(126, 66, 34, 8, s.wood[1]);
-    c.box(134, 52, 18, 14, '#ff7a2a');
-    c.box(139, 44, 8, 10, '#ffd060');
-  }, const [VAnim(AnimKind.embers, 143, 48), VAnim(AnimKind.glow, 143, 58, color: 0xff8a3a, size: 70), VAnim(AnimKind.glow, 66, 62, color: 0xffcf7a, size: 34)]),
+      c.framed(44, 48, 44, 26, '#3a4a68');
+      c.framed(126, 66, 34, 8, s.wood[1]);
+      c.box(134, 52, 18, 14, '#ff7a2a');
+      c.box(139, 44, 8, 10, '#ffd060');
+    },
+    const [
+      VAnim(AnimKind.embers, 143, 48),
+      VAnim(AnimKind.glow, 143, 58, color: 0xff8a3a, size: 70),
+      VAnim(AnimKind.glow, 66, 62, color: 0xffcf7a, size: 34),
+    ],
+  ),
   // 18. Fortaleza de Gelo: torre de gelo com estandarte
   Landmark(110, 170, (c, s, a) {
     c.framed(16, 34, 78, 136, '#a8d4f0');
@@ -880,7 +1091,10 @@ final List<Landmark> landmarks = [
   }, const [VAnim(AnimKind.glow, 55, 74, color: 0xbfe4ff, size: 60)]),
   // 19. Encosta Fumegante: fumarolas soltando vapor
   Landmark(170, 64, (c, s, a) {
-    for (final p in [[34, 50, 44], [122, 42, 32]]) {
+    for (final p in [
+      [34, 50, 44],
+      [122, 42, 32],
+    ]) {
       final x = p[0], w = p[1], h = p[2];
       for (var i = 0; i < h; i++) {
         final half = 8 + (i / h) * (w / 2);
@@ -892,24 +1106,34 @@ final List<Landmark> landmarks = [
     }
   }, const [VAnim(AnimKind.steam, 34, 20), VAnim(AnimKind.steam, 122, 32), VAnim(AnimKind.glow, 34, 22, color: 0xff7a2a, size: 40)]),
   // 20. Rio de Lava: forja com bigorna
-  Landmark(190, 110, (c, s, a) {
-    c.framed(6, 26, 78, 84, s.stone[1]);
-    for (var y = 34; y < 108; y += 12) {
-      c.box(8, y, 74, 1, s.stone[2]);
-    }
-    c.box(26, 66, 38, 44, '#1c1012');
-    c.box(30, 88, 30, 22, '#ff7a2a');
-    c.box(36, 92, 18, 14, '#ffd060');
-    c.framed(26, 0, 22, 28, s.stone[0]);
-    c.box(90, 96, 100, 14, '#ff7a2a');
-    for (var x = 92; x < 188; x += 7) {
-      c.box(x, 96 + noise(x, 2) * 8, 5, 3, '#ffd060');
-    }
-    c.framed(118, 58, 44, 10, '#50545e');
-    c.framed(130, 68, 20, 20, '#3e4048');
-    c.framed(122, 86, 36, 10, '#50545e');
-    c.framed(156, 48, 16, 6, s.wood[1]);
-  }, const [VAnim(AnimKind.sparks, 140, 56), VAnim(AnimKind.smoke, 37, 2), VAnim(AnimKind.glow, 45, 92, color: 0xff7a2a, size: 80), VAnim(AnimKind.glow, 140, 102, color: 0xff7a2a, size: 90)]),
+  Landmark(
+    190,
+    110,
+    (c, s, a) {
+      c.framed(6, 26, 78, 84, s.stone[1]);
+      for (var y = 34; y < 108; y += 12) {
+        c.box(8, y, 74, 1, s.stone[2]);
+      }
+      c.box(26, 66, 38, 44, '#1c1012');
+      c.box(30, 88, 30, 22, '#ff7a2a');
+      c.box(36, 92, 18, 14, '#ffd060');
+      c.framed(26, 0, 22, 28, s.stone[0]);
+      c.box(90, 96, 100, 14, '#ff7a2a');
+      for (var x = 92; x < 188; x += 7) {
+        c.box(x, 96 + noise(x, 2) * 8, 5, 3, '#ffd060');
+      }
+      c.framed(118, 58, 44, 10, '#50545e');
+      c.framed(130, 68, 20, 20, '#3e4048');
+      c.framed(122, 86, 36, 10, '#50545e');
+      c.framed(156, 48, 16, 6, s.wood[1]);
+    },
+    const [
+      VAnim(AnimKind.sparks, 140, 56),
+      VAnim(AnimKind.smoke, 37, 2),
+      VAnim(AnimKind.glow, 45, 92, color: 0xff7a2a, size: 80),
+      VAnim(AnimKind.glow, 140, 102, color: 0xff7a2a, size: 90),
+    ],
+  ),
   // 21. Trono de Magma: trono de pedra entre braseiros
   Landmark(170, 130, (c, s, a) {
     c.framed(50, 10, 70, 96, s.stone[1]);
@@ -943,40 +1167,72 @@ class Critter {
 }
 
 const Map<ThemeId, Critter> critters = {
-  ThemeId.campos: Critter(18, {'b': '#f4efe0', 'r': '#d94a3a', 'y': '#ffc040', 'k': _ink}, [
-    ['....rr...', '....bbb..', '....bkby.', '.b..bbb..', 'bbbbbbb..', 'bbbbbbb..', '.bbbbb...', '...y.y...'],
-    ['....rr...', '....bbb..', '....bkby.', '.b..bbb..', 'bbbbbbb..', 'bbbbbbb..', '.bbbbb...', '..y...y..'],
-  ]),
-  ThemeId.floresta: Critter(34, {'b': '#a0622c', 'l': '#d09858', 'k': _ink}, [
-    ['bb.......', 'bbb...b..', 'bbl..bbb.', '.bb.bbkb.', '.bbbbbb..', '..bbbbb..', '...l..l..'],
-    ['.bb......', 'bbb...b..', 'bbl..bbb.', '.bb.bbkb.', '.bbbbbb..', '..bbbbb..', '..l....l.'],
-  ]),
-  ThemeId.pantano: Critter(22, {'g': '#5aa040', 'd': '#3a7a2c', 'w': '#f4f4d8', 'k': _ink}, [
-    ['..ww.ww..', '..wk.wk..', '.ggggggg.', 'ggggggggg', 'dgggggggd', '.dd...dd.'],
-    ['.........', '..ww.ww..', '..wk.wk..', '.ggggggg.', 'ggggggggg', 'dd.....dd'],
-  ]),
-  ThemeId.gruta: Critter(26, {'g': '#8a8a98', 'd': '#5a5a68', 'p': '#e8a0a8', 'k': _ink}, [
-    ['.pp......', '.ggg.....', 'gkgggg...', 'ggggggg.p', '.ggggggpp', '..d..d...'],
-    ['.pp......', '.ggg.....', 'gkgggg...', 'ggggggg..', '.ggggggpp', '.d....d..'],
-  ]),
-  ThemeId.deserto: Critter(30, {'o': '#c07a30', 'd': '#8a5420', 'k': _ink}, [
-    ['o.......o', '.o.ooo.o.', '..ooooo..', '.okoooko.', 'o.ooooo.o', '...o.o...', '....o....'],
-    ['.o.....o.', 'o..ooo..o', '..ooooo..', '.okoooko.', '.oooooooo', 'o..o.o..d', '....o....'],
-  ]),
-  ThemeId.neve: Critter(28, {'w': '#ffffff', 'g': '#c4d4e8', 'p': '#f0a0b0', 'k': _ink}, [
-    ['....ww...', '....ww...', '...wwww..', '...wkww..', 'wwwwwwp..', 'wwwwwww..', '.g...g...'],
-    ['...ww....', '...ww....', '...wwww..', '...wkww..', 'wwwwwwp..', 'wwwwwww..', 'g.....g..'],
-  ]),
-  ThemeId.vulcao: Critter(24, {'r': '#c8402a', 'y': '#ffb040', 'k': _ink}, [
-    ['...........', '.....rrrr..', 'r...rrkrrr.', 'rrrrryrrrr.', '.rrrrrrrr..', '..r....r...'],
-    ['...........', '.....rrrr..', '.r..rrkrrr.', '.rrrryrrrr.', 'r.rrrrrrr..', '...r..r....'],
-  ]),
+  ThemeId.campos: Critter(
+    18,
+    {'b': '#f4efe0', 'r': '#d94a3a', 'y': '#ffc040', 'k': _ink},
+    [
+      ['....rr...', '....bbb..', '....bkby.', '.b..bbb..', 'bbbbbbb..', 'bbbbbbb..', '.bbbbb...', '...y.y...'],
+      ['....rr...', '....bbb..', '....bkby.', '.b..bbb..', 'bbbbbbb..', 'bbbbbbb..', '.bbbbb...', '..y...y..'],
+    ],
+  ),
+  ThemeId.floresta: Critter(
+    34,
+    {'b': '#a0622c', 'l': '#d09858', 'k': _ink},
+    [
+      ['bb.......', 'bbb...b..', 'bbl..bbb.', '.bb.bbkb.', '.bbbbbb..', '..bbbbb..', '...l..l..'],
+      ['.bb......', 'bbb...b..', 'bbl..bbb.', '.bb.bbkb.', '.bbbbbb..', '..bbbbb..', '..l....l.'],
+    ],
+  ),
+  ThemeId.pantano: Critter(
+    22,
+    {'g': '#5aa040', 'd': '#3a7a2c', 'w': '#f4f4d8', 'k': _ink},
+    [
+      ['..ww.ww..', '..wk.wk..', '.ggggggg.', 'ggggggggg', 'dgggggggd', '.dd...dd.'],
+      ['.........', '..ww.ww..', '..wk.wk..', '.ggggggg.', 'ggggggggg', 'dd.....dd'],
+    ],
+  ),
+  ThemeId.gruta: Critter(
+    26,
+    {'g': '#8a8a98', 'd': '#5a5a68', 'p': '#e8a0a8', 'k': _ink},
+    [
+      ['.pp......', '.ggg.....', 'gkgggg...', 'ggggggg.p', '.ggggggpp', '..d..d...'],
+      ['.pp......', '.ggg.....', 'gkgggg...', 'ggggggg..', '.ggggggpp', '.d....d..'],
+    ],
+  ),
+  ThemeId.deserto: Critter(
+    30,
+    {'o': '#c07a30', 'd': '#8a5420', 'k': _ink},
+    [
+      ['o.......o', '.o.ooo.o.', '..ooooo..', '.okoooko.', 'o.ooooo.o', '...o.o...', '....o....'],
+      ['.o.....o.', 'o..ooo..o', '..ooooo..', '.okoooko.', '.oooooooo', 'o..o.o..d', '....o....'],
+    ],
+  ),
+  ThemeId.neve: Critter(
+    28,
+    {'w': '#ffffff', 'g': '#c4d4e8', 'p': '#f0a0b0', 'k': _ink},
+    [
+      ['....ww...', '....ww...', '...wwww..', '...wkww..', 'wwwwwwp..', 'wwwwwww..', '.g...g...'],
+      ['...ww....', '...ww....', '...wwww..', '...wkww..', 'wwwwwwp..', 'wwwwwww..', 'g.....g..'],
+    ],
+  ),
+  ThemeId.vulcao: Critter(
+    24,
+    {'r': '#c8402a', 'y': '#ffb040', 'k': _ink},
+    [
+      ['...........', '.....rrrr..', 'r...rrkrrr.', 'rrrrryrrrr.', '.rrrrrrrr..', '..r....r...'],
+      ['...........', '.....rrrr..', '.r..rrkrrr.', '.rrrryrrrr.', 'r.rrrrrrr..', '...r..r....'],
+    ],
+  ),
 };
 
-const _butterfly = Critter(0, {'a': '#ffffff', 'k': _ink}, [
-  ['aa.aa', 'aakaa', '.aka.', 'aa.aa'],
-  ['.....', '.aka.', 'aakaa', '.....'],
-]);
+const _butterfly = Critter(
+  0,
+  {'a': '#ffffff', 'k': _ink},
+  [
+    ['aa.aa', 'aakaa', '.aka.', 'aa.aa'],
+    ['.....', '.aka.', 'aakaa', '.....'],
+  ],
+);
 
 void _paintGrid(String key, List<String> grid, Map<String, String> pal) {
   _paint(key, grid[0].length * 2, grid.length * 2, (c) {
@@ -1077,7 +1333,11 @@ void _paintMarketEntrance(int phase) {
       c.box(84 + i * 11, 124, 8, 30, i % 2 == 1 ? '#c8703a' : '#e8b060');
     }
     c.box(81, 170, 68, 20, '#8a5a30');
-    for (final p in [[20, 160, 40, 30, s.wood[0]], [28, 140, 26, 20, s.wood[1]], [170, 164, 38, 26, s.wood[0]]]) {
+    for (final p in [
+      [20, 160, 40, 30, s.wood[0]],
+      [28, 140, 26, 20, s.wood[1]],
+      [170, 164, 38, 26, s.wood[0]],
+    ]) {
       final x = p[0] as int, y = p[1] as int, w = p[2] as int, h = p[3] as int;
       c.framed(x, y, w, h, p[4] as String);
       c.box(x + 2, y + h / 2, w - 4, 2, s.wood[2]);
@@ -1097,7 +1357,11 @@ void ensureHallArt() {
     for (var row = 0; row < 4; row++) {
       for (var x = -(row % 2) * 16; x < 128; x += 32) {
         final n = noise(x, row);
-        final tone = n > 0.66 ? '#9a6244' : n > 0.33 ? '#8a5438' : '#7c4a32';
+        final tone = n > 0.66
+            ? '#9a6244'
+            : n > 0.33
+            ? '#8a5438'
+            : '#7c4a32';
         c.box(x + 1, row * 16 + 1, 30, 14, tone);
         c.box(x + 1, row * 16 + 1, 30, 2, '#ffffff14');
       }
@@ -1183,7 +1447,13 @@ void _paintStall(String key, Goods goods, String a, String b) {
           c.box(x + 4, 46, 8, 5, h.wood[0]);
         default:
           c.box(x + 6, 44, 2, 8, h.wood[2]);
-          c.box(x + 1, 52, 13, 13, goods == Goods.doces ? ['#f4a0c0', '#fff0c0', '#a06a3a'][i % 3] : ['#d94a3a', '#ffc040', '#4aa84a'][i % 3]);
+          c.box(
+            x + 1,
+            52,
+            13,
+            13,
+            goods == Goods.doces ? ['#f4a0c0', '#fff0c0', '#a06a3a'][i % 3] : ['#d94a3a', '#ffc040', '#4aa84a'][i % 3],
+          );
       }
     }
     c.framed(0, 88, 170, 52, h.wood[1]);
@@ -1263,11 +1533,26 @@ class HallStall {
 }
 
 const List<HallStall> hallStalls = [
-  HallStall(11, Goods.frutas, '#d94a3a', '#f4efe0', 'mercador', 0xffffff, 'Tio Nico', ['Olha a fruta fresquinha!', 'Hoje tá doce que só vendo!']),
-  HallStall(19, Goods.tecidos, '#8a4ac0', '#f4d0f0', 'banqueira', 0xffe0f0, 'Tecelã Rosa', ['Pano bom não desfia!', 'Essa cor combina com você.']),
-  HallStall(41, Goods.peixes, '#3f7fe0', '#e8f0fa', 'acougueiro', 0xd0e8ff, 'Pescador Beto', ['Pescado hoje de manhã!', 'Da Lagoa Escura, palavra!']),
-  HallStall(49, Goods.ferramentas, '#5a6270', '#d8a830', 'capita', 0xffe8c0, 'Ferreiro Duda', ['Martelo que não quebra!', 'Consertei o portão da vila.']),
-  HallStall(55, Goods.especiarias, '#c8602a', '#f4e0a0', 'mercador', 0xffd8b0, 'Dona Saara', ['Tempero do Oásis Perdido!', 'Sente só esse cheirinho.']),
+  HallStall(11, Goods.frutas, '#d94a3a', '#f4efe0', 'mercador', 0xffffff, 'Tio Nico', [
+    'Olha a fruta fresquinha!',
+    'Hoje tá doce que só vendo!',
+  ]),
+  HallStall(19, Goods.tecidos, '#8a4ac0', '#f4d0f0', 'banqueira', 0xffe0f0, 'Tecelã Rosa', [
+    'Pano bom não desfia!',
+    'Essa cor combina com você.',
+  ]),
+  HallStall(41, Goods.peixes, '#3f7fe0', '#e8f0fa', 'acougueiro', 0xd0e8ff, 'Pescador Beto', [
+    'Pescado hoje de manhã!',
+    'Da Lagoa Escura, palavra!',
+  ]),
+  HallStall(49, Goods.ferramentas, '#5a6270', '#d8a830', 'capita', 0xffe8c0, 'Ferreiro Duda', [
+    'Martelo que não quebra!',
+    'Consertei o portão da vila.',
+  ]),
+  HallStall(55, Goods.especiarias, '#c8602a', '#f4e0a0', 'mercador', 0xffd8b0, 'Dona Saara', [
+    'Tempero do Oásis Perdido!',
+    'Sente só esse cheirinho.',
+  ]),
   HallStall(12.5, Goods.doces, '#f4a0c0', '#fff4d8', 'banqueira', 0xfff0d0, 'Vó Lena', []),
 ];
 
@@ -1276,6 +1561,10 @@ const double hallDoorTile = 3;
 const double hallStandTile = 30;
 
 /// Freguesia passeando: (npc, tinta, de, até) em colunas.
-const List<(String, int, double, double)> hallWalkers = [('mercador', 0xc8e0ff, 13, 24), ('banqueira', 0xffe0c0, 35, 46), ('acougueiro', 0xd0ffd0, 44, 57)];
+const List<(String, int, double, double)> hallWalkers = [
+  ('mercador', 0xc8e0ff, 13, 24),
+  ('banqueira', 0xffe0c0, 35, 46),
+  ('acougueiro', 0xd0ffd0, 44, 57),
+];
 
 const List<String> bunting = ['#d94a3a', '#3f7fe0', '#ffd34d', '#4aa84a'];

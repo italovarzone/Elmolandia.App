@@ -51,7 +51,8 @@ class Ctx {
   void circle(double x, double y, double r) => _path.addOval(ui.Rect.fromCircle(center: ui.Offset(x, y), radius: r));
 
   /// Elipse inteira.
-  void ellipse(double x, double y, double rx, double ry) => _path.addOval(ui.Rect.fromCenter(center: ui.Offset(x, y), width: rx * 2, height: ry * 2));
+  void ellipse(double x, double y, double rx, double ry) =>
+      _path.addOval(ui.Rect.fromCenter(center: ui.Offset(x, y), width: rx * 2, height: ry * 2));
 
   /// Metade de cima da elipse (ângulo de π a 0, como no canvas).
   void halfEllipseTop(double x, double y, double rx, double ry) {
@@ -168,7 +169,7 @@ void _roundTree(Ctx ctx, double x, double base, double hgt, ui.Color trunk, ui.C
     [-0.5, -0.62, 0.8],
     [0.5, -0.62, 0.8],
     [0.0, -0.78, 1.0],
-    [0.0, -0.55, 0.9]
+    [0.0, -0.55, 0.9],
   ]) {
     ctx.beginPath();
     ctx.circle(x + p[0] * r, base + p[1] * hgt, r * p[2]);
@@ -293,12 +294,37 @@ class ThemeArt {
 }
 
 const Map<ThemeId, ThemeArt> themeArt = {
-  ThemeId.campos: ThemeArt(0x4f9fe0, 0xd4f0ff, sun: SunArt(0.78, 0.16, 34, 0xfff4c0, 0xfff0a0), clouds: 0xffffff, particles: ParticleKind.polen),
-  ThemeId.floresta: ThemeArt(0x3a86b0, 0xc8ecd8, sun: SunArt(0.2, 0.12, 26, 0xfff8d8, 0xe8ffd0), clouds: 0xf0fff4, particles: ParticleKind.folhas),
+  ThemeId.campos: ThemeArt(
+    0x4f9fe0,
+    0xd4f0ff,
+    sun: SunArt(0.78, 0.16, 34, 0xfff4c0, 0xfff0a0),
+    clouds: 0xffffff,
+    particles: ParticleKind.polen,
+  ),
+  ThemeId.floresta: ThemeArt(
+    0x3a86b0,
+    0xc8ecd8,
+    sun: SunArt(0.2, 0.12, 26, 0xfff8d8, 0xe8ffd0),
+    clouds: 0xf0fff4,
+    particles: ParticleKind.folhas,
+  ),
   ThemeId.pantano: ThemeArt(0x3c4a52, 0x9aa894, clouds: 0x6a7470, fog: 0xc8d4c0, particles: ParticleKind.vagalumes),
   ThemeId.gruta: ThemeArt(0x0d0a1c, 0x3a2c5a, fog: 0x6a4ab8, vignette: 0.5, particles: ParticleKind.poeira),
-  ThemeId.deserto: ThemeArt(0xd8783a, 0xffe2a0, sun: SunArt(0.68, 0.3, 54, 0xfff0b0, 0xffb050), clouds: 0xffd8a8, particles: ParticleKind.areia),
-  ThemeId.neve: ThemeArt(0x6c98c8, 0xeef6ff, sun: SunArt(0.3, 0.18, 24, 0xffffff, 0xdceeff), clouds: 0xe8eef8, fog: 0xffffff, particles: ParticleKind.neve),
+  ThemeId.deserto: ThemeArt(
+    0xd8783a,
+    0xffe2a0,
+    sun: SunArt(0.68, 0.3, 54, 0xfff0b0, 0xffb050),
+    clouds: 0xffd8a8,
+    particles: ParticleKind.areia,
+  ),
+  ThemeId.neve: ThemeArt(
+    0x6c98c8,
+    0xeef6ff,
+    sun: SunArt(0.3, 0.18, 24, 0xffffff, 0xdceeff),
+    clouds: 0xe8eef8,
+    fog: 0xffffff,
+    particles: ParticleKind.neve,
+  ),
   ThemeId.vulcao: ThemeArt(0x140505, 0x6a1c0c, fog: 0x3a0a04, vignette: 0.45, particles: ParticleKind.brasas),
 };
 
@@ -433,7 +459,12 @@ void _makeLayers(ThemeId t) {
         ctx.fillStyle = css(0x3f6f4a);
         ctx.fillRect(0, 268, _lw, h);
         // raios de luz entre as árvores, sumindo no alto (sem corte na borda da camada)
-        final ray = ui.Gradient.linear(ui.Offset.zero, ui.Offset(0, h), [css(0xfff8d0, 0), css(0xfff8d0, 0.08), css(0xfff8d0, 0.02)], [0, 0.5, 1]);
+        final ray = ui.Gradient.linear(
+          ui.Offset.zero,
+          ui.Offset(0, h),
+          [css(0xfff8d0, 0), css(0xfff8d0, 0.08), css(0xfff8d0, 0.02)],
+          [0, 0.5, 1],
+        );
         for (var i = 0; i < 4; i++) {
           final x = rand() * _lw;
           ctx.fillShader = ray;
@@ -790,7 +821,7 @@ void _makeDecos(ThemeId t) {
       [-2.0, 0.0],
       [2.0, 0.0],
       [0.0, -2.0],
-      [0.0, 2.0]
+      [0.0, 2.0],
     ]) {
       ctx.fillRect(x - 1 + d[0], h - 15 + d[1], 3, 3);
     }
@@ -956,16 +987,16 @@ void _makeDecos(ThemeId t) {
 /// Texturas das partículas de ambiente e a vinheta das cavernas.
 void makeParticles() {
   void dot(String key, int r, int color, [bool soft = false]) => _put(key, r * 2, r * 2, (ctx) {
-        final rr = r.toDouble();
-        if (soft) {
-          ctx.fillShader = ctx.radial(rr, rr, 0, rr, css(color), css(color, 0));
-        } else {
-          ctx.fillStyle = css(color);
-        }
-        ctx.beginPath();
-        ctx.circle(rr, rr, rr);
-        ctx.fill();
-      });
+    final rr = r.toDouble();
+    if (soft) {
+      ctx.fillShader = ctx.radial(rr, rr, 0, rr, css(color), css(color, 0));
+    } else {
+      ctx.fillStyle = css(color);
+    }
+    ctx.beginPath();
+    ctx.circle(rr, rr, rr);
+    ctx.fill();
+  });
   dot('p_polen', 2, 0xfff6c0);
   dot('p_vagalume', 6, 0xe8ff7a, true);
   dot('p_poeira', 3, 0xc8b8ff, true);

@@ -4,9 +4,12 @@ const Map<String, String> enDict = {
   'Guerreiro': 'Warrior',
   'Arqueiro': 'Archer',
   'Mago': 'Mage',
-  'Luta de perto com espada, aguenta muito dano e derruba grupos com a Investida e o Giro de Aço.': 'Fights up close with a sword, takes a lot of damage and clears groups with Charge and Steel Spin.',
-  'Ataca de longe com flechas que fazem curva, é o mais rápido e cobre a tela com o Leque e a Chuva de Flechas.': 'Attacks from afar with arcing arrows, is the fastest class and covers the screen with Arrow Fan and Arrow Rain.',
-  'Lança bolas de fogo e magias em área. Frágil, mas causa o maior dano quando tem mana sobrando.': 'Casts fireballs and area spells. Fragile, but deals the most damage while the mana lasts.',
+  'Luta de perto com espada, aguenta muito dano e derruba grupos com a Investida e o Giro de Aço.':
+      'Fights up close with a sword, takes a lot of damage and clears groups with Charge and Steel Spin.',
+  'Ataca de longe com flechas que fazem curva, é o mais rápido e cobre a tela com o Leque e a Chuva de Flechas.':
+      'Attacks from afar with arcing arrows, is the fastest class and covers the screen with Arrow Fan and Arrow Rain.',
+  'Lança bolas de fogo e magias em área. Frágil, mas causa o maior dano quando tem mana sobrando.':
+      'Casts fireballs and area spells. Fragile, but deals the most damage while the mana lasts.',
   'Algo deu errado. Tente de novo.': 'Something went wrong. Try again.',
   'usuário': 'username',
   'Usuário': 'Username',
@@ -28,7 +31,8 @@ const Map<String, String> enDict = {
   'Jogar': 'Play',
   'Excluir {name}': 'Delete {name}',
   'Excluir': 'Delete',
-  'Excluir {name} para sempre? Todo o progresso dele será perdido.': 'Delete {name} forever? All of this character\'s progress will be lost.',
+  'Excluir {name} para sempre? Todo o progresso dele será perdido.':
+      'Delete {name} forever? All of this character\'s progress will be lost.',
   'Excluir personagem': 'Delete character',
   '{name} foi excluído.': '{name} was deleted.',
   'Nv {n}': 'Lv {n}',
@@ -54,14 +58,16 @@ const Map<String, String> enDict = {
   '‹ Voltar': '‹ Back',
   'Continuar': 'Continue',
   'Sair e voltar ao login': 'Quit to login',
-  'Personagem e classe ficam fixos nesta sessão. Para jogar com outro, saia e entre de novo: você volta ao ponto onde parou.': 'Character and class stay fixed for this session. To play another one, quit and sign in again: you return to where you stopped.',
+  'Personagem e classe ficam fixos nesta sessão. Para jogar com outro, saia e entre de novo: você volta ao ponto onde parou.':
+      'Character and class stay fixed for this session. To play another one, quit and sign in again: you return to where you stopped.',
   'Opções': 'Options',
   'Fechar': 'Close',
   'Geral': 'General',
   'Sons e ambiente': 'Sound',
   'Gráficos': 'Graphics',
   '🎮 Controles de toque: {value}': '🎮 Touch controls: {value}',
-  'Sem clima (neve, folhas, pólen) e sem rastros; poucas faíscas; fundo mais simples (sem névoa, sombra das cavernas e montanhas distantes).': 'No weather (snow, leaves, pollen) and no trails; few sparks; simpler background (no fog, cave shadow or distant mountains).',
+  'Sem clima (neve, folhas, pólen) e sem rastros; poucas faíscas; fundo mais simples (sem névoa, sombra das cavernas e montanhas distantes).':
+      'No weather (snow, leaves, pollen) and no trails; few sparks; simpler background (no fog, cave shadow or distant mountains).',
   'Metade do clima e das faíscas, com rastros.': 'Half the weather and sparks, with trails.',
   'Todos os efeitos.': 'All effects.',
   '📈 Esconder FPS': '📈 Hide FPS',
@@ -89,7 +95,8 @@ const Map<String, String> enDict = {
   'Idioma': 'Language',
   'Trocar o idioma': 'Change language',
   'Trocar': 'Change',
-  'Para trocar o idioma, o jogo recarrega e volta ao login. Seu progresso fica salvo.': 'To change the language, the game reloads and returns to login. Your progress is saved.',
+  'Para trocar o idioma, o jogo recarrega e volta ao login. Seu progresso fica salvo.':
+      'To change the language, the game reloads and returns to login. Your progress is saved.',
   'Clara': 'Light',
   'Rosada': 'Rosy',
   'Morena clara': 'Tan',
@@ -183,8 +190,10 @@ const Map<String, String> enDict = {
   'Segure J ou o botão do mouse para atacar sem parar.': 'Hold J or the mouse button to keep attacking.',
   'Shift desvia: por um instante, nada te acerta.': 'Shift dodges: for a moment, nothing can hit you.',
   'Moedas no banco não se perdem quando você desmaia.': 'Coins in the bank are not lost when you faint.',
-  'Cada lugar começa num acampamento seguro, com banco, mercado e açougue.': 'Every place starts with a safe camp, with a bank, a market and a butcher.',
-  'A Capitã Iara tem missões em toda vila e acampamento (ou pelo botão Missões).': 'Captain Iara has quests in every village and camp (or use the Quests button).',
+  'Cada lugar começa num acampamento seguro, com banco, mercado e açougue.':
+      'Every place starts with a safe camp, with a bank, a market and a butcher.',
+  'A Capitã Iara tem missões em toda vila e acampamento (ou pelo botão Missões).':
+      'Captain Iara has quests in every village and camp (or use the Quests button).',
   'Vestir as 5 peças do mesmo kit dá +10% de dano e de vida.': 'Wearing all 5 pieces of a set gives +10% damage and health.',
   'Ajudar alguém a derrubar um monstro também conta na sua missão.': 'Helping someone take down a monster also counts for your quest.',
   'Desmaiou? Você acorda no acampamento mais próximo.': 'Fainted? You wake up at the nearest camp.',
@@ -199,14 +208,17 @@ const Map<String, String> enDict = {
   'Gire o celular': 'Rotate your phone',
   'O jogo é na horizontal.': 'The game is played sideways.',
   'Carregando o jogo': 'Loading the game',
-  'A versão {version} está disponível. Seu progresso fica salvo; depois é só entrar de novo.': 'Version {version} is available. Your progress is saved; just sign in again afterwards.',
+  'A versão {version} está disponível. Seu progresso fica salvo; depois é só entrar de novo.':
+      'Version {version} is available. Your progress is saved; just sign in again afterwards.',
   'Nova versão': 'New version',
   'Atualizar': 'Update',
   'Depois': 'Later',
-  'Atualizando em {n} s. Seu progresso fica salvo; depois é só entrar de novo.': 'Updating in {n} s. Your progress is saved; just sign in again afterwards.',
+  'Atualizando em {n} s. Seu progresso fica salvo; depois é só entrar de novo.':
+      'Updating in {n} s. Your progress is saved; just sign in again afterwards.',
   'A versão nova ainda está chegando. Tente de novo em instantes.': 'The new version is still on its way. Try again in a moment.',
   'Atualização obrigatória': 'Required update',
-  'Esta versão ({version}) não pode mais jogar. A atual é a {current}.': 'This version ({version}) can no longer play. The current one is {current}.',
+  'Esta versão ({version}) não pode mais jogar. A atual é a {current}.':
+      'This version ({version}) can no longer play. The current one is {current}.',
   'Atualizar agora': 'Update now',
   'Log de Atualização': 'Update Log',
   'Versão atual: v{version}': 'Current version: v{version}',
@@ -270,7 +282,8 @@ const Map<String, String> enDict = {
   'Shorts de Couro Chamuscado': 'Singed Leather Shorts',
   'Botas Rastro de Brasa': 'Ember Trail Boots',
   'Kit do Titã Ancestral': 'Ancient Titan Set',
-  'Usado por um gigante que segurava o céu. Ajustado para heróis normais.': 'Worn by a giant who held up the sky. Resized for ordinary heroes.',
+  'Usado por um gigante que segurava o céu. Ajustado para heróis normais.':
+      'Worn by a giant who held up the sky. Resized for ordinary heroes.',
   'Espadão do Titã': 'Titan Greatsword',
   'Elmo dos Mil Combates': 'Helm of a Thousand Battles',
   'Couraça Ancestral': 'Ancestral Cuirass',
@@ -446,7 +459,8 @@ const Map<String, String> enDict = {
   'Pernil Assado': 'Roast Ham',
   'Um pernil inteiro. Restaura metade da vida máxima.': 'A whole ham. Restores half of max health.',
   'Ensopado do Joaquim': 'Joaquim\'s Stew',
-  'A receita secreta do açougueiro. Restaura toda a vida e um quarto da mana.': 'The butcher\'s secret recipe. Restores all health and a quarter of mana.',
+  'A receita secreta do açougueiro. Restaura toda a vida e um quarto da mana.':
+      'The butcher\'s secret recipe. Restores all health and a quarter of mana.',
   'Gel de Gosma': 'Slime Gel',
   'Material grudento. O mercador compra.': 'Sticky material. The merchant buys it.',
   'Casca de Besouro': 'Beetle Shell',
@@ -508,18 +522,26 @@ const Map<String, String> enDict = {
   'Mente': 'Mind',
   'Chama Viva': 'Living Flame',
   'Chama': 'Flame',
-  'Avança com a espada à frente, causando {a} do ataque em quem atravessar. Recarga {b}.': 'Rushes with the sword forward, dealing {a} of attack to anyone in the way. Cooldown {b}.',
-  'Gira a espada {a} vezes ao redor do corpo; cada volta causa {b} do ataque. Recarga {c}.': 'Spins the sword {a} times around the body; each turn deals {b} of attack. Cooldown {c}.',
+  'Avança com a espada à frente, causando {a} do ataque em quem atravessar. Recarga {b}.':
+      'Rushes with the sword forward, dealing {a} of attack to anyone in the way. Cooldown {b}.',
+  'Gira a espada {a} vezes ao redor do corpo; cada volta causa {b} do ataque. Recarga {c}.':
+      'Spins the sword {a} times around the body; each turn deals {b} of attack. Cooldown {c}.',
   'Por {a}: +{b} de dano e −{c} de dano recebido. Recarga {d}.': 'For {a}: +{b} damage and −{c} damage taken. Cooldown {d}.',
   'Recebe {a} menos dano enquanto usa o Elmo de Ferro.': 'Takes {a} less damage while using the Iron Helm.',
-  'Recupera vida igual a {a}% do dano causado, até {b} da vida máxima por segundo.': 'Recovers health equal to {a}% of damage dealt, up to {b} of max health per second.',
-  'Salta para trás disparando {a} flechas em leque, cada uma com {b} do ataque. Recarga {c}.': 'Jumps back firing {a} arrows in a fan, each with {b} of attack. Cooldown {c}.',
-  'Flecha rápida e reta que atravessa até {a} inimigos, com {b} do ataque. Recarga {c}.': 'A fast, straight arrow that pierces up to {a} enemies, with {b} of attack. Cooldown {c}.',
-  '{a} flechas caem do céu no ponto mirado, cada uma com {b} do ataque. Recarga {c}.': '{a} arrows fall from the sky on the aimed spot, each with {b} of attack. Cooldown {c}.',
+  'Recupera vida igual a {a}% do dano causado, até {b} da vida máxima por segundo.':
+      'Recovers health equal to {a}% of damage dealt, up to {b} of max health per second.',
+  'Salta para trás disparando {a} flechas em leque, cada uma com {b} do ataque. Recarga {c}.':
+      'Jumps back firing {a} arrows in a fan, each with {b} of attack. Cooldown {c}.',
+  'Flecha rápida e reta que atravessa até {a} inimigos, com {b} do ataque. Recarga {c}.':
+      'A fast, straight arrow that pierces up to {a} enemies, with {b} of attack. Cooldown {c}.',
+  '{a} flechas caem do céu no ponto mirado, cada uma com {b} do ataque. Recarga {c}.':
+      '{a} arrows fall from the sky on the aimed spot, each with {b} of attack. Cooldown {c}.',
   '+{a} de chance de crítico enquanto usa o Capuz da Floresta.': '+{a} critical chance while using the Forest Hood.',
   '+{a} de velocidade e esquiva {b} mais rápida de recarregar.': '+{a} speed and dodge recharges {b} faster.',
-  'Explosão ao redor do mago com {a}px de raio e {b} do ataque. Recarga {c}.': 'Blast around the mage with a {a}px radius and {b} of attack. Cooldown {c}.',
-  'Um meteoro cai no ponto mirado: {a} do ataque num raio de {b}px. Recarga {c}.': 'A meteor falls on the aimed spot: {a} of attack in a {b}px radius. Cooldown {c}.',
+  'Explosão ao redor do mago com {a}px de raio e {b} do ataque. Recarga {c}.':
+      'Blast around the mage with a {a}px radius and {b} of attack. Cooldown {c}.',
+  'Um meteoro cai no ponto mirado: {a} do ataque num raio de {b}px. Recarga {c}.':
+      'A meteor falls on the aimed spot: {a} of attack in a {b}px radius. Cooldown {c}.',
   '+{a} de regeneração de mana e poderes custam {b} menos.': '+{a} mana regeneration and powers cost {b} less.',
   'Bola de fogo com +{a}px de explosão e +{b} de dano.': 'Fireball with +{a}px of blast and +{b} damage.',
   'Campos Verdes': 'Green Fields',
@@ -602,31 +624,39 @@ const Map<String, String> enDict = {
   'Ora, ora, um rosto novo! Mercador Bento, ao seu dispor. Cheguei nestas terras há muitos invernos, com uma carroça cheia de panelas... e uma roda quebrada.': 'Well, well, a new face! Merchant Bento, at your service. I came to these lands many winters ago, with a cart full of pots... and a broken wheel.',
   'A roda nunca foi consertada. Mas descobri que aventureiro compra muito mais que panela! Desde então sigo vocês de vila em vila, de acampamento em acampamento.': 'The wheel was never fixed. But I found out adventurers buy far more than pots! Since then I\'ve followed you all from village to village, camp to camp.',
   'Comigo tem poção e tem equipamento: elmo, peitoral, shorts, bota e arma, kits de 10 em 10 níveis, para guerreiro, arqueiro e mago. Vestiu o kit inteiro, ganha mais dano e mais vida.': 'I\'ve got potions and gear: helm, chest, shorts, boots and weapon, sets every 10 levels, for warrior, archer and mage. Wear the full set and you get more damage and health.',
-  'E não jogue fora o que os monstros deixam cair! Gel de gosma, casca de besouro, osso velho... eu compro tudo. Quando precisar, é só me chamar.': 'And don\'t throw away what monsters drop! Slime gel, beetle shell, old bones... I buy it all. Whenever you need me, just call.',
+  'E não jogue fora o que os monstros deixam cair! Gel de gosma, casca de besouro, osso velho... eu compro tudo. Quando precisar, é só me chamar.':
+      'And don\'t throw away what monsters drop! Slime gel, beetle shell, old bones... I buy it all. Whenever you need me, just call.',
   'Banqueira': 'Banker',
   'Abrir o cofre': 'Open the vault',
   'Boa tarde, jovem. Sou Aurélia. Por trinta anos cuidei do tesouro do rei... até o dia em que o rei sumiu, levando metade dele junto.': 'Good afternoon, young one. I\'m Aurélia. For thirty years I looked after the king\'s treasure... until the day the king vanished, taking half of it with him.',
   'Desde então guardo o que é dos outros com mais zelo do que ele guardava o que era dele. Este cofre nunca foi arrombado. Nem uma vez.': 'Since then I\'ve guarded what belongs to others with more care than he guarded his own. This vault has never been broken into. Not once.',
   'Um conselho de quem já viu muito herói voltar de bolso vazio: quem desmaia lá fora perde setenta por cento das moedas que carrega.': 'A word of advice from someone who has seen many heroes come back with empty pockets: faint out there and you lose seventy percent of the coins you carry.',
-  'O que fica aqui comigo, moedas ou itens, não se perde nunca. E o mesmo cofre te espera em toda vila e em todo acampamento.': 'What stays here with me, coins or items, is never lost. And the same vault awaits you in every village and every camp.',
+  'O que fica aqui comigo, moedas ou itens, não se perde nunca. E o mesmo cofre te espera em toda vila e em todo acampamento.':
+      'What stays here with me, coins or items, is never lost. And the same vault awaits you in every village and every camp.',
   'Açougueiro': 'Butcher',
   'Ver a comida': 'See the food',
   'Opa! Joaquim, açougueiro. Antigamente eu era caçador, sabe? Até que um javali me ensinou que é melhor ficar do lado de cá do balcão.': 'Hey there! Joaquim, the butcher. I used to be a hunter, you know? Until a boar taught me it\'s better to stay on this side of the counter.',
-  'Hoje eu cozinho pra quem vai lá fora. Barriga vazia não segura espada, não puxa arco e não conjura nem faísca!': 'These days I cook for those heading out there. An empty belly can\'t hold a sword, draw a bow or conjure so much as a spark!',
-  'Comida daqui recupera a vida. Leva umas na mochila e põe nos atalhos: na hora do aperto, é só apertar 1 ou 2.': 'Food from here restores health. Take some in your bag and put it on your shortcuts: in a tight spot, just press 1 or 2.',
+  'Hoje eu cozinho pra quem vai lá fora. Barriga vazia não segura espada, não puxa arco e não conjura nem faísca!':
+      'These days I cook for those heading out there. An empty belly can\'t hold a sword, draw a bow or conjure so much as a spark!',
+  'Comida daqui recupera a vida. Leva umas na mochila e põe nos atalhos: na hora do aperto, é só apertar 1 ou 2.':
+      'Food from here restores health. Take some in your bag and put it on your shortcuts: in a tight spot, just press 1 or 2.',
   'E não liga pro cheiro, não. É receita de família!': 'And don\'t mind the smell. It\'s a family recipe!',
   'Feirante': 'Stallholder',
   'Ver a banca': 'See the stall',
-  'Chega mais, freguês! Sou Dona Zefa. Nasci embaixo de uma barraca de fruta e, se Deus quiser, é embaixo de uma que eu vou ficar.': 'Come on over, friend! I\'m Madam Zefa. I was born under a fruit stall and, God willing, that\'s where I\'ll stay.',
+  'Chega mais, freguês! Sou Dona Zefa. Nasci embaixo de uma barraca de fruta e, se Deus quiser, é embaixo de uma que eu vou ficar.':
+      'Come on over, friend! I\'m Madam Zefa. I was born under a fruit stall and, God willing, that\'s where I\'ll stay.',
   'Este é o Mercadão dos Moradores. Tem porta em toda vila, mas o salão é um só: entrou por qualquer lugar, chegou aqui.': 'This is the Villagers\' Grand Market. There\'s a door in every village, but the hall is one and the same: come in anywhere and you end up here.',
-  'As outras barracas são do pessoal daqui. Esta aqui é de vocês: ponha o que quiser à venda, com o seu preço e o seu estoque.': 'The other stalls belong to the locals. This one is yours: put up whatever you like for sale, at your own price and stock.',
+  'As outras barracas são do pessoal daqui. Esta aqui é de vocês: ponha o que quiser à venda, com o seu preço e o seu estoque.':
+      'The other stalls belong to the locals. This one is yours: put up whatever you like for sale, at your own price and stock.',
   'Fica uma semana na banca. Vendeu, as moedas vão para o seu bolso, mesmo se você estiver longe. Não vendeu, eu devolvo tudo direitinho.': 'It stays on the stall for a week. If it sells, the coins go to your pocket, even if you\'re far away. If not, I\'ll give it all back safe and sound.',
   'Capitã da Guarda': 'Guard Captain',
   'Ver as missões': 'See the quests',
   'Alto lá! Capitã Iara, da Guarda do Elmo. Desde que os golens acordaram nas montanhas, os monstros descem para as estradas e nenhuma vila dorme tranquila.': 'Halt! Captain Iara, of the Helm Guard. Ever since the golems woke in the mountains, monsters come down to the roads and no village sleeps easy.',
-  'Minha guarda é pequena e o caminho é longo, do gramado até o vulcão. Por isso dou trabalho a quem tem coragem.': 'My guard is small and the road is long, from the grasslands to the volcano. That\'s why I give work to those with courage.',
+  'Minha guarda é pequena e o caminho é longo, do gramado até o vulcão. Por isso dou trabalho a quem tem coragem.':
+      'My guard is small and the road is long, from the grasslands to the volcano. That\'s why I give work to those with courage.',
   'Trabalho nunca falta: quanto mais tempo você fica num lugar, mais pedidos chegam, de caçadas a encomendas e recados. Cumpriu, receba moedas, experiência e às vezes uns presentes.': 'There\'s always work: the longer you stay in a place, the more requests come in, from hunts to deliveries and errands. Finish one and get coins, experience and sometimes a few gifts.',
-  'Você me encontra em toda vila e acampamento. E no meio da estrada, o botão Missões mostra como você está indo. Boa sorte, aventureiro.': 'You\'ll find me in every village and camp. And out on the road, the Quests button shows how you\'re doing. Good luck, adventurer.',
+  'Você me encontra em toda vila e acampamento. E no meio da estrada, o botão Missões mostra como você está indo. Boa sorte, aventureiro.':
+      'You\'ll find me in every village and camp. And out on the road, the Quests button shows how you\'re doing. Good luck, adventurer.',
   'clique, E ou Espaço para seguir': 'click, E or Space to continue',
   'Continuar ▸': 'Continue ▸',
   'Conversa com {name}': 'Talking to {name}',
@@ -648,7 +678,8 @@ const Map<String, String> enDict = {
   '✓ confirmado': '✓ confirmed',
   'Moedas': 'Coins',
   'Sua mochila': 'Your bag',
-  'Mudou a oferta, as confirmações caem. A troca fecha quando os dois confirmam.': 'If an offer changes, confirmations reset. The trade closes when both confirm.',
+  'Mudou a oferta, as confirmações caem. A troca fecha quando os dois confirmam.':
+      'If an offer changes, confirmations reset. The trade closes when both confirm.',
   'Esperando o outro...': 'Waiting for the other player...',
   'Confirmar troca': 'Confirm trade',
   'Cancelar': 'Cancel',
@@ -675,10 +706,13 @@ const Map<String, String> enDict = {
   'Depositar tudo': 'Deposit all',
   'Sacar tudo': 'Withdraw all',
   'Banco do Elmo · Dona Aurélia': 'Helm Bank · Madam Aurélia',
-  '"Aqui suas moedas e itens ficam seguros, mesmo se você desmaiar lá fora."': '"Your coins and items are safe here, even if you faint out there."',
-  'Clique num item para passar a pilha para o outro lado. Arraste para escolher o slot.': 'Click an item to move the stack to the other side. Drag to pick the slot.',
+  '"Aqui suas moedas e itens ficam seguros, mesmo se você desmaiar lá fora."':
+      '"Your coins and items are safe here, even if you faint out there."',
+  'Clique num item para passar a pilha para o outro lado. Arraste para escolher o slot.':
+      'Click an item to move the stack to the other side. Drag to pick the slot.',
   ' · você é Nv {n}': ' · you are Lv {n}',
-  'Comprou {name}. É do {cls}: guarde no banco ou use com essa classe.': 'You bought {name}. It belongs to the {cls}: keep it in the bank or use it with that class.',
+  'Comprou {name}. É do {cls}: guarde no banco ou use com essa classe.':
+      'You bought {name}. It belongs to the {cls}: keep it in the bank or use it with that class.',
   'Comprou {name}! Vista pelo botão Equipamento.': 'You bought {name}! Wear it with the Gear button.',
   'Comprou {name}. Dá para vestir no nível {n}.': 'You bought {name}. You can wear it at level {n}.',
   '{name} (já tem)': '{name} (owned)',
@@ -754,7 +788,8 @@ const Map<String, String> enDict = {
   'Comprar': 'Buy',
   'Nada com esse nome.': 'Nothing by that name.',
   'A banca está vazia. Que tal ser o primeiro a vender?': 'The stall is empty. How about being the first to sell?',
-  'Sua mochila está vazia. Peças vestidas precisam ser tiradas antes de vender.': 'Your bag is empty. Worn pieces must be taken off before selling.',
+  'Sua mochila está vazia. Peças vestidas precisam ser tiradas antes de vender.':
+      'Your bag is empty. Worn pieces must be taken off before selling.',
   'Escolha um item da mochila para anunciar.': 'Pick an item from your bag to list.',
   'Estoque': 'Stock',
   'Preço por unidade': 'Price per unit',
@@ -830,10 +865,12 @@ const Map<String, String> enDict = {
   'Tirar (vai para a mochila)': 'Take off (goes to the bag)',
   'Nada vestido aqui.': 'Nothing worn here.',
   'Na mochila:': 'In bag:',
-  'Nenhuma peça para este slot na mochila. Compre nos mercadinhos dos acampamentos.': 'No pieces for this slot in your bag. Buy them at the camp markets.',
+  'Nenhuma peça para este slot na mochila. Compre nos mercadinhos dos acampamentos.':
+      'No pieces for this slot in your bag. Buy them at the camp markets.',
   'Clique num slot para vestir ou tirar uma peça.': 'Click a slot to put on or take off a piece.',
   'Sem bônus de equipamento.': 'No gear bonus.',
-  'Cada peça é vendida no mercadinho do acampamento de um lugar (passe o mouse para ver qual).': 'Each piece is sold at the market of a camp (hover to see which).',
+  'Cada peça é vendida no mercadinho do acampamento de um lugar (passe o mouse para ver qual).':
+      'Each piece is sold at the market of a camp (hover to see which).',
   'Só consumíveis podem ir para o atalho.': 'Only consumables can go on a shortcut.',
   'Atalhos (arraste um consumível):': 'Shortcuts (drag a consumable):',
   'Clique num item para ver os detalhes. Arraste para mover ou juntar pilhas.': 'Click an item for details. Drag to move or merge stacks.',
@@ -850,11 +887,13 @@ const Map<String, String> enDict = {
   'Velocidade': 'Speed',
   '+2% de velocidade (andando e correndo) e pulo um pouco mais alto': '+2% speed (walking and running) and a slightly higher jump',
   'Agilidade': 'Agility',
-  'Ataques 3% mais rápidos, +0,5% de crítico e esquiva recarrega mais rápido': 'Attacks 3% faster, +0.5% critical and dodge recharges faster',
+  'Ataques 3% mais rápidos, +0,5% de crítico e esquiva recarrega mais rápido':
+      'Attacks 3% faster, +0.5% critical and dodge recharges faster',
   'Força': 'Strength',
   '+4% de dano em todos os ataques e poderes': '+4% damage on all attacks and powers',
   'Defesa': 'Defense',
-  'Reduz o dano recebido, e cada ponto rende um pouco menos que o anterior: 10 pontos, -14%; 30 pontos, -33%; 60 pontos, -50%': 'Reduces damage taken, and each point gives a little less than the last: 10 points, -14%; 30 points, -33%; 60 points, -50%',
+  'Reduz o dano recebido, e cada ponto rende um pouco menos que o anterior: 10 pontos, -14%; 30 pontos, -33%; 60 pontos, -50%':
+      'Reduces damage taken, and each point gives a little less than the last: 10 points, -14%; 30 points, -33%; 60 points, -50%',
   'Caçada': 'Hunt',
   'Caçada dupla': 'Double hunt',
   'Limpeza': 'Cleanup',
@@ -881,17 +920,24 @@ const Map<String, String> enDict = {
   'Caçada: {name}': 'Hunt: {name}',
   'Recompensa por {name}': 'Bounty on {name}',
   'Fora daqui, {name}!': 'Get out of here, {name}!',
-  'Monstros do tipo {name} estão atacando quem passa por {place}. Derrote {n} deles.': 'Monsters of the {name} kind are attacking travelers in {place}. Defeat {n} of them.',
+  'Monstros do tipo {name} estão atacando quem passa por {place}. Derrote {n} deles.':
+      'Monsters of the {name} kind are attacking travelers in {place}. Defeat {n} of them.',
   'Um viajante pagou para tirar {name} do caminho. Derrote {n}.': 'A traveler paid to clear {name} off the road. Defeat {n}.',
-  '{a} e {b} estão tomando conta de {place}. Derrote {n} deles, de qualquer um dos dois.': '{a} and {b} are taking over {place}. Defeat {n} of them, either kind.',
+  '{a} e {b} estão tomando conta de {place}. Derrote {n} deles, de qualquer um dos dois.':
+      '{a} and {b} are taking over {place}. Defeat {n} of them, either kind.',
   'Limpeza de {place}': 'Cleaning up {place}',
   'Mostre que {place} é seguro: derrote {n} monstros quaisquer daqui.': 'Show that {place} is safe: defeat any {n} monsters here.',
-  'Precisam de {n} × {item}. Esse material cai de {name} em {place}.': '{n} × {item} are needed. This material drops from {name} in {place}.',
+  'Precisam de {n} × {item}. Esse material cai de {name} em {place}.':
+      '{n} × {item} are needed. This material drops from {name} in {place}.',
   'Derrube {name}': 'Take down {name}',
-  '{name} domina o fim de {place}. Derrote-o (ajudar outro jogador também vale).': '{name} rules the end of {place}. Defeat it (helping another player counts too).',
-  'Recolha {n} moedas dos monstros que caírem. A bolsa é sua, e a guarda ainda paga um extra.': 'Collect {n} coins from fallen monsters. The purse is yours, and the guard pays extra.',
-  'Derrote {n} monstros de {place} seguidos sem levar nenhum golpe. Apanhou, a contagem zera.': 'Defeat {n} monsters of {place} in a row without taking a hit. Get hit and the count resets.',
-  'Leve um recado até o portal do fim de {place}. Basta chegar ao último trecho do caminho.': 'Carry a message to the far portal of {place}. Just reach the last stretch of the road.',
+  '{name} domina o fim de {place}. Derrote-o (ajudar outro jogador também vale).':
+      '{name} rules the end of {place}. Defeat it (helping another player counts too).',
+  'Recolha {n} moedas dos monstros que caírem. A bolsa é sua, e a guarda ainda paga um extra.':
+      'Collect {n} coins from fallen monsters. The purse is yours, and the guard pays extra.',
+  'Derrote {n} monstros de {place} seguidos sem levar nenhum golpe. Apanhou, a contagem zera.':
+      'Defeat {n} monsters of {place} in a row without taking a hit. Get hit and the count resets.',
+  'Leve um recado até o portal do fim de {place}. Basta chegar ao último trecho do caminho.':
+      'Carry a message to the far portal of {place}. Just reach the last stretch of the road.',
   'Praga dupla': 'Double plague',
   'Estrada segura': 'Safe road',
   'Batida da guarda': 'Guard patrol',
@@ -1005,9 +1051,11 @@ const Map<String, String> enDict = {
   '{name} foi derrotado! Ele vai se reerguer em 1 minuto.': '{name} was defeated! It will rise again in 1 minute.',
   '{who} derrotou {name}!': '{who} defeated {name}!',
   'Você caiu! -{n} de vida.': 'You fell! -{n} health.',
-  'Você desmaiou e acordou {where}. Perdeu {n} moedas, 70% do que levava (as do banco ficam seguras).': 'You fainted and woke up {where}. You lost {n} coins, 70% of what you carried (those in the bank are safe).',
+  'Você desmaiou e acordou {where}. Perdeu {n} moedas, 70% do que levava (as do banco ficam seguras).':
+      'You fainted and woke up {where}. You lost {n} coins, 70% of what you carried (those in the bank are safe).',
   'no acampamento de {place}': 'at the camp of {place}',
-  'Atalho {n} vazio. Arraste um consumível para ele no inventário (I).': 'Shortcut {n} is empty. Drag a consumable to it in the inventory (I).',
+  'Atalho {n} vazio. Arraste um consumível para ele no inventário (I).':
+      'Shortcut {n} is empty. Drag a consumable to it in the inventory (I).',
   'NÍVEL {n}!': 'LEVEL {n}!',
   '{name} subiu para o nível {n}! Vida e mana restauradas.': '{name} reached level {n}! Health and mana restored.',
   'Cuidado: {place} tem monstros de nível {n}+.': 'Careful: {place} has level {n}+ monsters.',
@@ -1023,13 +1071,16 @@ const Map<String, String> enDict = {
   'E  Usar portal': 'E  Use portal',
   'Sem mana! Use uma poção (2) ou troque de capacete.': 'No mana! Use a potion (2).',
   'Alguém': 'Someone',
-  'Inventário cheio! Venda materiais ao mercador ou descarte itens (I).': 'Inventory full! Sell materials to the merchant or discard items (I).',
+  'Inventário cheio! Venda materiais ao mercador ou descarte itens (I).':
+      'Inventory full! Sell materials to the merchant or discard items (I).',
   'A onda de choque do Golem te atingiu! Pule na hora da queda.': 'The Golem\'s shockwave hit you! Jump as it lands.',
   'no começo da trilha': 'at the start of the trail',
-  '+3 pontos de atributo e +3 pontos de poder: use os botões Personagem e Poderes.': '+3 attribute points and +3 power points: use the Character and Powers buttons.',
+  '+3 pontos de atributo e +3 pontos de poder: use os botões Personagem e Poderes.':
+      '+3 attribute points and +3 power points: use the Character and Powers buttons.',
   'Avançar →': 'Forward →',
   '← Voltar': '← Back',
-  'Você completou toda a jornada! Bem-vindo de volta ao começo, herói.': 'You completed the whole journey! Welcome back to the start, hero.',
+  'Você completou toda a jornada! Bem-vindo de volta ao começo, herói.':
+      'You completed the whole journey! Welcome back to the start, hero.',
   'Chat indisponível: sem conexão com o servidor.': 'Chat unavailable: no connection to the server.',
   'BANCO DO ELMO': 'HELM BANK',
   'AÇOUGUE': 'BUTCHER',
@@ -1053,57 +1104,91 @@ const Map<String, String> enDict = {
   'BANCA DOS JOGADORES': 'PLAYERS\' STALL',
   'MERCADÃO': 'GRAND MARKET',
   'SAÍDA': 'EXIT',
-  'Log de Atualização mais limpo: só a versão mais nova vem aberta, e as antigas abrem com um clique.': 'Cleaner Update Log: only the newest version starts open, and older ones open with a click.',
-  'Preparação para novos idiomas nos bastidores. Nada muda no seu jogo por enquanto.': 'Behind-the-scenes preparation for new languages. Nothing changes in your game for now.',
-  'Mercadão dos Moradores: toda vila tem uma porta para o mesmo salão, com barracas e comerciantes.': 'Villagers\' Grand Market: every village has a door to the same hall, with stalls and merchants.',
+  'Log de Atualização mais limpo: só a versão mais nova vem aberta, e as antigas abrem com um clique.':
+      'Cleaner Update Log: only the newest version starts open, and older ones open with a click.',
+  'Preparação para novos idiomas nos bastidores. Nada muda no seu jogo por enquanto.':
+      'Behind-the-scenes preparation for new languages. Nothing changes in your game for now.',
+  'Mercadão dos Moradores: toda vila tem uma porta para o mesmo salão, com barracas e comerciantes.':
+      'Villagers\' Grand Market: every village has a door to the same hall, with stalls and merchants.',
   'Banca dos Jogadores: venda qualquer item da mochila, com o seu preço e estoque, por 7 dias. Vendeu, as moedas chegam mesmo com você fora do jogo; não vendeu, o item volta.': 'Players\' Stall: sell any item from your bag, at your price and stock, for 7 days. If it sells, the coins arrive even while you\'re offline; if not, the item comes back.',
-  'Sede de Batalha (Guerreiro) ficou bem mais fraca: rouba de 1% a 6% do dano, e cura no máximo 4% da vida por segundo.': 'Battle Thirst (Warrior) is much weaker: it steals 1% to 6% of damage and heals at most 4% of health per second.',
+  'Sede de Batalha (Guerreiro) ficou bem mais fraca: rouba de 1% a 6% do dano, e cura no máximo 4% da vida por segundo.':
+      'Battle Thirst (Warrior) is much weaker: it steals 1% to 6% of damage and heals at most 4% of health per second.',
   'Acampamentos novos: cada região tem o próprio jeito de construir, e cada um dos 21 lugares tem um marco só dele, como moinho, caldeirão, forja e torre de gelo.': 'New camps: each region has its own way of building, and each of the 21 places has its own landmark, like a mill, cauldron, forge or ice tower.',
-  'Mais vida nas vilas: fumaça nas chaminés, luzes, bandeiras, toldos, fogueiras e bichinhos andando.': 'More life in the villages: chimney smoke, lights, flags, awnings, campfires and little critters walking around.',
-  'A Vila do Elmo saiu: depois da trilha, você já chega ao acampamento de Campos Verdes. Quem estava na vila foi levado para lá.': 'Helm Village is gone: after the trail, you arrive right at the Green Fields camp. Anyone in the village was moved there.',
+  'Mais vida nas vilas: fumaça nas chaminés, luzes, bandeiras, toldos, fogueiras e bichinhos andando.':
+      'More life in the villages: chimney smoke, lights, flags, awnings, campfires and little critters walking around.',
+  'A Vila do Elmo saiu: depois da trilha, você já chega ao acampamento de Campos Verdes. Quem estava na vila foi levado para lá.':
+      'Helm Village is gone: after the trail, you arrive right at the Green Fields camp. Anyone in the village was moved there.',
   'Poções e comida custam o preço base em Campos Verdes.': 'Potions and food cost the base price in Green Fields.',
-  'A vida não sobe mais escondida enquanto o jogo carrega ao entrar pelo acampamento ou pela vila.': 'Health no longer rises unseen while the game loads when you enter through a camp or village.',
-  'Sair e entrar no jogo não enche mais a vida e a mana: elas voltam como estavam.': 'Leaving and rejoining no longer refills health and mana: they come back as they were.',
-  'Página do jogo com cara de jogo: tela no centro, moldura de madeira e paisagem noturna ao fundo.': 'A game page that looks like a game: centered screen, wooden frame and a night landscape behind.',
-  'Novo atributo: Defesa. Cada ponto reduz o dano recebido dos monstros. Use o botão de redistribuir pontos para colocar os que já gastou.': 'New attribute: Defense. Each point reduces damage taken from monsters. Use the reset button to move points you already spent.',
-  'Clique em outro jogador para ver o perfil: classe, nível, estatísticas, equipamento e poderes.': 'Click another player to see their profile: class, level, stats, gear and powers.',
+  'A vida não sobe mais escondida enquanto o jogo carrega ao entrar pelo acampamento ou pela vila.':
+      'Health no longer rises unseen while the game loads when you enter through a camp or village.',
+  'Sair e entrar no jogo não enche mais a vida e a mana: elas voltam como estavam.':
+      'Leaving and rejoining no longer refills health and mana: they come back as they were.',
+  'Página do jogo com cara de jogo: tela no centro, moldura de madeira e paisagem noturna ao fundo.':
+      'A game page that looks like a game: centered screen, wooden frame and a night landscape behind.',
+  'Novo atributo: Defesa. Cada ponto reduz o dano recebido dos monstros. Use o botão de redistribuir pontos para colocar os que já gastou.':
+      'New attribute: Defense. Each point reduces damage taken from monsters. Use the reset button to move points you already spent.',
+  'Clique em outro jogador para ver o perfil: classe, nível, estatísticas, equipamento e poderes.':
+      'Click another player to see their profile: class, level, stats, gear and powers.',
   'Trocas agora só valem entre jogadores que estão no mesmo lugar.': 'Trades now only work between players in the same place.',
   'Economia: monstros soltam 40% menos moedas e as missões pagam metade.': 'Economy: monsters drop 40% fewer coins and quests pay half.',
   'Kits 50% mais caros.': 'Sets cost 50% more.',
   'Poções e comida custam mais quanto mais longe da vila.': 'Potions and food cost more the farther you are from the village.',
   'Wiki do jogo: lugares, monstros, itens, kits, classes e poderes, com imagem e onde encontrar cada um. Abra pelo botão Wiki, ao lado de Tela cheia.': 'Game wiki: places, monsters, items, sets, classes and powers, with pictures and where to find each one. Open it with the Wiki button, next to Fullscreen.',
-  'Quando sair uma versão nova, o jogo avisa na hora, com o botão Atualizar. Seu progresso fica salvo.': 'When a new version comes out, the game tells you right away, with an Update button. Your progress stays saved.',
-  'Missões infinitas: enquanto você fica num lugar, novas missões vão aparecendo.': 'Endless quests: while you stay in a place, new quests keep appearing.',
-  'Tipos novos: caçada dupla, limpeza, moedas, chefe, mensageiro e "sem um arranhão".': 'New types: double hunt, cleanup, coins, boss, messenger and "not a scratch".',
-  'Dá para aceitar a missão direto no aviso, ou dispensar as que não quiser.': 'You can accept a quest right from the notice, or dismiss the ones you don\'t want.',
-  'As missões da lista antiga saíram: as que estavam ativas foram encerradas, e as já entregues seguem na sua contagem.': 'The old quest list is gone: active ones were closed, and those already turned in stay in your count.',
-  'Flecha Perfurante pelo teclado agora vai onde o mouse está, grudando no monstro sob a mira.': 'Piercing Arrow from the keyboard now goes where the mouse is, locking onto the monster under the aim.',
+  'Quando sair uma versão nova, o jogo avisa na hora, com o botão Atualizar. Seu progresso fica salvo.':
+      'When a new version comes out, the game tells you right away, with an Update button. Your progress stays saved.',
+  'Missões infinitas: enquanto você fica num lugar, novas missões vão aparecendo.':
+      'Endless quests: while you stay in a place, new quests keep appearing.',
+  'Tipos novos: caçada dupla, limpeza, moedas, chefe, mensageiro e "sem um arranhão".':
+      'New types: double hunt, cleanup, coins, boss, messenger and "not a scratch".',
+  'Dá para aceitar a missão direto no aviso, ou dispensar as que não quiser.':
+      'You can accept a quest right from the notice, or dismiss the ones you don\'t want.',
+  'As missões da lista antiga saíram: as que estavam ativas foram encerradas, e as já entregues seguem na sua contagem.':
+      'The old quest list is gone: active ones were closed, and those already turned in stay in your count.',
+  'Flecha Perfurante pelo teclado agora vai onde o mouse está, grudando no monstro sob a mira.':
+      'Piercing Arrow from the keyboard now goes where the mouse is, locking onto the monster under the aim.',
   'Monstros descem das plataformas para alcançar quem está mais abaixo.': 'Monsters drop off platforms to reach anyone below.',
-  'Movimento mais nítido: o personagem não treme mais contra o fundo ao andar, e os monstros andam sem engasgar.': 'Crisper movement: your character no longer jitters against the background, and monsters walk without stuttering.',
+  'Movimento mais nítido: o personagem não treme mais contra o fundo ao andar, e os monstros andam sem engasgar.':
+      'Crisper movement: your character no longer jitters against the background, and monsters walk without stuttering.',
   'Log de Atualização: toda versão nova aparece aqui quando você entra no jogo. Clique na versão, no canto da tela, para rever.': 'Update Log: every new version appears here when you enter the game. Click the version, in the corner of the screen, to see it again.',
-  'Missão cumprida agora avisa na lateral da tela, com o botão Receber recompensa.': 'A completed quest now shows a notice on the side of the screen, with a Claim reward button.',
+  'Missão cumprida agora avisa na lateral da tela, com o botão Receber recompensa.':
+      'A completed quest now shows a notice on the side of the screen, with a Claim reward button.',
   'As missões mostram a imagem do monstro e do item que você precisa.': 'Quests show a picture of the monster and item you need.',
-  'Amigo online também avisa na lateral, com atalho para a central de amigos.': 'Friends coming online also show a side notice, with a shortcut to the friends panel.',
+  'Amigo online também avisa na lateral, com atalho para a central de amigos.':
+      'Friends coming online also show a side notice, with a shortcut to the friends panel.',
   'Portais novos: arco de pedra com runas e um redemoinho de energia.': 'New portals: a stone arch with runes and a swirl of energy.',
-  'Monstros redesenhados para combinar com o nome: besouro, morcego, cogumelo, lobo, esqueleto, espírito, aranha e golem.': 'Monsters redrawn to match their names: beetle, bat, mushroom, wolf, skeleton, spirit, spider and golem.',
-  'Itens largados no chão, central de amigos e trocas com moedas entre jogadores.': 'Items dropped on the ground, a friends panel and trades with coins between players.',
-  'Músicas por região, sons de ambiente e volumes separados nas opções.': 'Music per region, ambient sounds and separate volumes in the options.',
-  'Trilha do Aprendiz para quem está começando, e conversas com os moradores na primeira visita.': 'Apprentice\'s Trail for beginners, and talks with villagers on your first visit.',
-  'Os lugares agora se chamam só pelo nome (Campos Verdes, Bosque Sereno...), sem numeração.': 'Places now go by name only (Green Fields, Serene Grove...), with no numbers.',
-  'Monstros sempre ofensivos: perseguem pelo chão todo, saltam e atacam quando você está por perto.': 'Monsters are always aggressive: they chase you across the ground, jump and attack when you are near.',
-  'O jogo fica mais difícil a cada lugar, com menos experiência, menos moedas e drops mais raros.': 'The game gets harder with each place, with less experience, fewer coins and rarer drops.',
+  'Monstros redesenhados para combinar com o nome: besouro, morcego, cogumelo, lobo, esqueleto, espírito, aranha e golem.':
+      'Monsters redrawn to match their names: beetle, bat, mushroom, wolf, skeleton, spirit, spider and golem.',
+  'Itens largados no chão, central de amigos e trocas com moedas entre jogadores.':
+      'Items dropped on the ground, a friends panel and trades with coins between players.',
+  'Músicas por região, sons de ambiente e volumes separados nas opções.':
+      'Music per region, ambient sounds and separate volumes in the options.',
+  'Trilha do Aprendiz para quem está começando, e conversas com os moradores na primeira visita.':
+      'Apprentice\'s Trail for beginners, and talks with villagers on your first visit.',
+  'Os lugares agora se chamam só pelo nome (Campos Verdes, Bosque Sereno...), sem numeração.':
+      'Places now go by name only (Green Fields, Serene Grove...), with no numbers.',
+  'Monstros sempre ofensivos: perseguem pelo chão todo, saltam e atacam quando você está por perto.':
+      'Monsters are always aggressive: they chase you across the ground, jump and attack when you are near.',
+  'O jogo fica mais difícil a cada lugar, com menos experiência, menos moedas e drops mais raros.':
+      'The game gets harder with each place, with less experience, fewer coins and rarer drops.',
   'Equipamentos bem mais caros, e materiais valem mais no mercado.': 'Gear costs much more, and materials are worth more at the market.',
   'Corrida mais lenta e esquiva com recarga maior.': 'Slower running and a longer dodge cooldown.',
   'Botões e janelas com um visual só, no estilo da tela de login.': 'Buttons and windows share one look, in the style of the login screen.',
-  'A habilidade da tecla K passou para a tecla C, e toda interação usa a tecla E.': 'The K key ability moved to C, and all interaction uses E.',
-  'Monstros não congelam mais quando um jogador minimiza ou troca de aba.': 'Monsters no longer freeze when a player minimizes or switches tabs.',
+  'A habilidade da tecla K passou para a tecla C, e toda interação usa a tecla E.':
+      'The K key ability moved to C, and all interaction uses E.',
+  'Monstros não congelam mais quando um jogador minimiza ou troca de aba.':
+      'Monsters no longer freeze when a player minimizes or switches tabs.',
   'O bestiário não abre e fecha mais sozinho.': 'The bestiary no longer opens and closes by itself.',
   'As teclas 1 e 2 funcionam nos campos de troca e das outras janelas.': 'Keys 1 and 2 work in the trade fields and other windows.',
-  'Monstro não para mais de atacar quem está na ponta da plataforma.': 'Monsters no longer stop attacking someone at the edge of a platform.',
-  'Entra no meio da briga. Combo de espada, Investida e um Grito de Guerra que aumenta o dano.': 'Dives into the fight. Sword combo, Charge and a War Cry that raises damage.',
-  'Briga de longe. As flechas fazem arco, miram pelo mouse e algumas atravessam a fila inteira.': 'Fights from afar. Arrows arc, aim with the mouse and some pierce the whole line.',
-  'Pouca vida, muito estrago. Bola de fogo, Lança de Gelo que deixa lento e um Meteoro do céu.': 'Little health, lots of damage. Fireball, an Ice Lance that slows and a Meteor from the sky.',
-  'Onde todo mundo começa. Gosmas, besouros e um moinho no alto da colina.': 'Where everyone starts. Slimes, beetles and a mill atop the hill.',
+  'Monstro não para mais de atacar quem está na ponta da plataforma.':
+      'Monsters no longer stop attacking someone at the edge of a platform.',
+  'Entra no meio da briga. Combo de espada, Investida e um Grito de Guerra que aumenta o dano.':
+      'Dives into the fight. Sword combo, Charge and a War Cry that raises damage.',
+  'Briga de longe. As flechas fazem arco, miram pelo mouse e algumas atravessam a fila inteira.':
+      'Fights from afar. Arrows arc, aim with the mouse and some pierce the whole line.',
+  'Pouca vida, muito estrago. Bola de fogo, Lança de Gelo que deixa lento e um Meteoro do céu.':
+      'Little health, lots of damage. Fireball, an Ice Lance that slows and a Meteor from the sky.',
+  'Onde todo mundo começa. Gosmas, besouros e um moinho no alto da colina.':
+      'Where everyone starts. Slimes, beetles and a mill atop the hill.',
   'Árvores altas, lobos, aranhas e o primeiro golem.': 'Tall trees, wolves, spiders and the first golem.',
   'Neblina, vaga-lumes e espíritos flutuando.': 'Fog, fireflies and floating spirits.',
   'Escuro, morcegos, esqueletos e um golem de cristal.': 'Darkness, bats, skeletons and a crystal golem.',
@@ -1118,7 +1203,8 @@ const Map<String, String> enDict = {
   'Pular para o conteúdo': 'Skip to content',
   'o mapa': 'the map',
   'o mural': 'the board',
-  'Um RPG de pancadaria em pixel, que roda direto no navegador. Sem instalar nada.': 'A pixel brawler RPG that runs right in your browser. Nothing to install.',
+  'Um RPG de pancadaria em pixel, que roda direto no navegador. Sem instalar nada.':
+      'A pixel brawler RPG that runs right in your browser. Nothing to install.',
   'Escolha seu elmo': 'Choose your helm',
   'O elmo é a classe. Cada personagem usa um só, e ele sobe de nível até o 100: a cada nível você distribui pontos em atributos e poderes. Os outros elmos ficam para outro personagem.': 'The helm is your class. Each character wears just one, and it levels up to 100: each level you spend points on attributes and powers. Other helms are for another character.',
   'A estrada': 'The road',
@@ -1126,11 +1212,13 @@ const Map<String, String> enDict = {
   'Mural da vila': 'Village board',
   'Procura-se ajuda': 'Help wanted',
   'Os monstros são os mesmos para todo mundo por perto. Se alguém derruba o bicho, ele cai para todos, e quem ajudou nos últimos segundos também ganha a experiência.': 'Monsters are the same for everyone nearby. If someone takes one down, it falls for all, and whoever helped in the last few seconds gets the experience too.',
-  'Enquanto você fica num lugar, novas missões vão aparecendo: caçar, coletar e desafios. É só abrir o botão Missões.': 'While you stay in a place, new quests keep appearing: hunting, gathering and challenges. Just open the Quests button.',
+  'Enquanto você fica num lugar, novas missões vão aparecendo: caçar, coletar e desafios. É só abrir o botão Missões.':
+      'While you stay in a place, new quests keep appearing: hunting, gathering and challenges. Just open the Quests button.',
   'Chegou mercadoria': 'New stock in',
   'Kits completos para as três classes, de 10 em 10 níveis: elmo, peitoral, shorts, bota e arma. Tudo aparece no seu herói. Vestindo o kit inteiro, mais dano e mais vida.': 'Full sets for all three classes, every 10 levels: helm, chest, shorts, boots and weapon. It all shows on your hero. Wear the whole set for more damage and health.',
   'Aviso': 'Notice',
-  'Quem desmaia perde 70% das moedas que carrega. O que está no banco fica guardado.': 'Anyone who faints loses 70% of the coins they carry. What is in the bank stays safe.',
+  'Quem desmaia perde 70% das moedas que carrega. O que está no banco fica guardado.':
+      'Anyone who faints loses 70% of the coins they carry. What is in the bank stays safe.',
   'Cuidado com o Golem': 'Beware the Golem',
   'Quando ele pula, a terra treme. Pule na hora em que ele cair.': 'When it jumps, the ground shakes. Jump just as it lands.',
   'Para quem chegou agora': 'For newcomers',
@@ -1144,8 +1232,10 @@ const Map<String, String> enDict = {
   'fala com quem está por perto': 'talks to those nearby',
   'Espaço': 'Space',
   '— o banqueiro': '— the banker',
-  'Elmolândia · arte e código originais, desenhados pelo próprio jogo · ': 'Elmolandia · original art and code, drawn by the game itself · ',
-  'Um RPG de ação 2D gratuito, feito em pixel art, que roda no navegador. Escolha seu elmo e atravesse 21 terras com outros aventureiros.': 'A free 2D action RPG in pixel art that runs in your browser. Choose your helm and cross 21 lands with other adventurers.',
+  'Elmolândia · arte e código originais, desenhados pelo próprio jogo · ':
+      'Elmolandia · original art and code, drawn by the game itself · ',
+  'Um RPG de ação 2D gratuito, feito em pixel art, que roda no navegador. Escolha seu elmo e atravesse 21 terras com outros aventureiros.':
+      'A free 2D action RPG in pixel art that runs in your browser. Choose your helm and cross 21 lands with other adventurers.',
   ' · 1 portal desde a trilha até o acampamento': ' · 1 portal from the trail to the camp',
   ' · {n} portais desde a trilha até o acampamento': ' · {n} portals from the trail to the camp',
   'Tudo o que existe no jogo e onde encontrar: {a} lugares, {b} monstros, {c} itens e {d} kits. Use a busca lá em cima, ou escolha uma seção.': 'Everything in the game and where to find it: {a} places, {b} monsters, {c} items and {d} sets. Use the search up top, or pick a section.',
@@ -1157,7 +1247,8 @@ const Map<String, String> enDict = {
   '{a} a {b}': '{a} to {b}',
   '{a} a {b} moedas': '{a} to {b} coins',
   '. Todos: busque por "{name}" nesta wiki.': '. All of them: search for "{name}" in this wiki.',
-  'A mochila tem {a} espaços e o cofre do banco, {b}. Itens podem ser largados no chão ou trocados com quem está no mesmo lugar.': 'The bag has {a} slots and the bank vault, {b}. Items can be dropped on the ground or traded with anyone in the same place.',
+  'A mochila tem {a} espaços e o cofre do banco, {b}. Itens podem ser largados no chão ou trocados com quem está no mesmo lugar.':
+      'The bag has {a} slots and the bank vault, {b}. Items can be dropped on the ground or traded with anyone in the same place.',
   '{cls} vestindo {name}': '{cls} wearing {name}',
   '{cls} · nível {a} · {b} moedas': '{cls} · level {a} · {b} coins',
   'Cada classe tem {n} kits de 5 peças. As peças ficam à venda com o ': 'Each class has {n} sets of 5 pieces. The pieces are sold by ',
@@ -1166,7 +1257,8 @@ const Map<String, String> enDict = {
   '{a} (+{b}/nível)': '{a} (+{b}/level)',
   'Ver os {n} kits': 'See the {n} sets',
   'a partir do nível {n}': 'from level {n}',
-  'Cuida do cofre: moedas e até {n} pilhas de itens guardadas não se perdem ao desmaiar.': 'Looks after the vault: coins and up to {n} stacks of items stored there are not lost when you faint.',
+  'Cuida do cofre: moedas e até {n} pilhas de itens guardadas não se perdem ao desmaiar.':
+      'Looks after the vault: coins and up to {n} stacks of items stored there are not lost when you faint.',
   'As missões não acabam. A primeira de um lugar aparece depois de {a} s por lá, e as seguintes a cada {b} minutos. Você guarda até {c} ofertas e faz até {d} missões ao mesmo tempo. Na Trilha do Aprendiz não surgem missões. Quando terminar, é só receber a recompensa no aviso da lateral.': 'Quests never run out. The first in a place appears after {a} s there, and the next every {b} minutes. You keep up to {c} offers and do up to {d} quests at once. No quests appear on the Apprentice\'s Trail. When done, just claim the reward on the side notice.',
   'Peça': 'Piece',
   'O que dá': 'Gives',
@@ -1198,7 +1290,8 @@ const Map<String, String> enDict = {
   'Resistente e bate forte.': 'Tough and hits hard.',
   'Voa, enxerga longe e bate forte, mas tem pouca vida.': 'Flies, sees far and hits hard, but has little health.',
   'Rápida e sempre atrás de você.': 'Fast and always after you.',
-  'Chefe: salta e faz o chão tremer ao cair. Pule na hora da queda para fugir da onda de choque.': 'Boss: it jumps and shakes the ground on landing. Jump as it falls to escape the shockwave.',
+  'Chefe: salta e faz o chão tremer ao cair. Pule na hora da queda para fugir da onda de choque.':
+      'Boss: it jumps and shakes the ground on landing. Jump as it falls to escape the shockwave.',
   'Wiki da Elmolândia': 'Elmolandia Wiki',
   'Primeiros passos': 'First steps',
   'Crie o personagem e escolha a classe.': 'Create your character and choose a class.',
@@ -1211,8 +1304,10 @@ const Map<String, String> enDict = {
   'missões': 'quests',
   ' e junte moedas para o primeiro ': ' and save coins for your first ',
   'kit': 'set',
-  'Guarde as moedas no banco antes de arriscar: ao desmaiar, você perde 70% do que leva.': 'Store coins in the bank before taking risks: when you faint, you lose 70% of what you carry.',
-  'Trilha do Aprendiz → portal → os lugares em sequência. Cada lugar tem ': 'Apprentice\'s Trail → portal → the places in order. Each place has ',
+  'Guarde as moedas no banco antes de arriscar: ao desmaiar, você perde 70% do que leva.':
+      'Store coins in the bank before taking risks: when you faint, you lose 70% of what you carry.',
+  'Trilha do Aprendiz → portal → os lugares em sequência. Cada lugar tem ':
+      'Apprentice\'s Trail → portal → the places in order. Each place has ',
   ' trechos ligados por portais: o do começo volta, o do fim avança. O primeiro trecho sempre tem um acampamento seguro, com a cara da região.': ' stretches linked by portals: the one at the start goes back, the one at the end goes forward. The first stretch always has a safe camp, in the style of the region.',
   'Chefes guardam a saída de ': 'Bosses guard the exit of ',
   ' e ': ' and ',
@@ -1222,7 +1317,8 @@ const Map<String, String> enDict = {
   'Como chegar': 'How to get there',
   'Monstros': 'Monsters',
   'Acampamento': 'Camp',
-  'Lugar seguro no primeiro trecho, com banco, mercado, açougue e missões.': 'A safe place on the first stretch, with a bank, market, butcher and quests.',
+  'Lugar seguro no primeiro trecho, com banco, mercado, açougue e missões.':
+      'A safe place on the first stretch, with a bank, market, butcher and quests.',
   'Lugares': 'Places',
   'A estrada, na ordem em que você passa por ela.': 'The road, in the order you travel it.',
   'Começo': 'Start',
@@ -1230,7 +1326,8 @@ const Map<String, String> enDict = {
   'Dano': 'Damage',
   'Onde encontrar': 'Where to find',
   'Solta': 'Drops',
-  'Todo monstro persegue quem chega perto, e desce de tábuas e beiras atrás de você. Dentro do acampamento, nenhum ataca.': 'Every monster chases anyone who comes close, and drops from planks and ledges after you. Inside the camp, none attack.',
+  'Todo monstro persegue quem chega perto, e desce de tábuas e beiras atrás de você. Dentro do acampamento, nenhum ataca.':
+      'Every monster chases anyone who comes close, and drops from planks and ledges after you. Inside the camp, none attack.',
   'Compra': 'Buy',
   'Venda': 'Sell',
   'Pilha': 'Stack',
@@ -1246,20 +1343,27 @@ const Map<String, String> enDict = {
   'Kits de equipamento': 'Gear sets',
   'Classes e poderes': 'Classes and powers',
   'Kits': 'Sets',
-  'Vende poções e as peças de kit daquele acampamento. Compra materiais e as peças da mochila; as que você veste nunca são vendidas.': 'Sells potions and that camp\'s set pieces. Buys materials and pieces from your bag; the ones you wear are never sold.',
+  'Vende poções e as peças de kit daquele acampamento. Compra materiais e as peças da mochila; as que você veste nunca são vendidas.':
+      'Sells potions and that camp\'s set pieces. Buys materials and pieces from your bag; the ones you wear are never sold.',
   'Vende comida, que recupera vida.': 'Sells food, which restores health.',
   'Mostra as missões. O botão Missões faz o mesmo em qualquer lugar.': 'Shows the quests. The Quests button does the same anywhere.',
-  'Cuida da banca dos jogadores no Mercadão: anuncie qualquer item da mochila, com seu preço e estoque, por 7 dias.': 'Runs the players\' stall at the Grand Market: list any item from your bag, with your price and stock, for 7 days.',
+  'Cuida da banca dos jogadores no Mercadão: anuncie qualquer item da mochila, com seu preço e estoque, por 7 dias.':
+      'Runs the players\' stall at the Grand Market: list any item from your bag, with your price and stock, for 7 days.',
   'Moradores': 'Villagers',
-  'Todos estão no acampamento de cada lugar. Chegue perto e aperte E. Na primeira conversa, eles contam a própria história.': 'They are all at the camp of each place. Get close and press E. In the first talk, they tell their own story.',
+  'Todos estão no acampamento de cada lugar. Chegue perto e aperte E. Na primeira conversa, eles contam a própria história.':
+      'They are all at the camp of each place. Get close and press E. In the first talk, they tell their own story.',
   'Todo acampamento': 'Every camp',
   'Derrote um número de monstros de uma espécie.': 'Defeat a number of monsters of one species.',
   'Derrote um número de monstros de duas espécies, em qualquer combinação.': 'Defeat a number of monsters of two species, in any mix.',
   'Derrote um número de monstros quaisquer do lugar.': 'Defeat a number of any monsters from the place.',
-  'Junte um material na mochila; ele é entregue ao receber a recompensa.': 'Gather a material in your bag; it is handed in when you claim the reward.',
-  'Derrote o chefe. Só nos lugares que têm um, e ajudar outro jogador também vale.': 'Defeat the boss. Only in places that have one, and helping another player counts too.',
-  'Recolha moedas dos monstros. As moedas são suas, e a guarda ainda paga um extra.': 'Collect coins from monsters. The coins are yours, and the guard pays extra.',
-  'Derrote monstros seguidos sem levar nenhum golpe; apanhar zera a contagem.': 'Defeat monsters in a row without taking a hit; getting hit resets the count.',
+  'Junte um material na mochila; ele é entregue ao receber a recompensa.':
+      'Gather a material in your bag; it is handed in when you claim the reward.',
+  'Derrote o chefe. Só nos lugares que têm um, e ajudar outro jogador também vale.':
+      'Defeat the boss. Only in places that have one, and helping another player counts too.',
+  'Recolha moedas dos monstros. As moedas são suas, e a guarda ainda paga um extra.':
+      'Collect coins from monsters. The coins are yours, and the guard pays extra.',
+  'Derrote monstros seguidos sem levar nenhum golpe; apanhar zera a contagem.':
+      'Defeat monsters in a row without taking a hit; getting hit resets the count.',
   'Chegue ao último trecho do lugar.': 'Reach the last stretch of the place.',
   'A e D (ou ← →)': 'A and D (or ← →)',
   'Andar. Dois toques rápidos para correr, gastando mana.': 'Walk. Two quick taps to run, using mana.',
@@ -1281,7 +1385,8 @@ const Map<String, String> enDict = {
   'Como jogar': 'How to play',
   'Teclas': 'Keys',
   'Ao desmaiar': 'When you faint',
-  'Você acorda no acampamento do lugar onde caiu e perde 70% das moedas que carrega. As do ': 'You wake up at the camp of the place where you fell and lose 70% of the coins you carry. Those in the ',
+  'Você acorda no acampamento do lugar onde caiu e perde 70% das moedas que carrega. As do ':
+      'You wake up at the camp of the place where you fell and lose 70% of the coins you carry. Those in the ',
   'banco': 'bank',
   ' ficam seguras.': ' stay safe.',
   'Com outros jogadores': 'With other players',
@@ -1305,7 +1410,8 @@ const Map<String, String> enDict = {
   'Quantidade inválida.': 'Invalid quantity.',
   'Esse anúncio é seu.': 'That listing is yours.',
   'Não há mais essa quantidade à venda.': 'That quantity isn\'t for sale anymore.',
-  '{name} comprou {n} unidade(s) sua(s) no Mercadão por {total} moedas.': '{name} bought {n} of your unit(s) at the Grand Market for {total} coins.',
+  '{name} comprou {n} unidade(s) sua(s) no Mercadão por {total} moedas.':
+      '{name} bought {n} of your unit(s) at the Grand Market for {total} coins.',
   'Chão cheio aqui: pegue alguns itens antes de largar mais.': 'The ground is full here: pick up some items before dropping more.',
   'Esse jogador não está online.': 'That player isn\'t online.',
   'Termine a troca atual antes.': 'Finish the current trade first.',
@@ -1353,16 +1459,23 @@ const Map<String, String> enDict = {
   'Erro no servidor.': 'Server error.',
   'mouse': 'mouse',
   'O jogo agora também está em inglês e espanhol: escolha o idioma na tela de entrada. Tudo muda junto, inclusive a wiki e a página inicial.': 'The game is now also in English and Spanish: choose the language on the entry screen. Everything changes together, including the wiki and the home page.',
-  'Quem usa o navegador em inglês ou espanhol já entra no próprio idioma na primeira visita.': 'If your browser is in English or Spanish, you already enter in your language on your first visit.',
-  'Andar novo: as pernas agora têm joelho e pé, com passada de verdade ao andar e correr. O corpo sobe e desce no ritmo dos passos.': 'New walk: legs now have knees and feet, with real strides when walking and running. The body rises and falls with each step.',
+  'Quem usa o navegador em inglês ou espanhol já entra no próprio idioma na primeira visita.':
+      'If your browser is in English or Spanish, you already enter in your language on your first visit.',
+  'Andar novo: as pernas agora têm joelho e pé, com passada de verdade ao andar e correr. O corpo sobe e desce no ritmo dos passos.':
+      'New walk: legs now have knees and feet, with real strides when walking and running. The body rises and falls with each step.',
   'Personagens mais detalhados: rosto com nariz e bochecha, orelha, gola e dobras na roupa, e pernas um pouco mais longas. O herói também pisca quando está parado.': 'More detailed characters: faces with nose and cheek, ears, collars and clothing folds, and slightly longer legs. Heroes also blink when standing still.',
-  'Pulo e queda com pose própria, de pernas encolhidas ou abertas.': 'Jumping and falling have their own poses, with tucked or spread legs.',
+  'Pulo e queda com pose própria, de pernas encolhidas ou abertas.':
+      'Jumping and falling have their own poses, with tucked or spread legs.',
   '★ {n} de atributo': '★ {n} attribute',
   '★ {n} de poder': '★ {n} power',
-  'Quadro do jogador novo: mostra o retrato do seu personagem como ele está vestido, com barras mais legíveis.': 'New player panel: it shows a portrait of your character as dressed, with easier-to-read bars.',
-  'Campos de digitar e barras de rolagem das janelas não travam nem voltam sozinhos: o que você digita fica lá enquanto a vida e a mana sobem.': 'Input fields and window scrollbars no longer freeze or jump back: what you type stays there while health and mana rise.',
-  'Agora todo mundo vê todo mundo lutar: ataques, poderes, flechas, magias e esquivas dos outros jogadores aparecem na sua tela, com som.': 'Now everyone sees everyone fight: other players\' attacks, powers, arrows, spells and dodges appear on your screen, with sound.',
-  'Agora dá para apoiar o jogo: o botão Faça uma doação abre o pagamento pela LivePix. A doação não dá vantagem dentro do jogo.': 'You can now support the game: the Make a donation button opens payment through LivePix. Donations give no in-game advantage.',
+  'Quadro do jogador novo: mostra o retrato do seu personagem como ele está vestido, com barras mais legíveis.':
+      'New player panel: it shows a portrait of your character as dressed, with easier-to-read bars.',
+  'Campos de digitar e barras de rolagem das janelas não travam nem voltam sozinhos: o que você digita fica lá enquanto a vida e a mana sobem.':
+      'Input fields and window scrollbars no longer freeze or jump back: what you type stays there while health and mana rise.',
+  'Agora todo mundo vê todo mundo lutar: ataques, poderes, flechas, magias e esquivas dos outros jogadores aparecem na sua tela, com som.':
+      'Now everyone sees everyone fight: other players\' attacks, powers, arrows, spells and dodges appear on your screen, with sound.',
+  'Agora dá para apoiar o jogo: o botão Faça uma doação abre o pagamento pela LivePix. A doação não dá vantagem dentro do jogo.':
+      'You can now support the game: the Make a donation button opens payment through LivePix. Donations give no in-game advantage.',
   'Faça uma doação': 'Make a donation',
   'Valor da doação em reais': 'Donation amount in Brazilian reais',
   'Continuar para o pagamento': 'Continue to payment',
@@ -1370,21 +1483,26 @@ const Map<String, String> enDict = {
   'Preparando o pagamento...': 'Preparing the payment...',
   'Elmolândia é um jogo gratuito e feito com carinho. Sua doação ajuda a manter o servidor no ar e o jogo crescendo. Ela não dá nenhuma vantagem dentro do jogo.': 'Elmolandia is a free game made with care. Your donation helps keep the server running and the game growing. It gives no in-game advantage.',
   'Outro valor (R\$)': 'Other amount (R\$)',
-  'O pagamento é feito na página da LivePix, em outra aba. Seu progresso continua salvo.': 'Payment happens on the LivePix page, in another tab. Your progress stays saved.',
+  'O pagamento é feito na página da LivePix, em outra aba. Seu progresso continua salvo.':
+      'Payment happens on the LivePix page, in another tab. Your progress stays saved.',
   'Obrigado por apoiar a Elmolândia!': 'Thank you for supporting Elmolandia!',
   'Doações indisponíveis agora.': 'Donations are unavailable right now.',
   'Valor inválido.': 'Invalid amount.',
   'Loja': 'Shop',
   'Teleporte': 'Teleport',
   'Teleporte permanente': 'Permanent teleport',
-  'Viaje na hora para o acampamento de qualquer lugar que você já explorou. Vale para sempre, em todos os personagens da conta.': 'Travel instantly to the camp of any place you have explored. Lasts forever, on every character of the account.',
+  'Viaje na hora para o acampamento de qualquer lugar que você já explorou. Vale para sempre, em todos os personagens da conta.':
+      'Travel instantly to the camp of any place you have explored. Lasts forever, on every character of the account.',
   'Comprar elmoneys': 'Buy elmoneys',
-  'O pagamento é feito na LivePix, em outra aba. Elmoneys ficam na sua conta e só valem dentro do jogo.': 'Payment happens on LivePix, in another tab. Elmoneys stay on your account and only work inside the game.',
-  'Pague na aba da LivePix. Os elmoneys aparecem aqui assim que o pagamento for confirmado.': 'Pay in the LivePix tab. Elmoneys appear here as soon as the payment is confirmed.',
+  'O pagamento é feito na LivePix, em outra aba. Elmoneys ficam na sua conta e só valem dentro do jogo.':
+      'Payment happens on LivePix, in another tab. Elmoneys stay on your account and only work inside the game.',
+  'Pague na aba da LivePix. Os elmoneys aparecem aqui assim que o pagamento for confirmado.':
+      'Pay in the LivePix tab. Elmoneys appear here as soon as the payment is confirmed.',
   'Você está aqui': 'You are here',
   'Vai para o acampamento': 'Goes to the camp',
   'Viajar': 'Travel',
-  'Obrigado! Volte para a aba do jogo: os elmoneys aparecem na Loja assim que o pagamento for confirmado.': 'Thank you! Go back to the game tab: elmoneys appear in the Shop as soon as the payment is confirmed.',
+  'Obrigado! Volte para a aba do jogo: os elmoneys aparecem na Loja assim que o pagamento for confirmado.':
+      'Thank you! Go back to the game tab: elmoneys appear in the Shop as soon as the payment is confirmed.',
   'Pacote inválido.': 'Invalid pack.',
   'Vantagem inválida.': 'Invalid perk.',
   'Elmoneys insuficientes.': 'Not enough elmoneys.',
@@ -1392,35 +1510,49 @@ const Map<String, String> enDict = {
   'Problema com uma compra? Fale com {email}': 'Problem with a purchase? Contact {email}',
   'Aceite as condições para comprar.': 'Accept the conditions to buy.',
   'Extras': 'Extras',
-  'Compre o Teleporte na Loja para viajar na hora aos lugares que você já explorou.': 'Buy Teleport in the Shop to travel instantly to places you have explored.',
+  'Compre o Teleporte na Loja para viajar na hora aos lugares que você já explorou.':
+      'Buy Teleport in the Shop to travel instantly to places you have explored.',
   'Você ainda não explorou nenhum lugar.': 'You haven\'t explored any place yet.',
   'Comprado: use na aba Extras': 'Purchased: use it in the Extras tab',
-  'Teleporte liberado para sempre! Use na aba Extras, na janela do personagem.': 'Teleport unlocked forever! Use it in the Extras tab of the character window.',
+  'Teleporte liberado para sempre! Use na aba Extras, na janela do personagem.':
+      'Teleport unlocked forever! Use it in the Extras tab of the character window.',
   'toque para seguir': 'tap to continue',
   'Loja de elmoneys: compre elmoneys pela LivePix e troque por vantagens permanentes. A primeira é o Teleporte, que leva na hora ao acampamento de qualquer lugar já explorado, pela nova aba Extras do personagem.': 'Elmoney Shop: buy elmoneys through LivePix and trade them for permanent perks. The first is Teleport, which takes you instantly to the camp of any explored place, through the new Extras tab of the character.',
   'No celular: o quadro do jogador não cobre mais os botões, a criação de personagem mostra o herói ao lado das opções, e as janelas cabem melhor na tela deitada.': 'On mobile: the player panel no longer covers the buttons, character creation shows the hero next to the options, and windows fit better in landscape.',
-  'No celular, Wiki e Faça uma doação ficam nas Opções, e as dicas de teclado viraram dicas de toque.': 'On mobile, Wiki and Make a donation are in Options, and keyboard hints became touch hints.',
+  'No celular, Wiki e Faça uma doação ficam nas Opções, e as dicas de teclado viraram dicas de toque.':
+      'On mobile, Wiki and Make a donation are in Options, and keyboard hints became touch hints.',
   'No celular: botões de poção mais visíveis, e em telas de 120 Hz o jogo roda a 60 quadros, o que esquenta menos o aparelho e evita que ele fique lento.': 'On mobile: potion buttons are easier to see, and on 120 Hz screens the game runs at 60 frames, which heats the phone less and keeps it from slowing down.',
-  'Menos lagadas na luta, principalmente no celular: os números de dano e os nomes dos poderes agora são reaproveitados em vez de criados a cada golpe.': 'Less stutter in combat, especially on mobile: damage numbers and power names are now reused instead of created on every hit.',
-  'No celular, as poções foram para baixo, ao lado da esquiva: não cobrem mais o nome do lugar nem as missões.': 'On mobile, the potions moved to the bottom, next to dodge: they no longer cover the place name or the quests.',
-  'O jogo agora se chama Elmolândia! Seu progresso, personagens e elmoneys continuam iguais.': 'The game is now called Elmolandia! Your progress, characters and elmoneys stay the same.',
+  'Menos lagadas na luta, principalmente no celular: os números de dano e os nomes dos poderes agora são reaproveitados em vez de criados a cada golpe.':
+      'Less stutter in combat, especially on mobile: damage numbers and power names are now reused instead of created on every hit.',
+  'No celular, as poções foram para baixo, ao lado da esquiva: não cobrem mais o nome do lugar nem as missões.':
+      'On mobile, the potions moved to the bottom, next to dodge: they no longer cover the place name or the quests.',
+  'O jogo agora se chama Elmolândia! Seu progresso, personagens e elmoneys continuam iguais.':
+      'The game is now called Elmolandia! Your progress, characters and elmoneys stay the same.',
   'Clique nos monstros ou no chão!': 'Click the monsters or the ground!',
   'Toque nos monstros ou no chão!': 'Tap the monsters or the ground!',
   'Monstros derrotados: {n}': 'Monsters defeated: {n}',
   'Página inicial nova: o trio de heróis viaja pelas 7 regiões lutando contra os monstros de cada lugar. Clique nos monstros para bater neles, ou no chão para derrubar um meteoro.': 'New home page: the hero trio travels through the 7 regions fighting each place\'s monsters. Click monsters to hit them, or the ground to drop a meteor.',
-  'A tela de entrada mostra a mesma jornada: as regiões vão mudando enquanto os heróis enfrentam monstros e chefes.': 'The sign-in screen shows the same journey: regions change while the heroes face monsters and bosses.',
+  'A tela de entrada mostra a mesma jornada: as regiões vão mudando enquanto os heróis enfrentam monstros e chefes.':
+      'The sign-in screen shows the same journey: regions change while the heroes face monsters and bosses.',
   'Músicas novas e animadas em todas as regiões, com teclado e saxofone: pop nos Campos, funk na Floresta, jazz no Pântano, tambores na Gruta e no Deserto, festa na Neve e rock no Vulcão.': 'New, upbeat music in every region, with keyboard and saxophone: pop in the Fields, funk in the Forest, jazz in the Swamp, drums in the Cave and Desert, a party in the Snow and rock in the Volcano.',
-  'Monstros mais naturais: percebem você (com um "!") antes de vir, aceleram e viram com calma, e cada um tem o próprio ritmo.': 'More natural monsters: they notice you (with a "!") before coming, speed up and turn more calmly, and each one has its own rhythm.',
-  'Os monstros agora preparam o golpe antes de atacar: dá para ver, desviar ou se afastar. Encostar neles andando não tira mais vida.': 'Monsters now wind up before attacking: you can see it, dodge or step away. Touching them while they walk no longer hurts.',
-  'Morcegos e espíritos rondam você e dão rasantes, em vez de seguir cada passo seu.': 'Bats and spirits circle you and swoop in, instead of following your every step.',
-  'Os números de pontos livres nas abas Atributos e Poderes não ficam mais cortados.': 'The free point numbers on the Attributes and Powers tabs are no longer cut off.',
-  'O título e o botão de fechar (X) de todas as janelas ficam presos no alto, mesmo rolando o conteúdo.': 'The title and close button (X) of every window stay fixed at the top, even while scrolling.',
+  'Monstros mais naturais: percebem você (com um "!") antes de vir, aceleram e viram com calma, e cada um tem o próprio ritmo.':
+      'More natural monsters: they notice you (with a "!") before coming, speed up and turn more calmly, and each one has its own rhythm.',
+  'Os monstros agora preparam o golpe antes de atacar: dá para ver, desviar ou se afastar. Encostar neles andando não tira mais vida.':
+      'Monsters now wind up before attacking: you can see it, dodge or step away. Touching them while they walk no longer hurts.',
+  'Morcegos e espíritos rondam você e dão rasantes, em vez de seguir cada passo seu.':
+      'Bats and spirits circle you and swoop in, instead of following your every step.',
+  'Os números de pontos livres nas abas Atributos e Poderes não ficam mais cortados.':
+      'The free point numbers on the Attributes and Powers tabs are no longer cut off.',
+  'O título e o botão de fechar (X) de todas as janelas ficam presos no alto, mesmo rolando o conteúdo.':
+      'The title and close button (X) of every window stay fixed at the top, even while scrolling.',
   'Entendi': 'Got it',
   'Como jogar:': 'How to play:',
   'O botão Ajuda saiu de dentro do jogo e foi para o lado do Wiki (no celular, nas Opções), abrindo uma janela com os controles. O botão Chat saiu da barra: o chat continua no Enter.': 'The Help button moved out of the game, next to Wiki (on mobile, in Options), and opens a window with the controls. The Chat button left the bar: chat is still on Enter.',
-  'Os números de pontos livres nas abas do personagem aparecem inteiros, sem ficarem espremidos.': 'The free point numbers on the character tabs are shown whole, no longer squeezed.',
+  'Os números de pontos livres nas abas do personagem aparecem inteiros, sem ficarem espremidos.':
+      'The free point numbers on the character tabs are shown whole, no longer squeezed.',
   'Lança de gelo com {a} do ataque que estilhaça ao bater: monstros num raio de {d}px levam {e} do dano e ficam 60% mais lentos por {b}. Recarga {c}.': 'Ice lance with {a} of attack that shatters on impact: monsters within {d}px take {e} of the damage and are slowed by 60% for {b}. Cooldown {c}.',
-  'Lança de Gelo do mago mais forte: mais dano e, ao bater, ela estilhaça e deixa lentos (e feridos) todos os monstros em volta.': 'The mage\'s Ice Lance is stronger: more damage, and on impact it shatters, slowing (and hurting) every monster around.',
+  'Lança de Gelo do mago mais forte: mais dano e, ao bater, ela estilhaça e deixa lentos (e feridos) todos os monstros em volta.':
+      'The mage\'s Ice Lance is stronger: more damage, and on impact it shatters, slowing (and hurting) every monster around.',
   'Corrigido: depois da nova IA, quem ataca corpo a corpo (como o guerreiro) quase não levava dano. Agora o monstro que já começou o bote aguenta o golpe e ataca, e apanhar sem parar não o deixa mais tonto o tempo todo.': 'Fixed: after the new AI, melee heroes (like the warrior) barely took damage. Now a monster that has started its lunge takes the hit and attacks anyway, and being hit nonstop no longer keeps it stunned all the time.',
   'Seu saldo': 'Your balance',
   'elmoneys': 'elmoneys',
@@ -1430,4 +1562,146 @@ const Map<String, String> enDict = {
   'Paga o teleporte': 'Pays for teleport',
   'Marque a caixa acima para liberar a compra.': 'Tick the box above to unlock buying.',
   'A Loja ficou com cara de loja de jogo: a moeda de elmoney ganhou desenho próprio (também no quadro do jogador), o saldo aparece em destaque, o Teleporte tem um cartão especial e os pacotes viraram cartas com pilhas de moedas.': 'The Shop now looks like a real game store: the elmoney coin has its own art (also on the player panel), the balance is highlighted, Teleport has a special card and the packs became cards with coin piles.',
+  // telas do app
+  'Forjando capacetes...': 'Forging helmets...',
+  'Afiando espadas...': 'Sharpening swords...',
+  'Plantando as árvores da vila...': 'Planting the village trees...',
+  'Acordando os monstros...': 'Waking the monsters...',
+  'Acendendo os portais...': 'Lighting the portals...',
+  'Elmos Lendários': 'Legendary Helms',
+  'verificando quem está online': 'checking who is online',
+  'informe o endereço do servidor para jogar online': 'enter the server address to play online',
+  'servidor indisponível no momento': 'server unavailable right now',
+  'jogadores online. Seja o primeiro!': 'players online. Be the first!',
+  'jogador online agora': 'player online now',
+  'jogadores online agora': 'players online now',
+  'Informe o endereço do servidor (ou jogue offline).': 'Enter the server address (or play offline).',
+  'Cada capacete, um herói diferente.': 'Every helmet, a different hero.',
+  '• 21 fases e 5 chefes\n• 3 classes e 15 poderes\n• Multijogador com chat\n• Modo offline salvo no aparelho':
+      '• 21 stages and 5 bosses\n• 3 classes and 15 powers\n• Multiplayer with chat\n• Offline mode saved on the device',
+  'Criar conta': 'Create account',
+  'Servidor': 'Server',
+  'meusite.com ou 192.168.0.10:3001': 'mysite.com or 192.168.0.10:3001',
+  '3 a 20 caracteres: letras, números ou _': '3 to 20 characters: letters, numbers or _',
+  'Mínimo de 6 caracteres.': 'At least 6 characters.',
+  'Jogar offline (salva no aparelho)': 'Play offline (saved on the device)',
+  'Modo offline': 'Offline mode',
+  'Olá, {username}!': 'Hi, {username}!',
+  'Seus heróis ficam salvos neste aparelho.': 'Your heroes are saved on this device.',
+  '+{v} dano': '+{v} damage',
+  '−{v} dano recebido': '−{v} damage taken',
+  '{v} roubo de vida': '{v} life steal',
+  '+{v} crítico': '+{v} critical',
+  '+{v} velocidade': '+{v} speed',
+  '+{v} regen. de mana': '+{v} mana regen.',
+  '−{v} custo': '−{v} cost',
+  '+{v}px explosão': '+{v}px blast',
+  'pontos livres': 'free points',
+  'Redistribuir (● {cost})': 'Reset (● {cost})',
+  'Devolver todos os pontos de {kind} por {cost} moedas?': 'Refund all {kind} points for {cost} coins?',
+  'Você precisa de {cost} moedas.': 'You need {cost} coins.',
+  '{v} px/s · correndo {v2}': '{v} px/s · running {v2}',
+  'ataques +{v} · crítico {v2}': 'attacks +{v} · critical {v2}',
+  'dano +{v}': 'damage +{v}',
+  'dano recebido {v}': 'damage taken {v}',
+  '{pointsPerLevel} por nível': '{pointsPerLevel} per level',
+  'Ataque {attack}': 'Attack {attack}',
+  'Dano recebido {v}': 'Damage taken {v}',
+  'Crítico {v}': 'Critical {v}',
+  'Botão {name}': 'Button {name}',
+  'Aprender · {cost} pt': 'Learn · {cost} pt',
+  '{name}: nível {v}.': '{name}: level {v}.',
+  ' fases visitadas': ' stages visited',
+  'Fase {phase} · {v}': 'Stage {phase} · {v}',
+  'Nv {v}–{v2} · {seen}/{length} espécies': 'Lv {v}–{v2} · {seen}/{length} species',
+  'Solta: {v}': 'Drops: {v}',
+  'Toque num slot para vestir ou tirar uma peça.': 'Tap a slot to wear or remove a piece.',
+  'Nenhuma peça para este slot na mochila. Compre no mercadinho das fases.':
+      'No piece for this slot in the backpack. Buy one at the stage markets.',
+  'Kit completo ({v}): +{v2}% de dano e +{v3}% de vida': 'Full kit ({v}): +{v2}% damage and +{v3}% health',
+  'Vista as 5 peças do mesmo kit: +{v}% de dano e +{v2}% de vida.': 'Wear all 5 pieces of the same kit: +{v}% damage and +{v2}% health.',
+  'Kits do {v}': '{v} kits',
+  'Cada peça é vendida no mercadinho do acampamento de uma fase (toque para ver qual).':
+      'Each piece is sold at the camp market of one stage (tap to see which).',
+  '{name} ({v})\nFase {phase} · {price} moedas\n{v2}': '{name} ({v})\nStage {phase} · {price} coins\n{v2}',
+  '{v} no atalho {v2}.': '{v} on shortcut {v2}.',
+  'Toque num item para ver os detalhes. Use "Mover" e toque em outro slot para mover ou juntar pilhas.':
+      'Tap an item to see its details. Use "Move" and tap another slot to move or merge stacks.',
+  'O mercador paga ● {sell} cada.': 'The merchant pays ● {sell} each.',
+  'Atalho {v}': 'Shortcut {v}',
+  '{name} no atalho {v}.': '{name} on shortcut {v}.',
+  'Toque no destino…': 'Tap the destination…',
+  'Mover': 'Move',
+  'Jogar fora {qty}× {name}?': 'Throw away {qty}× {name}?',
+  'Atalhos (escolha um consumível e toque):': 'Shortcuts (pick a consumable and tap):',
+  '● {gold} · {used}/{bagSize} slots': '● {gold} · {used}/{bagSize} slots',
+  '{name}  [em uso]': '{name}  [in use]',
+  '{name}  — {price} moedas': '{name}  — {price} coins',
+  '{description} Nv {v}. Poder K: {v2}.': '{description} Lv {v}. K power: {v2}.',
+  'Escolha o {name} na tela de personagens, no próximo login.': 'Pick the {name} on the character screen at your next login.',
+  'Novo capacete: {name}! Escolha essa classe na tela de personagens no próximo login.':
+      'New helmet: {name}! Pick this class on the character screen at your next login.',
+  'Comprado: {name}. Use no próximo login.': 'Bought: {name}. Use it at your next login.',
+  'Comprou {name}! Vista no Equipamento.': 'Bought {name}! Wear it in Equipment.',
+  'Comprou {name}. Dá para vestir no nível {level}.': 'Bought {name}. You can wear it at level {level}.',
+  'Vender equipamentos da mochila  — ● {v}': 'Sell gear from the backpack  — ● {v}',
+  'Tem certeza? Toque de novo em 3 segundos para vender.': 'Are you sure? Tap again within 3 seconds to sell.',
+  'Vendeu as peças por {value} moedas.': 'Sold the pieces for {value} coins.',
+  '{name}  — {price} moedas  (tem {v})': '{name}  — {price} coins  (you have {v})',
+  'Vender materiais  — ● {v}': 'Sell materials  — ● {v}',
+  'Vendeu tudo por {value} moedas.': 'Sold everything for {value} coins.',
+  'Seu Joaquim, o açougueiro': 'Old Joaquim, the butcher',
+  '"Um bom capacete muda tudo, aventureiro!"': '"A good helmet changes everything, adventurer!"',
+  'Toque para comprar ou vender.': 'Tap to buy or sell.',
+  'Depositou ● {done}.': 'Deposited ● {done}.',
+  'Sacou ● {done}.': 'Withdrew ● {done}.',
+  'Pegou': 'Took',
+  'Na mochila  ● {gold}': 'In the backpack  ● {gold}',
+  'No cofre  ● {bankGold}': 'In the vault  ● {bankGold}',
+  'Mochila ({usedBag}/{length})': 'Backpack ({usedBag}/{length})',
+  'Cofre ({usedBank}/{bankSize})': 'Vault ({usedBank}/{bankSize})',
+  'Toque num item para passar a pilha para o outro lado.': 'Tap an item to move the stack to the other side.',
+  'Mensagem para quem está nesta fase': 'Message to everyone in this stage',
+  'Enviar': 'Send',
+  // telas do app
+  '1 jogador aqui': '1 player here',
+  '3 a 14 letras ou números, sem espaços. Precisa ser único.': '3 to 14 letters or numbers, no spaces. Must be unique.',
+  'Aleatório': 'Random',
+  'Amigos e trocas precisam do servidor: entre com uma conta online.':
+      'Friends and trades need the server: sign in with an online account.',
+  'Aparência': 'Appearance',
+  'Atualização': 'Update',
+  'Chat': 'Chat',
+  'Chat indisponível: multijogador desconectado.': 'Chat unavailable: multiplayer disconnected.',
+  'Classe inicial': 'Starting class',
+  'Criar herói': 'Create hero',
+  'Disponível só jogando online.': 'Only available when playing online.',
+  'Entrar no Mercadão': 'Enter the Grand Market',
+  'Erro no multijogador.': 'Multiplayer error.',
+  'Habilidade: {name}': 'Skill: {name}',
+  'Modo offline: progresso salvo no celular': 'Offline mode: progress saved on the phone',
+  'Na tela': 'On screen',
+  'Novo herói': 'New hero',
+  'Não foi possível sair agora. Tente de novo.': 'Couldn\'t leave right now. Try again.',
+  'Os outros capacetes podem ser comprados na vila depois.': 'The other helmets can be bought in the village later.',
+  'Para trocar o idioma, o jogo volta ao login. Seu progresso fica salvo.':
+      'To change the language, the game returns to the login. Your progress is saved.',
+  'Saiu uma versão nova do jogo. Atualize o aplicativo para continuar jogando online.':
+      'A new version of the game is out. Update the app to keep playing online.',
+  'Salvando...': 'Saving...',
+  'Sem conexão: salvo só neste celular': 'No connection: saved only on this phone',
+  'Servidor indisponível. Confira o endereço do servidor ou jogue no modo offline.':
+      'Server unavailable. Check the server address or play in offline mode.',
+  'Teclado': 'Keyboard',
+  'Toque nos itens da mochila para oferecer.': 'Tap backpack items to offer them.',
+  'Usar portal': 'Use portal',
+  'Voltar para {place}': 'Back to {place}',
+  'ajuda': 'help',
+  '{n} atributo': '{n} attribute',
+  '{n} jogadores aqui': '{n} players here',
+  '{n} poder': '{n} power',
+  '🎵 Desligar a música': '🎵 Turn music off',
+  '🎵 Ligar a música': '🎵 Turn music on',
+  '🔇 Ligar os sons': '🔇 Turn sounds on',
+  '🔇 Silenciar tudo': '🔇 Mute everything',
 };
