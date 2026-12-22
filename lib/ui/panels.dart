@@ -11,53 +11,8 @@ import '../core/phases.dart';
 import '../core/powers.dart';
 import '../core/state.dart';
 import '../game/world.dart';
+import '../i18n/i18n.dart';
 import 'theme.dart';
-
-/// Moldura comum dos painéis: centralizada e do tamanho da tela.
-class _Frame extends StatelessWidget {
-  final double maxWidth;
-  final Widget child;
-  const _Frame({required this.child, this.maxWidth = 920});
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final pad = MediaQuery.paddingOf(context);
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(8 + pad.left, 8, 8 + pad.right, 8),
-        child: SizedBox(
-          width: math.min(maxWidth, size.width - 16 - pad.horizontal),
-          height: size.height - 16,
-          child: WoodPanel(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            child: Material(color: Colors.transparent, child: DefaultTextStyle.merge(style: const TextStyle(color: Palette.text, fontSize: 13), child: child)),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Toast extends StatelessWidget {
-  final String text;
-  final Color color;
-  const _Toast(this.text, {this.color = Palette.ok});
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 20,
-        child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontSize: 13)),
-      );
-}
-
-Widget _box({required Widget child, Color? color, Color? border, EdgeInsets padding = const EdgeInsets.all(8)}) => Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? Palette.wood2,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: border ?? Palette.wood3, width: 2),
-      ),
-      child: child,
-    );
 
 // ======================================================================
 // Painel do personagem
@@ -91,7 +46,10 @@ List<String> shortStats(Stats s) {
 class CharacterPanel extends StatefulWidget {
   final PanelTab initial;
   final VoidCallback onClose;
-  const CharacterPanel({super.key, required this.initial, required this.onClose});
+
+  /// Online: larga a pilha no chão para outro jogador pegar.
+  final void Function(int index)? onDrop;
+  const CharacterPanel({super.key, required this.initial, required this.onClose, this.onDrop});
   @override
   State<CharacterPanel> createState() => _CharacterPanelState();
 }
@@ -143,13 +101,13 @@ class _CharacterPanelState extends State<CharacterPanel> {
           PanelTab.inventario => _inventory(),
           PanelTab.bestiario => _bestiary(),
         };
-        return _Frame(
+        return GameFrame(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             PanelTop(
               onClose: widget.onClose,
               title: Text.rich(TextSpan(text: state.character.name, children: [
                 TextSpan(
-                    text: '  ${classLabel[state.data.current]} · Nv ${state.level}',
+                    text: '  ${classLabel(state.data.current)} · Nv ${state.level}',
                     style: const TextStyle(fontSize: 13, color: Palette.muted, fontWeight: FontWeight.normal)),
               ])),
             ),
@@ -163,7 +121,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
             ]),
             const SizedBox(height: 8),
             Expanded(child: body),
-            _Toast(_toast),
+            PanelNote(_toast),
           ]),
         );
       },
@@ -211,6 +169,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
           AttrId.velocidade => '${state.moveSpeed.round()} px/s · correndo ${state.runSpeed.round()}',
           AttrId.agilidade => 'ataques +${pct(1 / state.attackCooldownMult - 1)} · crítico ${pct(state.critChance)}',
           AttrId.forca => 'dano +${pct(state.damageMult - 1)}',
+          AttrId.defesa => 'dano recebido ${pct(state.damageTakenMult)}',
         };
     const icons = {
       AttrId.vida: Icons.favorite,
@@ -219,6 +178,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
       AttrId.velocidade: Icons.directions_run,
       AttrId.agilidade: Icons.bolt,
       AttrId.forca: Icons.fitness_center,
+      AttrId.defesa: Icons.shield,
     };
     return ListView(children: [
       _pointsBar(free, '$pointsPerLevel por nível'),
@@ -228,7 +188,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
           for (final a in attributes)
             SizedBox(
               width: w,
-              child: _box(
+              child: boxed(
                 child: Row(children: [
                   Icon(icons[a.id], color: Palette.border, size: 22),
                   const SizedBox(width: 8),
@@ -283,7 +243,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
     final cost = state.powerNextCost(p.id);
     final maxed = level >= p.maxLevel;
     final c = hexColor(p.color);
-    return _box(
+    return boxed(
       border: level > 0 ? c : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -390,7 +350,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
                     final m = monsters[id]!;
                     final n = kills[id] ?? 0;
                     final known = n > 0;
-                    return _box(
+                    return boxed(
                       border: m.boss ? const Color(0xffb8433a) : null,
                       child: Row(children: [
                         SizedBox(
@@ -439,7 +399,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
     final details = slot == null
         ? const Hint('Toque num slot para vestir ou tirar uma peça.')
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(slotLabel[slot]!, style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold)),
+            Text(slotLabel(slot), style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold)),
             if (worn != null) ...[
               Text('${gear[worn]!.name} · ${gear[worn]!.kit}'),
               Hint(describeStats(gear[worn]!.stats)),
@@ -484,7 +444,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: GestureDetector(
                   onTap: () => setState(() => _gearSlot = s),
-                  child: _box(
+                  child: boxed(
                     padding: const EdgeInsets.all(4),
                     border: _gearSlot == s ? Palette.gold : null,
                     child: Row(children: [
@@ -492,7 +452,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Hint(slotLabel[s]!, size: 10),
+                          Hint(slotLabel(s), size: 10),
                           Text(equipped[s] != null ? gear[equipped[s]]!.name : 'Nada vestido',
                               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                         ]),
@@ -504,7 +464,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
           ]),
         ),
         const SizedBox(width: 8),
-        Expanded(child: _box(color: const Color(0x33000000), child: details)),
+        Expanded(child: boxed(color: const Color(0x33000000), child: details)),
       ]),
       const SizedBox(height: 8),
       Text(describeStats(state.gearStats).isEmpty ? 'Sem bônus de equipamento.' : describeStats(state.gearStats)),
@@ -515,13 +475,13 @@ class _CharacterPanelState extends State<CharacterPanel> {
         style: TextStyle(color: kit > 0 ? Palette.ok : Palette.muted, fontSize: 12),
       ),
       const SizedBox(height: 8),
-      Text('Kits do ${classLabel[helmet]}', style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold, fontSize: 15)),
+      Text('Kits do ${classLabel(helmet)}', style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.gold, fontSize: 15)),
       const Hint('Cada peça é vendida no mercadinho do acampamento de uma fase (toque para ver qual).'),
       const SizedBox(height: 4),
       for (var t = 0; t < kits[helmet]!.length; t++)
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: _box(
+          child: boxed(
             padding: const EdgeInsets.all(6),
             child: Row(children: [
               SizedBox(
@@ -542,7 +502,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
                       final g = gear[id]!;
                       final has = state.ownsGear(id);
                       return Tooltip(
-                        message: '${g.name} (${slotLabel[s]})\nFase ${g.phase} · ${g.price} moedas\n${describeStats(g.stats)}',
+                        message: '${g.name} (${slotLabel(s)})\nFase ${g.phase} · ${g.price} moedas\n${describeStats(g.stats)}',
                         triggerMode: TooltipTriggerMode.tap,
                         child: Container(
                           decoration: BoxDecoration(
@@ -681,6 +641,11 @@ class _CharacterPanelState extends State<CharacterPanel> {
                       _say('${def.name} no atalho ${i + 1}.');
                     }),
                 WoodButton(_moving ? 'Toque no destino…' : 'Mover', fontSize: 12, selected: _moving, onPressed: () => setState(() => _moving = !_moving)),
+                if (widget.onDrop != null)
+                  WoodButton(t('Largar no chão'), fontSize: 12, onPressed: () {
+                    setState(() => _selected = null);
+                    widget.onDrop!(index);
+                  }),
                 WoodButton('Descartar', kind: BtnKind.danger, fontSize: 12, onPressed: () async {
                   if (!await confirmDialog(context, 'Jogar fora ${sel.qty}× ${def.name}?', ok: 'Descartar')) return;
                   setState(() => _selected = null);
@@ -710,7 +675,7 @@ class _CharacterPanelState extends State<CharacterPanel> {
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(flex: 2, child: SingleChildScrollView(child: _box(color: const Color(0x33000000), child: details))),
+          Expanded(flex: 2, child: SingleChildScrollView(child: boxed(color: const Color(0x33000000), child: details))),
         ]),
       ),
     ]);
@@ -790,7 +755,7 @@ class _ShopPanelState extends State<ShopPanel> {
   _Entry _gear(GearDef g) => _Entry(
         icon: 'item_${g.id}',
         label: () => '${g.name}  — ${g.price} moedas${state.ownsGear(g.id) ? '  (já tem)' : ''}',
-        detail: () => '${slotLabel[g.slot]} · Nv ${g.level}${state.level < g.level ? '  ·  você é Nv ${state.level}' : ''} · ${describeStats(g.stats)}',
+        detail: () => '${slotLabel(g.slot)} · Nv ${g.level}${state.level < g.level ? '  ·  você é Nv ${state.level}' : ''} · ${describeStats(g.stats)}',
         action: () {
           if (state.data.gold < g.price) return _say('Moedas insuficientes.', _bad);
           if (state.roomFor(g.id) <= 0) return _say('Inventário cheio.', _bad);
@@ -874,7 +839,7 @@ class _ShopPanelState extends State<ShopPanel> {
     final acougue = widget.vendor == ShopVendor.acougue;
     return ListenableBuilder(
       listenable: state,
-      builder: (context, _) => _Frame(
+      builder: (context, _) => GameFrame(
         maxWidth: 640,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
@@ -927,7 +892,7 @@ class _ShopPanelState extends State<ShopPanel> {
             ),
           ),
           const SizedBox(height: 6),
-          _Toast(_feedback, color: _color),
+          PanelNote(_feedback, color: _color),
           const Hint('Toque para comprar ou vender.', size: 11, align: TextAlign.center, color: Color(0xff8f8270)),
         ]),
       ),
@@ -1000,7 +965,7 @@ class _BankPanelState extends State<BankPanel> {
       builder: (context, _) {
         final usedBank = state.data.bankItems.where((s) => s != null).length;
         final usedBag = state.data.inventory.where((s) => s != null).length;
-        return _Frame(
+        return GameFrame(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             PanelTop(title: const Text('Banco do Elmo · Dona Aurélia'), onClose: widget.onClose),
             const Hint('"Aqui suas moedas e itens ficam seguros, mesmo se você desmaiar lá fora."'),
@@ -1008,8 +973,8 @@ class _BankPanelState extends State<BankPanel> {
             Expanded(
               child: ListView(children: [
                 Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  _box(child: Text('Na mochila  ● ${state.data.gold}', style: const TextStyle(color: Palette.gold, fontWeight: FontWeight.bold))),
-                  _box(child: Text('No cofre  ● ${state.data.bankGold}', style: const TextStyle(color: Palette.gold, fontWeight: FontWeight.bold))),
+                  boxed(child: Text('Na mochila  ● ${state.data.gold}', style: const TextStyle(color: Palette.gold, fontWeight: FontWeight.bold))),
+                  boxed(child: Text('No cofre  ● ${state.data.bankGold}', style: const TextStyle(color: Palette.gold, fontWeight: FontWeight.bold))),
                   SizedBox(
                     width: 110,
                     child: TextField(
@@ -1049,7 +1014,7 @@ class _BankPanelState extends State<BankPanel> {
                 const Hint('Toque num item para passar a pilha para o outro lado.'),
               ]),
             ),
-            _Toast(_toast),
+            PanelNote(_toast),
           ]),
         );
       },
@@ -1068,7 +1033,7 @@ class PortalPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Frame(
+    return GameFrame(
       maxWidth: 720,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         PanelTop(title: const Text('Portal das Fases'), onClose: onClose),

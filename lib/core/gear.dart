@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../i18n/i18n.dart';
 import 'config.dart';
 
 // Equipamentos: cada classe tem 10 kits (Nv 10, 20 ... 100) com 5 peças.
@@ -10,7 +11,7 @@ enum GearSlot { arma, elmo, peitoral, shorts, bota }
 const List<GearSlot> gearSlots = GearSlot.values;
 const int gearTiers = 10;
 
-const Map<GearSlot, String> slotLabel = {
+const Map<GearSlot, String> _slotLabel = {
   GearSlot.arma: 'Arma',
   GearSlot.elmo: 'Elmo',
   GearSlot.peitoral: 'Peitoral',
@@ -18,14 +19,19 @@ const Map<GearSlot, String> slotLabel = {
   GearSlot.bota: 'Botas',
 };
 
+String slotLabel(GearSlot s) => t(_slotLabel[s]!);
+
 class Kit {
-  final String name;
-  final String lore;
-  final List<String> parts;
+  final String _name;
+  final String _lore;
+  final List<String> _parts;
+  String get name => t(_name);
+  String get lore => t(_lore);
+  List<String> get parts => _parts.map(t).toList();
 
   /// Cores do ícone: principal, brilho e detalhe.
   final List<int> colors;
-  const Kit(this.name, this.lore, this.parts, this.colors);
+  const Kit(this._name, this._lore, this._parts, this.colors);
 }
 
 const Map<HelmetId, List<Kit>> kits = {
@@ -116,20 +122,18 @@ class GearDef {
   final HelmetId helmet;
   final int tier;
   final GearSlot slot;
-  final String name;
-  final String kit;
   final int level;
   final int phase;
   final int price;
   final int sell;
   final GearStats stats;
+  String get name => kits[helmet]![tier - 1].parts[slot.index];
+  String get kit => kits[helmet]![tier - 1].name;
   const GearDef({
     required this.id,
     required this.helmet,
     required this.tier,
     required this.slot,
-    required this.name,
-    required this.kit,
     required this.level,
     required this.phase,
     required this.price,
@@ -195,14 +199,13 @@ Map<String, GearDef> _buildGear() {
       final tier = i + 1;
       for (final slot in gearSlots) {
         final id = gearId(helmet, tier, slot);
-        final price = jsRound(30 * math.pow(tier, 2.2) * _priceMult[slot]!) * 2;
+        // caro de propósito: cada kit pede bastante farm
+        final price = jsRound(45 * math.pow(tier, 2.2) * _priceMult[slot]!) * 10;
         out[id] = GearDef(
           id: id,
           helmet: helmet,
           tier: tier,
           slot: slot,
-          name: list[i].parts[slot.index],
-          kit: list[i].name,
           level: tier * 10,
           phase: gearPhase(tier, slot),
           price: price,
@@ -226,12 +229,12 @@ String _pct(double v) => '${(jsRound(v * 1000) / 10).toString().replaceAll('.0',
 /// Texto curto com o que a peça dá.
 String describeStats(GearStats s) {
   final out = <String>[];
-  if (s.atk != 0) out.add('+${s.atk.round()} ataque');
-  if (s.hp != 0) out.add('+${s.hp.round()} vida');
-  if (s.mp != 0) out.add('+${s.mp.round()} mana');
-  if (s.def != 0) out.add('-${_pct(s.def)} dano recebido');
-  if (s.speed != 0) out.add('+${_pct(s.speed)} velocidade');
-  if (s.crit != 0) out.add('+${_pct(s.crit)} crítico');
+  if (s.atk != 0) out.add(t('+{n} ataque', {'n': s.atk.round()}));
+  if (s.hp != 0) out.add(t('+{n} vida', {'n': s.hp.round()}));
+  if (s.mp != 0) out.add(t('+{n} mana', {'n': s.mp.round()}));
+  if (s.def != 0) out.add(t('-{n} dano recebido', {'n': _pct(s.def)}));
+  if (s.speed != 0) out.add(t('+{n} velocidade', {'n': _pct(s.speed)}));
+  if (s.crit != 0) out.add(t('+{n} crítico', {'n': _pct(s.crit)}));
   return out.join(' · ');
 }
 

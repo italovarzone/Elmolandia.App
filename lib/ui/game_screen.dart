@@ -4,21 +4,34 @@ import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/sfx.dart';
 import '../core/config.dart';
+import '../core/graphics.dart';
 import '../core/items.dart';
 import '../core/powers.dart';
 import '../core/state.dart';
-import '../game/world.dart';
+import '../i18n/i18n.dart';
+import '../i18n/server.dart';
+import '../core/transfer.dart';
+import '../net/api.dart';
 import '../net/realtime.dart';
+import '../game/world.dart';
+import 'dialogue.dart';
+import 'options.dart';
 import 'panels.dart';
+import 'quests.dart';
+import 'social.dart';
 import 'theme.dart';
+import 'toast.dart';
 
-enum _Overlay { none, character, shop, bank, portal, pause, chat }
+enum _Overlay { none, character, shop, bank, options, chat, quests, market, dialogue, friends, profile, trade, elmoney, help, changelog }
 
 /// Tela do jogo: o mundo (Flame) com a HUD, os controles de toque e os painéis por cima.
+/// Online o mundo nunca pausa: os painéis só tiram os comandos do herói.
 class GameScreen extends StatefulWidget {
   final Future<void> Function() onExit;
-  const GameScreen({super.key, required this.onExit});
+  final Future<void> Function(Lang lang) onLanguage;
+  const GameScreen({super.key, required this.onExit, required this.onLanguage});
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
@@ -30,33 +43,66 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   PanelTab _tab = PanelTab.inventario;
   ShopVendor _vendor = ShopVendor.bento;
   int _shopPhase = 0;
-  bool _helpOpen = false;
+  NpcId _npc = NpcId.bento;
+  void Function(bool accepted)? _dialogueDone;
+  String _profile = '';
+  String _partner = '';
+  final ValueNotifier<TradeState> _trade = ValueNotifier(const TradeState(TradeOffer.empty, TradeOffer.empty, false, false));
+  bool _shopOn = false;
   bool _started = false;
   final Set<LogicalKeyboardKey> _held = {};
+  QuestNotices? _notices;
+  StreamSubscription<NetEvent>? _netSub;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     game.hooks = WorldHooks(
-      openPanel: (tab) => _open(_Overlay.character, tab: tab),
       openShop: (vendor, phase) {
         _vendor = vendor;
         _shopPhase = phase;
         _open(_Overlay.shop);
       },
       openBank: () => _open(_Overlay.bank),
-      openPortalMenu: () => _open(_Overlay.portal),
+      openQuests: () => _open(_Overlay.quests),
+      openMarket: () => _open(_Overlay.market),
+      openDialogue: (npc, done) {
+        _npc = npc;
+        _dialogueDone = done;
+        _open(_Overlay.dialogue);
+      },
+      openProfile: (name) {
+        _profile = name;
+        _open(_Overlay.profile);
+      },
+      onLevelUp: game.celebrateLevel,
     );
     state.lookVersion.addListener(_onLook);
+    _notices = QuestNotices(game.celebrateLevel);
+    _netSub = net.events.listen(_onNet);
+    _checkShop();
   }
 
   void _onLook() => game.refreshLook();
+
+  /// A loja só aparece quando o servidor está vendendo.
+  Future<void> _checkShop() async {
+    final api = state.backend;
+    if (api == null || api.isLocal) return;
+    try {
+      final info = await api.shop();
+      if (mounted) setState(() => _shopOn = info.enabled);
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     state.lookVersion.removeListener(_onLook);
+    _notices?.dispose();
+    _netSub?.cancel();
+    toasts.clear();
     game.dispose();
     _focus.dispose();
     super.dispose();
@@ -66,8 +112,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.paused || s == AppLifecycleState.detached || s == AppLifecycleState.hidden) {
       game.input.releaseAll();
+      sfx.stopAll();
       state.save();
       unawaited(state.flush());
+    } else if (s == AppLifecycleState.resumed && _started) {
+      sfx.setAmbience(game.zone.theme);
+      sfx.music(game.zone.theme);
     }
   }
 
@@ -77,18 +127,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     game.start(zoneId: state.data.zone, spot: state.data.spot);
   }
 
+  bool get _busy => _overlay != _Overlay.none && _overlay != _Overlay.chat;
+
   void _open(_Overlay o, {PanelTab? tab}) {
     game.input.releaseAll();
+    if (o != _Overlay.chat && o != _Overlay.dialogue) sfx.play('open');
     setState(() {
       _overlay = o;
       if (tab != null) _tab = tab;
     });
-    game.halted = o != _Overlay.none && o != _Overlay.chat;
+    game.uiOpen = o != _Overlay.none && o != _Overlay.chat;
   }
 
   void _close() {
+    if (_overlay == _Overlay.trade) net.tradeCancel();
+    if (_overlay != _Overlay.none && _overlay != _Overlay.chat && _overlay != _Overlay.dialogue) sfx.play('close');
     setState(() => _overlay = _Overlay.none);
-    game.halted = false;
+    game.uiOpen = false;
     _focus.requestFocus();
   }
 
@@ -96,7 +151,115 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     state.save();
     await state.flush();
     net.disconnect();
+    sfx.stopAll();
     await widget.onExit();
+  }
+
+  // ---------- eventos sociais do multijogador ----------
+
+  void _onNet(NetEvent e) {
+    if (!mounted) return;
+    switch (e) {
+      case NetSocial(type: 'friend-on', :final name):
+        toasts.show(t('{name} entrou no jogo.', {'name': name}), title: t('Amigo online'), ms: 10000, media: const Icon(Icons.people, color: Palette.gold), actions: [
+          ToastAction(t('Ver amigos'), () {
+            if (!_busy) _open(_Overlay.friends);
+            return true;
+          }, primary: true),
+        ]);
+      case NetSocial(type: 'friend-ok', :final name):
+        toasts.show(t('Você e {name} agora são amigos!', {'name': name}), title: t('Amizade'));
+      case NetSocial(type: 'friend-req', :final name):
+        toasts.show(t('{name} quer ser seu amigo.', {'name': name}), title: t('Pedido de amizade'), actions: [
+          ToastAction(t('Ver'), () {
+            if (!_busy) _open(_Overlay.friends);
+            return true;
+          }, primary: true),
+        ]);
+      case NetSocial(type: 'trade-invite', :final name):
+        toasts.show(t('{name} quer trocar com você.', {'name': name}), title: t('Convite de troca'), actions: [
+          ToastAction(t('Aceitar'), () {
+            if (_busy) {
+              state.message(t('Feche a janela aberta antes de aceitar a troca.'), 0xff9f8a);
+              net.tradeAnswer(name, false);
+            } else {
+              net.tradeAnswer(name, true);
+            }
+            return true;
+          }, primary: true),
+          ToastAction(t('Recusar'), () {
+            net.tradeAnswer(name, false);
+            return true;
+          }),
+        ]);
+      case NetSocial(type: 'trade-open', :final name):
+        // outra janela aberta (o jogador abriu algo enquanto esperava): cancela para não embolar
+        if (_busy) {
+          net.tradeCancel();
+          state.message(t('Feche a janela aberta para poder trocar.'), 0xff9f8a);
+          return;
+        }
+        _partner = name;
+        _trade.value = const TradeState(TradeOffer.empty, TradeOffer.empty, false, false);
+        _open(_Overlay.trade);
+      case NetTradeState(:final state):
+        _trade.value = state;
+      case NetTransfer(type: 'trade-done', :final tx):
+        _tradeDone(tx);
+      case NetTransfer(type: 'market-tx', :final tx):
+        // alguém comprou da sua banca, ou o anúncio venceu: chega na hora, onde quer que você esteja
+        if (tx.note != null) toasts.show(serverText(tx.note), title: t('Mercadão'), ms: 9000);
+        sfx.play('coins');
+        state.settleTransfer(tx).catchError((_) {});
+      case NetTradeClosed(:final reason):
+        if (_overlay == _Overlay.trade) {
+          setState(() => _overlay = _Overlay.none);
+          game.uiOpen = false;
+        }
+        state.message(reason != null ? t('Troca cancelada: {reason}', {'reason': reason}) : t('Troca cancelada.'), 0xff9f8a);
+      case NetVersion(:final min):
+        if (_older(appVersion, min)) {
+          toasts.show(t('Saiu uma versão nova do jogo. Atualize o aplicativo para continuar jogando online.'), title: t('Atualização'), ms: 0);
+        }
+      default:
+        break;
+    }
+  }
+
+  /// a < b em versões "x.y.z".
+  static bool _older(String a, String b) {
+    final pa = a.split('.').map((x) => int.tryParse(x) ?? 0).toList();
+    final pb = b.split('.').map((x) => int.tryParse(x) ?? 0).toList();
+    for (var i = 0; i < 3; i++) {
+      final x = i < pa.length ? pa[i] : 0, y = i < pb.length ? pb[i] : 0;
+      if (x != y) return x < y;
+    }
+    return false;
+  }
+
+  Future<void> _tradeDone(Transfer tx) async {
+    if (_overlay == _Overlay.trade) {
+      setState(() => _overlay = _Overlay.none);
+      game.uiOpen = false;
+    }
+    state.applyTransfer(tx);
+    sfx.play('coins');
+    final got = tx.items.where((it) => it.qty > 0).length;
+    final gold = tx.gold;
+    state.message(
+        '${t('Troca com {name} concluída!', {'name': tx.partner})}${gold != 0 ? t(' Moedas: {n}.', {'n': '${gold > 0 ? '+' : ''}$gold'}) : ''}${got > 0 ? t(' {n} item(ns) recebido(s).', {'n': got}) : ''}',
+        0xffcf5a);
+    // grava já e confirma no servidor (se cair antes, ela é aplicada no próximo login, uma vez só)
+    try {
+      await state.flush();
+      await state.backend?.ackTransfer(state.character.id, tx.id);
+    } catch (_) {}
+  }
+
+  void _requestTrade(String name) {
+    _close();
+    net.tradeRequest(name);
+    state.message(t('Convite de troca enviado para {name}.', {'name': name}), 0x9fe0ff);
   }
 
   // ---------- teclado (para jogar no navegador ou com teclado físico) ----------
@@ -138,7 +301,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       hold((v) => input.attack = v);
     } else if (!first) {
       return KeyEventResult.handled;
-    } else if (k == LogicalKeyboardKey.keyK) {
+    } else if (any([LogicalKeyboardKey.keyC, LogicalKeyboardKey.keyK])) {
       input.powers.add(PowerKey.K);
     } else if (k == LogicalKeyboardKey.keyR) {
       input.powers.add(PowerKey.R);
@@ -146,26 +309,28 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       input.powers.add(PowerKey.F);
     } else if (any([LogicalKeyboardKey.shiftLeft, LogicalKeyboardKey.shiftRight, LogicalKeyboardKey.keyL])) {
       input.dash = true;
+    } else if (k == LogicalKeyboardKey.keyE) {
+      input.interact = true;
     } else if (k == LogicalKeyboardKey.digit1) {
       input.quick.add(0);
     } else if (k == LogicalKeyboardKey.digit2) {
       input.quick.add(1);
     } else if (k == LogicalKeyboardKey.keyI) {
       _open(_Overlay.character, tab: PanelTab.inventario);
-    } else if (k == LogicalKeyboardKey.keyE) {
-      _open(_Overlay.character, tab: PanelTab.equipamento);
     } else if (k == LogicalKeyboardKey.keyO) {
       _open(_Overlay.character, tab: PanelTab.atributos);
     } else if (k == LogicalKeyboardKey.keyP) {
       _open(_Overlay.character, tab: PanelTab.poderes);
     } else if (k == LogicalKeyboardKey.keyB) {
       _open(_Overlay.character, tab: PanelTab.bestiario);
+    } else if (k == LogicalKeyboardKey.keyM) {
+      _open(_Overlay.quests);
     } else if (k == LogicalKeyboardKey.keyH) {
-      setState(() => _helpOpen = !_helpOpen);
+      _open(_Overlay.help);
     } else if (k == LogicalKeyboardKey.enter) {
       _openChat();
     } else if (k == LogicalKeyboardKey.escape) {
-      _open(_Overlay.pause);
+      _open(_Overlay.options);
     } else {
       return KeyEventResult.ignored;
     }
@@ -174,26 +339,59 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _openChat() {
     if (!net.online) {
-      state.message('Chat indisponível: multijogador desconectado.', 0xaaaaaa);
+      state.message(t('Chat indisponível: multijogador desconectado.'), 0xaaaaaa);
       return;
     }
     _open(_Overlay.chat);
+  }
+
+  void _openFriends() {
+    if (state.backend?.isLocal ?? true) {
+      state.message(t('Amigos e trocas precisam do servidor: entre com uma conta online.'), 0xaaaaaa);
+      return;
+    }
+    _open(_Overlay.friends);
   }
 
   @override
   Widget build(BuildContext context) {
     final overlay = switch (_overlay) {
       _Overlay.none => null,
-      _Overlay.character => CharacterPanel(initial: _tab, onClose: _close),
+      _Overlay.character => CharacterPanel(initial: _tab, onClose: _close, onDrop: net.online ? game.dropSlot : null),
       _Overlay.shop => ShopPanel(vendor: _vendor, phase: _shopPhase, onClose: _close),
       _Overlay.bank => BankPanel(onClose: _close),
-      _Overlay.portal => PortalPanel(onClose: _close, onPick: (zone) {
-          _close();
-          game.travel(zone, 0);
-        }),
-      _Overlay.pause => PausePanel(onResume: _close, onLogout: _logout),
-      _Overlay.chat => ChatInput(onClose: _close, onSend: (t) => net.chat(t)),
+      _Overlay.quests => QuestPanel(onClose: _close, onLevels: game.celebrateLevel),
+      _Overlay.market => MarketPanel(onClose: _close),
+      _Overlay.friends => FriendsPanel(onClose: _close, onTrade: _requestTrade),
+      _Overlay.profile => ProfilePanel(name: _profile, onClose: _close, onTrade: _requestTrade),
+      _Overlay.trade => TradePanel(partner: _partner, view: _trade),
+      _Overlay.elmoney => ElmoneyShopPanel(onClose: _close),
+      _Overlay.help => HelpPanel(onClose: _close),
+      _Overlay.changelog => ChangelogPanel(onClose: _close),
+      _Overlay.dialogue => DialoguePanel(
+          npc: _npc,
+          onDone: (accepted) {
+            final done = _dialogueDone;
+            _close();
+            done?.call(accepted);
+          }),
+      _Overlay.options => OptionsPanel(
+          onResume: _close,
+          onLogout: _logout,
+          onHelp: () => _open(_Overlay.help),
+          onChangelog: () => _open(_Overlay.changelog),
+          onLanguage: (l) async {
+            if (!await confirmDialog(context, t('Para trocar o idioma, o jogo volta ao login. Seu progresso fica salvo.'), ok: t('Trocar'))) return;
+            state.save();
+            await state.flush();
+            net.disconnect();
+            sfx.stopAll();
+            await widget.onLanguage(l);
+          },
+        ),
+      _Overlay.chat => ChatInput(onClose: _close, onSend: (text) => net.chat(text)),
     };
+    final dim = overlay != null && _overlay != _Overlay.chat && _overlay != _Overlay.dialogue;
     return Scaffold(
       backgroundColor: Colors.black,
       resizeToAvoidBottomInset: false,
@@ -204,18 +402,26 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         child: LayoutBuilder(builder: (context, c) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _start());
           return Stack(fit: StackFit.expand, children: [
-            GameWidget(game: game, autofocus: false),
-            Hud(game: game, helpOpen: _helpOpen),
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTapUp: (d) => game.tapAt(d.localPosition.dx, d.localPosition.dy),
+              child: GameWidget(game: game, autofocus: false),
+            ),
+            Hud(game: game),
             if (_overlay == _Overlay.none || _overlay == _Overlay.chat)
               TouchControls(
                 game: game,
-                onMenu: () => _open(_Overlay.character, tab: _tab),
-                onPause: () => _open(_Overlay.pause),
+                shopOn: _shopOn,
+                onMenu: (tab) => _open(_Overlay.character, tab: tab),
+                onQuests: () => _open(_Overlay.quests),
+                onFriends: _openFriends,
+                onOptions: () => _open(_Overlay.options),
                 onChat: _openChat,
-                onHelp: () => setState(() => _helpOpen = !_helpOpen),
+                onShop: () => _open(_Overlay.elmoney),
               ),
-            if (overlay != null && _overlay != _Overlay.chat) const ModalBarrier(color: Color(0x8c000000), dismissible: false),
+            if (dim) const ModalBarrier(color: Color(0x8c000000), dismissible: false),
             ?overlay,
+            const ToastHost(),
           ]);
         }),
       ),
@@ -233,21 +439,9 @@ class _LogLine {
   _LogLine(this.text, this.color);
 }
 
-const _help = [
-  'Analógico: mover · dois toques rápidos para o lado: correr (gasta mana)',
-  'Analógico para baixo + Pular: descer da plataforma',
-  'Botão de interação aparece perto de portais e mercadores',
-  'Atacar mira sozinho no inimigo mais perto',
-  'K · R · F: poderes   Esquiva: botão de vento',
-  'Teclado: ← → / A D mover · Espaço pular · J ataca · Shift esquiva',
-  'I inventário · E equipamento · O atributos · P poderes · B bestiário',
-  'Enter chat · Esc pausa · H ajuda',
-];
-
 class Hud extends StatefulWidget {
   final WorldGame game;
-  final bool helpOpen;
-  const Hud({super.key, required this.game, required this.helpOpen});
+  const Hud({super.key, required this.game});
   @override
   State<Hud> createState() => _HudState();
 }
@@ -319,21 +513,21 @@ class _HudState extends State<Hud> {
                     TexImage('icone_${h.id.name}', scale: 1.2),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text('${state.character.name} · ${h.name} Nv ${p.level}',
+                      child: Text('${state.character.name} · ${h.name} ${t('Nv {n}', {'n': p.level})}',
                           overflow: TextOverflow.ellipsis, style: _stroke(12, const Color(0xfffff7c2))),
                     ),
                   ]),
                   const SizedBox(height: 3),
                   _Bar(state.hp / state.maxHp, const Color(0xffe0414f), 'HP ${state.hp.ceil()}/${state.maxHp}'),
                   _Bar(state.mp / state.maxMp, const Color(0xff3f7fe0), 'MP ${state.mp.floor()}/${state.maxMp}'),
-                  _Bar(maxed ? 1 : p.xp / state.xpNeeded, const Color(0xffe6c34d), maxed ? 'XP máximo' : 'XP ${p.xp}/${state.xpNeeded}'),
+                  _Bar(maxed ? 1 : p.xp / state.xpNeeded, const Color(0xffe6c34d), maxed ? t('XP máximo') : 'XP ${p.xp}/${state.xpNeeded}'),
                   Row(children: [
                     Text('● ${state.data.gold}', style: _stroke(13, Palette.gold)),
                     const SizedBox(width: 10),
                     if (a > 0 || pw > 0)
                       Flexible(
                         child: Text(
-                          '★ ${a > 0 ? '$a atributo' : ''}${a > 0 && pw > 0 ? ' · ' : ''}${pw > 0 ? '$pw poder' : ''}',
+                          '★ ${a > 0 ? t('{n} atributo', {'n': a}) : ''}${a > 0 && pw > 0 ? ' · ' : ''}${pw > 0 ? t('{n} poder', {'n': pw}) : ''}',
                           overflow: TextOverflow.ellipsis,
                           style: _stroke(11, Palette.focus),
                         ),
@@ -368,10 +562,10 @@ class _HudState extends State<Hud> {
                 Text(game.zoneLabel.value, style: _stroke(15, Palette.sky)),
                 Text(
                   game.netOnline.value
-                      ? '● $count ${count == 1 ? 'jogador' : 'jogadores'} nesta fase'
+                      ? '● ${count == 1 ? t('1 jogador aqui') : t('{n} jogadores aqui', {'n': count})}'
                       : (state.backend?.isLocal ?? true)
-                          ? 'Modo offline'
-                          : '○ Multijogador desconectado',
+                          ? t('Modo offline')
+                          : t('○ Multijogador desconectado'),
                   style: _stroke(11, game.netOnline.value ? Palette.sky : const Color(0xffaaaaaa)),
                 ),
                 if (state.syncStatus.value.isNotEmpty) Text(state.syncStatus.value, style: _stroke(10, const Color(0xffaaaaaa))),
@@ -384,18 +578,15 @@ class _HudState extends State<Hud> {
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: Text('Grito de Guerra ${((game.buffUntil - now) / 1000).toStringAsFixed(1)}s', style: _stroke(13, const Color(0xffff9f8a))),
+                  child: Text('${t('Grito de Guerra')} ${((game.buffUntil - now) / 1000).toStringAsFixed(1)}s', style: _stroke(13, const Color(0xffff9f8a))),
                 ),
               ),
-            if (widget.helpOpen)
+            if (graphics.showFps)
               Positioned(
-                top: 60,
-                right: 12 + pad.right,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(color: const Color(0xaa000000), borderRadius: BorderRadius.circular(8)),
-                  child: Text(_help.join('\n'), style: const TextStyle(fontSize: 11.5, color: Color(0xffe8e8e8), height: 1.45)),
-                ),
+                bottom: 4,
+                left: 0,
+                right: 0,
+                child: Center(child: Text('${game.fps.round()} FPS', style: _stroke(11, Palette.ok))),
               ),
           ]);
         },
@@ -449,8 +640,20 @@ class _Bar extends StatelessWidget {
 
 class TouchControls extends StatelessWidget {
   final WorldGame game;
-  final VoidCallback onMenu, onPause, onChat, onHelp;
-  const TouchControls({super.key, required this.game, required this.onMenu, required this.onPause, required this.onChat, required this.onHelp});
+  final bool shopOn;
+  final void Function(PanelTab tab) onMenu;
+  final VoidCallback onQuests, onFriends, onOptions, onChat, onShop;
+  const TouchControls({
+    super.key,
+    required this.game,
+    required this.shopOn,
+    required this.onMenu,
+    required this.onQuests,
+    required this.onFriends,
+    required this.onOptions,
+    required this.onChat,
+    required this.onShop,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -459,6 +662,7 @@ class TouchControls extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     // botões um pouco menores em telas baixas
     final u = (size.height / 400).clamp(0.8, 1.25);
+    final b = (38 * u).clamp(34, 44).toDouble();
     return Stack(children: [
       // analógico
       Positioned(left: 18 + pad.left, bottom: 18, child: Joystick(input: input, radius: 62 * u)),
@@ -466,24 +670,21 @@ class TouchControls extends StatelessWidget {
       Positioned(
         top: 8,
         right: 8 + pad.right,
-        child: Row(children: [
-          _RoundIcon(Icons.help_outline, onHelp, size: 40),
-          const SizedBox(width: 6),
-          ValueListenableBuilder<bool>(
-            valueListenable: game.netOnline,
-            builder: (_, on, _) => on ? _RoundIcon(Icons.chat_bubble_outline, onChat, size: 40) : const SizedBox.shrink(),
-          ),
-          const SizedBox(width: 6),
-          ListenableBuilder(
-            listenable: state,
-            builder: (_, _) {
-              final free = state.attrPointsFree + state.powerPointsFree;
-              return _RoundIcon(Icons.backpack_outlined, onMenu, size: 44, badge: free);
-            },
-          ),
-          const SizedBox(width: 6),
-          _RoundIcon(Icons.pause, onPause, size: 40),
-        ]),
+        child: ListenableBuilder(
+          listenable: Listenable.merge([state, game.netOnline]),
+          builder: (_, _) {
+            final active = state.data.questsActive.length;
+            return Wrap(spacing: 6, children: [
+              if (game.netOnline.value) _RoundIcon(Icons.chat_bubble_outline, onChat, size: b, tip: t('Chat')),
+              if (shopOn) _RoundIcon(Icons.diamond_outlined, onShop, size: b, tip: t('Loja')),
+              _RoundIcon(Icons.people_outline, onFriends, size: b, tip: t('Amigos')),
+              _RoundIcon(Icons.assignment_outlined, onQuests, size: b, badge: active, badgeColor: Palette.sky, tip: t('Missões')),
+              _RoundIcon(Icons.auto_awesome, () => onMenu(PanelTab.poderes), size: b, badge: state.powerPointsFree, tip: t('Poderes')),
+              _RoundIcon(Icons.backpack_outlined, () => onMenu(PanelTab.inventario), size: b + 4, badge: state.attrPointsFree, tip: t('Personagem')),
+              _RoundIcon(Icons.settings, onOptions, size: b, tip: t('Opções')),
+            ]);
+          },
+        ),
       ),
       // atalhos de item
       Positioned(
@@ -624,7 +825,7 @@ class _PowerButton extends StatelessWidget {
         if (v) game.input.powers.add(keyName);
       },
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(keyName.name, style: _stroke(size * 0.3, Palette.focus)),
+        Text(powerKeyLabel[keyName]!, style: _stroke(size * 0.3, Palette.focus)),
         if (level == 0) Icon(Icons.lock, size: size * 0.26, color: Colors.white70),
         if (level > 0) Text(def.name.split(' ').first, maxLines: 1, overflow: TextOverflow.clip, style: _stroke(size * 0.16, Colors.white)),
       ]),
@@ -654,7 +855,7 @@ class _QuickButton extends StatelessWidget {
       child: Stack(alignment: Alignment.center, children: [
         if (id != null) ItemIcon(id, size: size * 0.62, opacity: n > 0 ? 1 : 0.35),
         Positioned(left: 3, top: 1, child: Text('${slot + 1}', style: _stroke(10, Palette.focus))),
-        Positioned(right: 3, bottom: 1, child: Text(id == null ? 'vazio' : '×$n', style: _stroke(10, n > 0 ? Colors.white : const Color(0xff888888)))),
+        Positioned(right: 3, bottom: 1, child: Text(id == null ? t('vazio') : '×$n', style: _stroke(10, n > 0 ? Colors.white : const Color(0xff888888)))),
       ]),
     );
   }
@@ -759,10 +960,12 @@ class _RoundIcon extends StatelessWidget {
   final VoidCallback onTap;
   final double size;
   final int badge;
-  const _RoundIcon(this.icon, this.onTap, {this.size = 40, this.badge = 0});
+  final Color badgeColor;
+  final String? tip;
+  const _RoundIcon(this.icon, this.onTap, {this.size = 40, this.badge = 0, this.badgeColor = Palette.gold, this.tip});
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final btn = GestureDetector(
       onTap: onTap,
       child: Stack(clipBehavior: Clip.none, children: [
         Container(
@@ -781,12 +984,13 @@ class _RoundIcon extends StatelessWidget {
             top: -4,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(color: Palette.gold, borderRadius: BorderRadius.circular(9)),
+              decoration: BoxDecoration(color: badgeColor, borderRadius: BorderRadius.circular(9)),
               child: Text('$badge', style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold)),
             ),
           ),
       ]),
     );
+    return tip == null ? btn : Tooltip(message: tip!, child: btn);
   }
 }
 

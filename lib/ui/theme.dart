@@ -280,3 +280,50 @@ String sec(double ms) {
   if (s.endsWith('.0')) s = s.substring(0, s.length - 2);
   return '${s.replaceAll('.', ',')}s';
 }
+
+/// Moldura comum dos painéis: centralizada e do tamanho da tela.
+class GameFrame extends StatelessWidget {
+  final double maxWidth;
+  final Widget child;
+  const GameFrame({super.key, required this.child, this.maxWidth = 920});
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final pad = MediaQuery.paddingOf(context);
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(8 + pad.left, 8, 8 + pad.right, 8),
+        child: SizedBox(
+          width: math.min(maxWidth, size.width - 16 - pad.horizontal),
+          height: size.height - 16,
+          child: WoodPanel(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            child: Material(color: Colors.transparent, child: DefaultTextStyle.merge(style: const TextStyle(color: Palette.text, fontSize: 13), child: child)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PanelNote extends StatelessWidget {
+  final String text;
+  final Color color;
+  const PanelNote(this.text, {super.key, this.color = Palette.ok});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 20,
+        child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontSize: 13)),
+      );
+}
+
+Widget boxed({required Widget child, Color? color, Color? border, EdgeInsets padding = const EdgeInsets.all(8)}) => Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: color ?? Palette.wood2,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: border ?? Palette.wood3, width: 2),
+      ),
+      child: child,
+    );
+

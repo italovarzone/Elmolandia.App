@@ -5,8 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'audio/sfx.dart';
 import 'core/config.dart';
+import 'core/graphics.dart';
 import 'core/state.dart';
+import 'i18n/i18n.dart';
 import 'net/api.dart';
 import 'net/realtime.dart';
 import 'ui/game_screen.dart';
@@ -21,6 +24,7 @@ Future<void> main() async {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
   unawaited(WakelockPlus.enable().catchError((_) {}));
+  await Future.wait([loadLang(), graphics.load(), sfx.load()]);
   runApp(const ElmolandiaApp());
 }
 
@@ -29,7 +33,7 @@ class ElmolandiaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Elmolandia',
+      title: gameName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       home: const AppRoot(),
@@ -113,18 +117,24 @@ class _AppRootState extends State<AppRoot> {
           onCreated: (msg) => _go(_Screen.select, msg),
           onBack: () => _go(_Screen.select),
         ),
-      _Screen.game => GameScreen(onExit: _exitGame),
+      _Screen.game => GameScreen(
+          onExit: _exitGame,
+          onLanguage: (l) async {
+            await changeLang(l);
+            await _exitGame();
+          },
+        ),
     };
     return Stack(children: [
-      AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: KeyedSubtree(key: ValueKey(_screen), child: child)),
+      AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: KeyedSubtree(key: ValueKey('$_screen${lang.name}'), child: child)),
       if (_entering)
-        const ColoredBox(
-          color: Color(0xcc000000),
+        ColoredBox(
+          color: const Color(0xcc000000),
           child: Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              CircularProgressIndicator(color: Palette.gold),
-              SizedBox(height: 12),
-              Hint('Entrando no mundo...', size: 14, color: Palette.text),
+              const CircularProgressIndicator(color: Palette.gold),
+              const SizedBox(height: 12),
+              Hint(t('Entrando no mundo...'), size: 14, color: Palette.text),
             ]),
           ),
         ),

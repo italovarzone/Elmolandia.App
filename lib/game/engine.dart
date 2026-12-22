@@ -258,6 +258,7 @@ class Label extends Node {
   double originX, originY;
   double padX, padY;
   double? wrapWidth;
+  double scaleBy = 1;
   TextPainter? _fillP, _strokeP;
 
   Label(this._text, double x, double y,
@@ -286,6 +287,9 @@ class Label extends Node {
     _fillP = null;
     _strokeP = null;
   }
+
+  double get measuredWidth => (_fillP ??= _make(false)).width;
+  double get measuredHeight => (_fillP ??= _make(false)).height;
 
   TextPainter _make(bool strokePass) {
     final style = TextStyle(
@@ -318,6 +322,12 @@ class Label extends Node {
     final h = f.height + padY * 2;
     final left = x - w * originX;
     final top = y - h * originY;
+    if (scaleBy != 1) {
+      c.save();
+      c.translate(x, y);
+      c.scale(scaleBy);
+      c.translate(-x, -y);
+    }
     if (alpha < 1) c.saveLayer(null, ui.Paint()..color = ui.Color.fromARGB((alpha * 255).round(), 0, 0, 0));
     if (background != null) {
       c.drawRRect(ui.RRect.fromRectAndRadius(ui.Rect.fromLTWH(left, top, w, h), const ui.Radius.circular(3)),
@@ -329,6 +339,7 @@ class Label extends Node {
     }
     f.paint(c, ui.Offset(left + padX, top + padY));
     if (alpha < 1) c.restore();
+    if (scaleBy != 1) c.restore();
   }
 }
 
@@ -384,6 +395,7 @@ class Body extends Rect {
   double maxVy = 10000;
   bool enable = true;
   bool blockedDown = false;
+  bool blockedLeft = false, blockedRight = false;
   bool collideWorldX = false;
   bool collideWorldTop = false;
   double bounceY = 0;
@@ -436,6 +448,8 @@ class Physics {
   void _stepBody(Body b, double dt) {
     b.prevY = b.y;
     b.blockedDown = false;
+    b.blockedLeft = false;
+    b.blockedRight = false;
     if (b.allowGravity) b.vy += (gravity + b.gravityY) * dt;
     if (b.vy > b.maxVy) b.vy = b.maxVy;
     if (b.dragX > 0) {
@@ -455,9 +469,11 @@ class Physics {
       if (b.vx > 0 && prevX + b.w <= s.r.left + 0.5) {
         b.x = s.r.left - b.w;
         b.vx = 0;
+        b.blockedRight = true;
       } else if (b.vx < 0 && prevX >= s.r.right - 0.5) {
         b.x = s.r.right;
         b.vx = 0;
+        b.blockedLeft = true;
       }
     }
     if (b.collideWorldX) {

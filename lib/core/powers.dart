@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../i18n/i18n.dart';
 import 'config.dart';
 
 enum PowerId {
@@ -29,12 +30,23 @@ PowerId? powerFromName(String s) {
 
 enum PowerKey { K, R, F }
 
+/// Tecla que usa cada poder: o primeiro (id 'K', como fica salvo) agora é a tecla C.
+const Map<PowerKey, String> powerKeyLabel = {PowerKey.K: 'C', PowerKey.R: 'R', PowerKey.F: 'F'};
+
+/// O roubo de vida cura no máximo esta fração da vida máxima por segundo.
+const double lifeStealCap = 0.04;
+
 typedef Stats = Map<String, double>;
 
 class PowerDef {
   final PowerId id;
   final HelmetId helmet;
-  final String name;
+  final String _name;
+  final String _short;
+  String get name => t(_name);
+
+  /// Nome curto, para o atalho no rodapé.
+  String get short => t(_short);
   final bool active;
   final PowerKey? key;
 
@@ -49,7 +61,8 @@ class PowerDef {
   const PowerDef({
     required this.id,
     required this.helmet,
-    required this.name,
+    required String name,
+    required String short,
     required this.active,
     this.key,
     this.base = false,
@@ -58,7 +71,8 @@ class PowerDef {
     required this.color,
     required this.stats,
     required this.describe,
-  });
+  })  : _name = name,
+        _short = short;
 }
 
 /// Todo poder vai do nível 1 ao 100.
@@ -89,177 +103,84 @@ String _sec(double ms) {
 
 String _n(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(0);
 
+PowerDef _p(PowerId id, HelmetId h, String name, String short, PowerKey? key, int unlock, int color, Stats Function(int) stats,
+        String Function(Stats s) describe,
+        {bool base = false}) =>
+    PowerDef(
+      id: id,
+      helmet: h,
+      name: name,
+      short: short,
+      active: key != null,
+      key: key,
+      base: base,
+      unlockLevel: unlock,
+      color: color,
+      stats: stats,
+      describe: describe,
+    );
+
 final Map<PowerId, PowerDef> powers = {
   // ---------- Guerreiro ----------
-  PowerId.investida: PowerDef(
-    id: PowerId.investida,
-    helmet: HelmetId.guerreiro,
-    name: 'Investida',
-    active: true,
-    key: PowerKey.K,
-    base: true,
-    unlockLevel: 1,
-    color: 0xbfe3ff,
-    stats: (l) => {'mult': _lv(l, 1.8, 6), 'duration': _lv(l, 280, 520), 'cooldown': _lv(l, 3500, 1400), 'mp': _lv(l, 16, 60)},
-    describe: (s) => 'Avança com a espada à frente, causando ${_pct(s['mult']!)} do ataque em quem atravessar. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.giro: PowerDef(
-    id: PowerId.giro,
-    helmet: HelmetId.guerreiro,
-    name: 'Giro de Aço',
-    active: true,
-    key: PowerKey.R,
-    unlockLevel: 3,
-    color: 0xd9e2ee,
-    stats: (l) => {'mult': _lv(l, 1.2, 4), 'hits': _r(_lv(l, 2, 7)), 'radius': _lv(l, 82, 140), 'cooldown': _lv(l, 6000, 2500), 'mp': _lv(l, 22, 80)},
-    describe: (s) => 'Gira a espada ${_n(s['hits']!)} vezes ao redor do corpo; cada volta causa ${_pct(s['mult']!)} do ataque. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.grito: PowerDef(
-    id: PowerId.grito,
-    helmet: HelmetId.guerreiro,
-    name: 'Grito de Guerra',
-    active: true,
-    key: PowerKey.F,
-    unlockLevel: 6,
-    color: 0xff7a5a,
-    stats: (l) => {'bonus': _lv(l, 0.25, 1), 'reduce': _lv(l, 0.15, 0.45), 'duration': _lv(l, 6000, 15000), 'cooldown': _lv(l, 20000, 12000), 'mp': _lv(l, 32, 110)},
-    describe: (s) => 'Por ${_sec(s['duration']!)}: +${_pct(s['bonus']!)} de dano e −${_pct(s['reduce']!)} de dano recebido. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.pele_ferro: PowerDef(
-    id: PowerId.pele_ferro,
-    helmet: HelmetId.guerreiro,
-    name: 'Pele de Ferro',
-    active: false,
-    unlockLevel: 2,
-    color: 0x9aa0aa,
-    stats: (l) => {'reduce': _lv(l, 0.04, 0.35)},
-    describe: (s) => 'Recebe ${_pct(s['reduce']!)} menos dano enquanto usa o Elmo de Ferro.',
-  ),
-  PowerId.vampirismo: PowerDef(
-    id: PowerId.vampirismo,
-    helmet: HelmetId.guerreiro,
-    name: 'Sede de Batalha',
-    active: false,
-    unlockLevel: 8,
-    color: 0xd94a3a,
-    stats: (l) => {'steal': _lv(l, 0.03, 0.2)},
-    describe: (s) => 'Recupera vida igual a ${_pct(s['steal']!)} do dano causado.',
-  ),
+  PowerId.investida: _p(PowerId.investida, HelmetId.guerreiro, 'Investida', 'Investida', PowerKey.K, 1, 0xbfe3ff,
+      (l) => {'mult': _lv(l, 1.8, 6), 'duration': _lv(l, 280, 520), 'cooldown': _lv(l, 3500, 1400), 'mp': _lv(l, 16, 60)},
+      (s) => t('Avança com a espada à frente, causando {a} do ataque em quem atravessar. Recarga {b}.', {'a': _pct(s['mult']!), 'b': _sec(s['cooldown']!)}),
+      base: true),
+  PowerId.giro: _p(PowerId.giro, HelmetId.guerreiro, 'Giro de Aço', 'Giro', PowerKey.R, 3, 0xd9e2ee,
+      (l) => {'mult': _lv(l, 1.2, 2.6), 'hits': _r(_lv(l, 2, 7)), 'radius': _lv(l, 82, 140), 'cooldown': _lv(l, 6000, 2500), 'mp': _lv(l, 22, 80)},
+      (s) => t('Gira a espada {a} vezes ao redor do corpo; cada volta causa {b} do ataque. Recarga {c}.', {'a': _n(s['hits']!), 'b': _pct(s['mult']!), 'c': _sec(s['cooldown']!)})),
+  PowerId.grito: _p(PowerId.grito, HelmetId.guerreiro, 'Grito de Guerra', 'Grito', PowerKey.F, 6, 0xff7a5a,
+      (l) => {'bonus': _lv(l, 0.25, 1), 'reduce': _lv(l, 0.15, 0.45), 'duration': _lv(l, 6000, 15000), 'cooldown': _lv(l, 20000, 12000), 'mp': _lv(l, 32, 110)},
+      (s) => t('Por {a}: +{b} de dano e −{c} de dano recebido. Recarga {d}.', {'a': _sec(s['duration']!), 'b': _pct(s['bonus']!), 'c': _pct(s['reduce']!), 'd': _sec(s['cooldown']!)})),
+  PowerId.pele_ferro: _p(PowerId.pele_ferro, HelmetId.guerreiro, 'Pele de Ferro', 'Pele', null, 2, 0x9aa0aa,
+      (l) => {'reduce': _lv(l, 0.04, 0.35)},
+      (s) => t('Recebe {a} menos dano enquanto usa o Elmo de Ferro.', {'a': _pct(s['reduce']!)})),
+  PowerId.vampirismo: _p(PowerId.vampirismo, HelmetId.guerreiro, 'Sede de Batalha', 'Sede', null, 8, 0xd94a3a,
+      (l) => {'steal': _lv(l, 0.01, 0.06)},
+      (s) => t('Recupera vida igual a {a}% do dano causado, até {b} da vida máxima por segundo.',
+          {'a': (s['steal']! * 100).toStringAsFixed(1).replaceAll('.', ','), 'b': _pct(lifeStealCap)})),
 
   // ---------- Arqueiro ----------
-  PowerId.tripla: PowerDef(
-    id: PowerId.tripla,
-    helmet: HelmetId.arqueiro,
-    name: 'Chuva Tripla',
-    active: true,
-    key: PowerKey.K,
-    base: true,
-    unlockLevel: 1,
-    color: 0xf2e6a0,
-    stats: (l) => {'arrows': _r(_lv(l, 3, 9)), 'mult': _lv(l, 1.25, 4), 'cooldown': _lv(l, 3000, 1300), 'mp': _lv(l, 20, 70)},
-    describe: (s) =>
-        'Salta para trás disparando ${_n(s['arrows']!)} flechas em leque, cada uma com ${_pct(s['mult']!)} do ataque. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.perfurante: PowerDef(
-    id: PowerId.perfurante,
-    helmet: HelmetId.arqueiro,
-    name: 'Flecha Perfurante',
-    active: true,
-    key: PowerKey.R,
-    unlockLevel: 3,
-    color: 0xffcf5a,
-    stats: (l) => {'mult': _lv(l, 1.6, 6), 'pierce': _r(_lv(l, 2, 12)), 'cooldown': _lv(l, 4000, 1600), 'mp': _lv(l, 16, 60)},
-    describe: (s) =>
-        'Flecha rápida e reta que atravessa até ${_n(s['pierce']!)} inimigos, com ${_pct(s['mult']!)} do ataque. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.chuva: PowerDef(
-    id: PowerId.chuva,
-    helmet: HelmetId.arqueiro,
-    name: 'Chuva de Flechas',
-    active: true,
-    key: PowerKey.F,
-    unlockLevel: 6,
-    color: 0xa8743f,
-    stats: (l) => {'arrows': _r(_lv(l, 7, 24)), 'mult': _lv(l, 0.9, 3.5), 'radius': _lv(l, 110, 200), 'cooldown': _lv(l, 12000, 5000), 'mp': _lv(l, 35, 120)},
-    describe: (s) => '${_n(s['arrows']!)} flechas caem do céu no ponto mirado, cada uma com ${_pct(s['mult']!)} do ataque. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.olho_aguia: PowerDef(
-    id: PowerId.olho_aguia,
-    helmet: HelmetId.arqueiro,
-    name: 'Olho de Águia',
-    active: false,
-    unlockLevel: 2,
-    color: 0x4f9d4a,
-    stats: (l) => {'crit': _lv(l, 0.05, 0.4)},
-    describe: (s) => '+${_pct(s['crit']!)} de chance de crítico enquanto usa o Capuz da Floresta.',
-  ),
-  PowerId.pes_leves: PowerDef(
-    id: PowerId.pes_leves,
-    helmet: HelmetId.arqueiro,
-    name: 'Pés Leves',
-    active: false,
-    unlockLevel: 5,
-    color: 0x9fe0ff,
-    stats: (l) => {'speed': _lv(l, 0.04, 0.3), 'dash': _lv(l, 0.08, 0.5)},
-    describe: (s) => '+${_pct(s['speed']!)} de velocidade e esquiva ${_pct(s['dash']!)} mais rápida de recarregar.',
-  ),
+  PowerId.tripla: _p(PowerId.tripla, HelmetId.arqueiro, 'Leque de Flechas', 'Leque', PowerKey.K, 1, 0xf2e6a0,
+      (l) => {'arrows': _r(_lv(l, 3, 9)), 'mult': _lv(l, 1.25, 2.4), 'cooldown': _lv(l, 3000, 1300), 'mp': _lv(l, 20, 70)},
+      (s) => t('Salta para trás disparando {a} flechas em leque, cada uma com {b} do ataque. Recarga {c}.', {'a': _n(s['arrows']!), 'b': _pct(s['mult']!), 'c': _sec(s['cooldown']!)}),
+      base: true),
+  PowerId.perfurante: _p(PowerId.perfurante, HelmetId.arqueiro, 'Flecha Perfurante', 'Perfurante', PowerKey.R, 3, 0xffcf5a,
+      (l) => {'mult': _lv(l, 1.6, 6), 'pierce': _r(_lv(l, 2, 12)), 'cooldown': _lv(l, 4000, 1600), 'mp': _lv(l, 16, 60)},
+      (s) => t('Flecha rápida e reta que atravessa até {a} inimigos, com {b} do ataque. Recarga {c}.', {'a': _n(s['pierce']!), 'b': _pct(s['mult']!), 'c': _sec(s['cooldown']!)})),
+  PowerId.chuva: _p(PowerId.chuva, HelmetId.arqueiro, 'Chuva de Flechas', 'Chuva', PowerKey.F, 6, 0xa8743f,
+      (l) => {'arrows': _r(_lv(l, 7, 24)), 'mult': _lv(l, 0.9, 2.2), 'radius': _lv(l, 110, 200), 'cooldown': _lv(l, 12000, 5000), 'mp': _lv(l, 35, 120)},
+      (s) => t('{a} flechas caem do céu no ponto mirado, cada uma com {b} do ataque. Recarga {c}.', {'a': _n(s['arrows']!), 'b': _pct(s['mult']!), 'c': _sec(s['cooldown']!)})),
+  PowerId.olho_aguia: _p(PowerId.olho_aguia, HelmetId.arqueiro, 'Olho de Águia', 'Olho', null, 2, 0x4f9d4a,
+      (l) => {'crit': _lv(l, 0.05, 0.4)},
+      (s) => t('+{a} de chance de crítico enquanto usa o Capuz da Floresta.', {'a': _pct(s['crit']!)})),
+  PowerId.pes_leves: _p(PowerId.pes_leves, HelmetId.arqueiro, 'Pés Leves', 'Pés Leves', null, 5, 0x9fe0ff,
+      (l) => {'speed': _lv(l, 0.04, 0.3), 'dash': _lv(l, 0.08, 0.5)},
+      (s) => t('+{a} de velocidade e esquiva {b} mais rápida de recarregar.', {'a': _pct(s['speed']!), 'b': _pct(s['dash']!)})),
 
   // ---------- Mago ----------
-  PowerId.nova: PowerDef(
-    id: PowerId.nova,
-    helmet: HelmetId.mago,
-    name: 'Nova Arcana',
-    active: true,
-    key: PowerKey.K,
-    base: true,
-    unlockLevel: 1,
-    color: 0xb08cff,
-    stats: (l) => {'mult': _lv(l, 2.2, 7), 'radius': _lv(l, 140, 260), 'cooldown': _lv(l, 5000, 2200), 'mp': _lv(l, 40, 140)},
-    describe: (s) => 'Explosão ao redor do mago com ${jsRound(s['radius']!)}px de raio e ${_pct(s['mult']!)} do ataque. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.gelo: PowerDef(
-    id: PowerId.gelo,
-    helmet: HelmetId.mago,
-    name: 'Lança de Gelo',
-    active: true,
-    key: PowerKey.R,
-    unlockLevel: 3,
-    color: 0x8ad8ff,
-    stats: (l) => {'mult': _lv(l, 1.2, 4.5), 'slow': _lv(l, 1500, 4000), 'cooldown': _lv(l, 3500, 1500), 'mp': _lv(l, 20, 70)},
-    describe: (s) =>
-        'Projétil de gelo com ${_pct(s['mult']!)} do ataque que deixa o alvo 60% mais lento por ${_sec(s['slow']!)}. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.meteoro: PowerDef(
-    id: PowerId.meteoro,
-    helmet: HelmetId.mago,
-    name: 'Meteoro',
-    active: true,
-    key: PowerKey.F,
-    unlockLevel: 6,
-    color: 0xff7a1a,
-    stats: (l) => {'mult': _lv(l, 3, 10), 'radius': _lv(l, 90, 200), 'cooldown': _lv(l, 14000, 6000), 'mp': _lv(l, 48, 160)},
-    describe: (s) => 'Um meteoro cai no ponto mirado: ${_pct(s['mult']!)} do ataque num raio de ${jsRound(s['radius']!)}px. Recarga ${_sec(s['cooldown']!)}.',
-  ),
-  PowerId.mente_clara: PowerDef(
-    id: PowerId.mente_clara,
-    helmet: HelmetId.mago,
-    name: 'Mente Clara',
-    active: false,
-    unlockLevel: 2,
-    color: 0x3f7fe0,
-    stats: (l) => {'regen': _lv(l, 0.15, 1.5), 'cost': _lv(l, 0.04, 0.35)},
-    describe: (s) => '+${_pct(s['regen']!)} de regeneração de mana e poderes custam ${_pct(s['cost']!)} menos.',
-  ),
-  PowerId.chama_viva: PowerDef(
-    id: PowerId.chama_viva,
-    helmet: HelmetId.mago,
-    name: 'Chama Viva',
-    active: false,
-    unlockLevel: 5,
-    color: 0xffb03a,
-    stats: (l) => {'splash': _lv(l, 10, 120), 'bonus': _lv(l, 0.06, 0.8)},
-    describe: (s) => 'Bola de fogo com +${jsRound(s['splash']!)}px de explosão e +${_pct(s['bonus']!)} de dano.',
-  ),
+  PowerId.nova: _p(PowerId.nova, HelmetId.mago, 'Nova Arcana', 'Nova', PowerKey.K, 1, 0xb08cff,
+      (l) => {'mult': _lv(l, 2.2, 7), 'radius': _lv(l, 140, 260), 'cooldown': _lv(l, 5000, 2200), 'mp': _lv(l, 40, 140)},
+      (s) => t('Explosão ao redor do mago com {a}px de raio e {b} do ataque. Recarga {c}.', {'a': jsRound(s['radius']!), 'b': _pct(s['mult']!), 'c': _sec(s['cooldown']!)}),
+      base: true),
+  PowerId.gelo: _p(PowerId.gelo, HelmetId.mago, 'Lança de Gelo', 'Gelo', PowerKey.R, 3, 0x8ad8ff,
+      (l) => {'mult': _lv(l, 2, 7), 'slow': _lv(l, 2000, 5000), 'radius': _lv(l, 80, 180), 'splash': _lv(l, 0.5, 0.8), 'cooldown': _lv(l, 3500, 1500), 'mp': _lv(l, 20, 70)},
+      (s) => t('Lança de gelo com {a} do ataque que estilhaça ao bater: monstros num raio de {d}px levam {e} do dano e ficam 60% mais lentos por {b}. Recarga {c}.', {
+            'a': _pct(s['mult']!),
+            'b': _sec(s['slow']!),
+            'c': _sec(s['cooldown']!),
+            'd': jsRound(s['radius']!),
+            'e': _pct(s['splash']!),
+          })),
+  PowerId.meteoro: _p(PowerId.meteoro, HelmetId.mago, 'Meteoro', 'Meteoro', PowerKey.F, 6, 0xff7a1a,
+      (l) => {'mult': _lv(l, 3, 10), 'radius': _lv(l, 90, 200), 'cooldown': _lv(l, 14000, 6000), 'mp': _lv(l, 48, 160)},
+      (s) => t('Um meteoro cai no ponto mirado: {a} do ataque num raio de {b}px. Recarga {c}.', {'a': _pct(s['mult']!), 'b': jsRound(s['radius']!), 'c': _sec(s['cooldown']!)})),
+  PowerId.mente_clara: _p(PowerId.mente_clara, HelmetId.mago, 'Mente Clara', 'Mente', null, 2, 0x3f7fe0,
+      (l) => {'regen': _lv(l, 0.15, 1.5), 'cost': _lv(l, 0.04, 0.35)},
+      (s) => t('+{a} de regeneração de mana e poderes custam {b} menos.', {'a': _pct(s['regen']!), 'b': _pct(s['cost']!)})),
+  PowerId.chama_viva: _p(PowerId.chama_viva, HelmetId.mago, 'Chama Viva', 'Chama', null, 5, 0xffb03a,
+      (l) => {'splash': _lv(l, 10, 120), 'bonus': _lv(l, 0.06, 0.8)},
+      (s) => t('Bola de fogo com +{a}px de explosão e +{b} de dano.', {'a': jsRound(s['splash']!), 'b': _pct(s['bonus']!)})),
 };
 
 /// Poderes de uma classe, na ordem: ativos (K, R, F) e depois passivos.

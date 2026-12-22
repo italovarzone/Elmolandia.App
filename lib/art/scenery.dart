@@ -432,9 +432,11 @@ void _makeLayers(ThemeId t) {
         along(16, (x, _) => _pine(ctx, x, 270, 120 + rand() * 80, css(0x3f6f4a)));
         ctx.fillStyle = css(0x3f6f4a);
         ctx.fillRect(0, 268, _lw, h);
+        // raios de luz entre as árvores, sumindo no alto (sem corte na borda da camada)
+        final ray = ui.Gradient.linear(ui.Offset.zero, ui.Offset(0, h), [css(0xfff8d0, 0), css(0xfff8d0, 0.08), css(0xfff8d0, 0.02)], [0, 0.5, 1]);
         for (var i = 0; i < 4; i++) {
           final x = rand() * _lw;
-          ctx.fillStyle = css(0xfff8d0, 0.07);
+          ctx.fillShader = ray;
           ctx.beginPath();
           ctx.moveTo(x, 0);
           ctx.lineTo(x + 40, 0);
@@ -445,21 +447,35 @@ void _makeLayers(ThemeId t) {
         }
       });
       near((ctx) {
-        along(7, (x, _) {
+        // árvores inteiras em primeiro plano: copa redonda acima do tronco, tudo dentro da camada
+        along(6, (x, _) {
+          final top = 70 + rand() * 40;
+          final r = 38 + rand() * 14;
           ctx.fillStyle = css(0x2a1f16);
-          ctx.fillRect(x - 12, 60, 24, h);
+          ctx.fillRect(x - 10, top, 20, h - top);
           ctx.fillStyle = css(0x3a2a1c);
-          ctx.fillRect(x - 6, 60, 5, h);
-        });
-        ctx.fillStyle = css(0x1f3a22);
-        for (var i = 0; i < 40; i++) {
-          final cx = rand() * _lw;
-          _wrap(cx, (x) {
+          ctx.fillRect(x - 5, top, 4, h - top);
+          ctx.strokeStyle = css(0x2a1f16);
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(x, top + 40);
+          ctx.lineTo(x + r * 0.7, top + 10);
+          ctx.moveTo(x, top + 55);
+          ctx.lineTo(x - r * 0.6, top + 28);
+          ctx.stroke();
+          for (final e in const [
+            [0.0, 0.0, 1.0, 0x1f3a22],
+            [-0.75, 0.35, 0.75, 0x1f3a22],
+            [0.75, 0.3, 0.75, 0x1f3a22],
+            [-0.25, -0.35, 0.6, 0x2a4f2c],
+            [0.35, -0.2, 0.55, 0x2a4f2c],
+          ]) {
+            ctx.fillStyle = css(e[3].toInt());
             ctx.beginPath();
-            ctx.circle(x, rand() * 70, 26 + rand() * 20);
+            ctx.circle(x + e[0] * r, top + e[1] * r, r * e[2]);
             ctx.fill();
-          });
-        }
+          }
+        });
         _ridge(ctx, h, 286, 8, [5, 9], css(0x24452a), rand);
       });
     case ThemeId.pantano:

@@ -21,7 +21,7 @@ class Ambient extends Node {
   late final double _freq;
   late final bool _add;
 
-  Ambient(this.kind, this.viewW) {
+  Ambient(this.kind, this.viewW, [double amount = 1]) {
     _key = const {
       ParticleKind.polen: 'p_polen',
       ParticleKind.folhas: 'p_folha',
@@ -39,7 +39,7 @@ class Ambient extends Node {
       ParticleKind.areia: 60.0,
       ParticleKind.neve: 45.0,
       ParticleKind.brasas: 90.0,
-    }[kind]!;
+    }[kind]! / (amount <= 0 ? 1 : amount);
     _add = kind == ParticleKind.vagalumes || kind == ParticleKind.poeira || kind == ParticleKind.brasas;
     depth = kind == ParticleKind.folhas || kind == ParticleKind.neve ? 26 : 12;
     // começa com a tela já povoada

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../i18n/i18n.dart';
+
 /// Altura lógica do jogo; a largura acompanha a proporção da tela do celular.
 const double gameHeight = 540;
 const double tile = 32;
@@ -21,19 +23,23 @@ HelmetId? helmetFromName(String? s) {
 
 class HelmetDef {
   final HelmetId id;
-  final String name;
-  final String description;
+  final String _name;
+  final String _description;
+  String get name => t(_name);
+  String get description => t(_description);
+  String get skillName => t(_skillName);
   final int price;
   final double baseHp, hpPerLevel, baseMp, mpPerLevel, baseAtk, atkPerLevel;
   final double speed, jump;
   final double attackCooldown;
-  final String skillName;
+  final String _skillName;
+  final double skillCooldown, skillMpCost;
   final int color;
 
   const HelmetDef({
     required this.id,
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
     required this.price,
     required this.baseHp,
     required this.hpPerLevel,
@@ -44,9 +50,13 @@ class HelmetDef {
     required this.speed,
     required this.jump,
     required this.attackCooldown,
-    required this.skillName,
+    required String skillName,
+    required this.skillCooldown,
+    required this.skillMpCost,
     required this.color,
-  });
+  })  : _name = name,
+        _description = description,
+        _skillName = skillName;
 }
 
 const Map<HelmetId, HelmetDef> helmets = {
@@ -65,6 +75,8 @@ const Map<HelmetId, HelmetDef> helmets = {
     jump: 520,
     attackCooldown: 380,
     skillName: 'Investida',
+    skillCooldown: 3500,
+    skillMpCost: 10,
     color: 0xb8c4d6,
   ),
   HelmetId.arqueiro: HelmetDef(
@@ -81,7 +93,9 @@ const Map<HelmetId, HelmetDef> helmets = {
     speed: 245,
     jump: 560,
     attackCooldown: 450,
-    skillName: 'Chuva Tripla',
+    skillName: 'Leque de Flechas',
+    skillCooldown: 3000,
+    skillMpCost: 12,
     color: 0x4f9d4a,
   ),
   HelmetId.mago: HelmetDef(
@@ -99,17 +113,22 @@ const Map<HelmetId, HelmetDef> helmets = {
     jump: 500,
     attackCooldown: 550,
     skillName: 'Nova Arcana',
+    skillCooldown: 5000,
+    skillMpCost: 25,
     color: 0x5b4bd1,
   ),
 };
 
 const List<HelmetId> helmetOrder = HelmetId.values;
 
-const Map<HelmetId, String> classLabel = {
+const Map<HelmetId, String> _classLabel = {
   HelmetId.guerreiro: 'Guerreiro',
   HelmetId.arqueiro: 'Arqueiro',
   HelmetId.mago: 'Mago',
 };
+
+/// Nome da classe ligada a cada capacete, no idioma do jogador.
+String classLabel(HelmetId h) => t(_classLabel[h]!);
 
 const int mageAttackMp = 6;
 const int maxLevel = 100;
@@ -126,7 +145,10 @@ class Drop {
 
 class MonsterDef {
   final String id;
-  final String name;
+
+  /// O nome é montado na hora de mostrar, para seguir o idioma escolhido.
+  final String Function() _name;
+  String get name => _name();
   final Archetype archetype;
   final int phase;
   final int level;
@@ -143,9 +165,9 @@ class MonsterDef {
   final int color;
   final List<Drop> drops;
 
-  const MonsterDef({
+  MonsterDef({
     required this.id,
-    required this.name,
+    required String Function() name,
     required this.archetype,
     required this.phase,
     required this.level,
@@ -161,7 +183,7 @@ class MonsterDef {
     required this.boss,
     required this.color,
     required this.drops,
-  });
+  }) : _name = name;
 }
 
 enum ThemeId { campos, floresta, pantano, gruta, deserto, neve, vulcao }
@@ -189,9 +211,9 @@ class Spawn {
   const Spawn(this.monster, this.x, this.y, this.range);
 }
 
-enum NpcId { bento, aurelia, joaquim }
+enum NpcId { bento, aurelia, joaquim, iara, zefa }
 
-enum BuildingKind { casa_1, casa_2, casa_3, casa_4, banco, acougue, barraca, poco, poste, cerca }
+enum BuildingKind { casa_1, casa_2, casa_3, casa_4, banco, acougue, barraca, poco, poste, cerca, quadro }
 
 class Building {
   final BuildingKind kind;
@@ -202,72 +224,67 @@ class Building {
 }
 
 class NpcDef {
-  final String name;
+  final String _name;
   final String texture;
-  final String prompt;
-  const NpcDef(this.name, this.texture, this.prompt);
+  final String _prompt;
+  const NpcDef(this._name, this.texture, this._prompt);
+  String get name => t(_name);
+
+  /// Texto da interação, sem a tecla (no celular o botão já diz o que faz).
+  String get prompt => t(_prompt).replaceFirst(RegExp(r'^E\s+'), '');
 }
 
 const Map<NpcId, NpcDef> npcs = {
-  NpcId.bento: NpcDef('Mercador Bento', 'mercador', 'Falar com o mercador'),
-  NpcId.aurelia: NpcDef('Dona Aurélia', 'banqueira', 'Entrar no banco'),
-  NpcId.joaquim: NpcDef('Seu Joaquim', 'acougueiro', 'Comprar no açougue'),
+  NpcId.bento: NpcDef('Mercador Bento', 'mercador', 'E  Falar com o mercador'),
+  NpcId.aurelia: NpcDef('Dona Aurélia', 'banqueira', 'E  Entrar no banco'),
+  NpcId.joaquim: NpcDef('Seu Joaquim', 'acougueiro', 'E  Comprar no açougue'),
+  NpcId.iara: NpcDef('Capitã Iara', 'capita', 'E  Ver missões'),
+  NpcId.zefa: NpcDef('Dona Zefa', 'feirante', 'E  Ver a banca dos jogadores'),
 };
+
+class SignDef {
+  final int x;
+  final String text;
+  const SignDef(this.x, this.text);
+}
 
 class ZoneDef {
   final String id;
-  final String name;
+  final String _name;
+  String get name => t(_name);
   final int phase;
   final int? area;
   final int widthTiles;
   final ThemeId theme;
   final bool safe;
+
+  /// Lugar coberto: sem céu nem clima, com parede e piso próprios.
+  final bool interior;
   final int? safeUntil;
   final List<Platform> platforms;
   final List<PortalDef> portals;
   final List<Spawn> spawns;
   final List<Building> buildings;
 
+  /// Placas de madeira fincadas no chão (tutorial), com o texto de cada uma.
+  final List<SignDef> signs;
+
   const ZoneDef({
     required this.id,
-    required this.name,
+    required String name,
     required this.phase,
     this.area,
     required this.widthTiles,
     required this.theme,
     required this.safe,
+    this.interior = false,
     this.safeUntil,
     required this.platforms,
     required this.portals,
     required this.spawns,
     this.buildings = const [],
-  });
+    this.signs = const [],
+  }) : _name = name;
 }
 
 const int groundRow = 15;
-
-const ZoneDef village = ZoneDef(
-  id: 'vila',
-  name: 'Vila do Elmo',
-  phase: 0,
-  widthTiles: 72,
-  theme: ThemeId.campos,
-  safe: true,
-  platforms: [Platform(x: 0, y: groundRow, w: 72)],
-  portals: [PortalDef(0, 69)],
-  spawns: [],
-  buildings: [
-    Building(BuildingKind.poste, 1),
-    Building(BuildingKind.casa_1, 7),
-    Building(BuildingKind.banco, 16, npc: NpcId.aurelia, sign: 'BANCO DO ELMO'),
-    Building(BuildingKind.poste, 22),
-    Building(BuildingKind.casa_2, 26),
-    Building(BuildingKind.barraca, 33, npc: NpcId.bento),
-    Building(BuildingKind.poco, 38),
-    Building(BuildingKind.acougue, 44, npc: NpcId.joaquim, sign: 'AÇOUGUE'),
-    Building(BuildingKind.poste, 50),
-    Building(BuildingKind.casa_3, 54),
-    Building(BuildingKind.casa_4, 60),
-    Building(BuildingKind.cerca, 65),
-  ],
-);

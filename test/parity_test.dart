@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:elmolandia/core/config.dart';
 import 'package:elmolandia/core/gear.dart';
 import 'package:elmolandia/core/phases.dart';
+import 'package:elmolandia/core/items.dart';
 import 'package:elmolandia/core/powers.dart';
+import 'package:elmolandia/core/quests.dart';
 import 'package:elmolandia/core/rng.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,7 +43,7 @@ void main() {
     }
   });
 
-  test('mapas das 126 áreas iguais', () {
+  test('mapas das 126 áreas, tutorial e mercadão iguais', () {
     final zones = golden['zones'];
     for (final e in zones.entries) {
       final z = getZone(e.key);
@@ -63,6 +65,16 @@ void main() {
         expect([s.monster, s.x, s.y, s.range], [q['monster'], q['x'], q['y'], q['range']], reason: '${e.key} spawn $i');
       }
       final portals = (w['portals'] as List).cast<Map<String, dynamic>>();
+      expect(z.portals.length, portals.length, reason: e.key);
+      final builds = (w['buildings'] as List).cast<Map<String, dynamic>>();
+      expect(z.buildings.length, builds.length, reason: e.key);
+      for (var i = 0; i < builds.length; i++) {
+        final b = z.buildings[i];
+        final q = builds[i];
+        expect([b.kind.name, b.x, b.npc?.name, b.sign], [q['kind'], q['x'], q['npc'], q['sign']], reason: '${e.key} building $i');
+      }
+      final signs = (w['signs'] as List).cast<Map<String, dynamic>>();
+      expect(z.signs.map((s) => [s.x, s.text]).toList(), signs.map((s) => [s['x'], s['text']]).toList(), reason: e.key);
       for (var i = 0; i < portals.length; i++) {
         expect([z.portals[i].index, z.portals[i].x, z.portals[i].y], [portals[i]['index'], portals[i]['x'], portals[i]['y']]);
       }
@@ -96,6 +108,26 @@ void main() {
       expect(g.stats.atk, closeTo((s['atk'] as num).toDouble(), 1e-9));
       expect(g.stats.hp, closeTo((s['hp'] as num).toDouble(), 1e-9));
       expect(g.stats.def, closeTo((s['def'] as num).toDouble(), 1e-9));
+    }
+  });
+
+  test('missões iguais', () {
+    final want = golden['quests'] as Map<String, dynamic>;
+    expect(want.length, greaterThan(50));
+    for (final e in want.entries) {
+      final q = questById(e.key);
+      expect(q, isNotNull, reason: e.key);
+      final w = e.value;
+      expect([q!.title, q.text, q.goal, q.monsters, q.item, q.source], [w['title'], w['text'], w['goal'], w['monsters'], w['item'], w['source']], reason: e.key);
+      expect([q.reward.gold, q.reward.xp], [w['reward']['gold'], w['reward']['xp']], reason: e.key);
+      expect(q.reward.items.map((i) => [i.id, i.qty]).toList(), (w['reward']['items'] as List).map((i) => [i['id'], i['qty']]).toList(), reason: e.key);
+    }
+  });
+
+  test('preços dos itens iguais', () {
+    final want = golden['sells'] as Map<String, dynamic>;
+    for (final e in want.entries) {
+      expect([items[e.key]!.price, items[e.key]!.sell], e.value, reason: e.key);
     }
   });
 

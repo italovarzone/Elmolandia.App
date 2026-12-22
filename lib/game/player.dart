@@ -2,9 +2,13 @@ import 'dart:math' as math;
 
 import '../art/painter.dart';
 import '../art/textures.dart';
+import '../audio/sfx.dart';
+import '../core/graphics.dart';
+import '../i18n/i18n.dart';
 import '../core/config.dart';
 import '../core/state.dart';
 import '../net/realtime.dart';
+import 'cape.dart';
 import 'engine.dart';
 
 class PlayerInput {
@@ -13,7 +17,7 @@ class PlayerInput {
 
 // ombro em relação ao pé do personagem (origem do rig)
 const double shoulderX = 1;
-const double shoulderY = -22;
+const double shoulderY = -26;
 const double backShoulderX = -3;
 
 // comprimento do braço até a ponta da arma, por classe
@@ -23,7 +27,7 @@ const Map<HelmetId, double> restAngle = {HelmetId.guerreiro: -25, HelmetId.arque
 
 const double _dashSpeed = 600;
 const double _dashTime = 170;
-const double _dashCooldown = 650;
+const double _dashCooldown = 1400; // esquiva é para o aperto
 const double _doubleTapMs = 280;
 const double _runRampMs = 1400;
 
@@ -43,6 +47,7 @@ class Player {
   late final Sprite bodyImg;
   late final Sprite frontArm;
   late final Sprite backArm;
+  final Cape cape = Cape();
 
   double _actionUntil = 0;
   double _poseUntil = 0;
@@ -77,7 +82,7 @@ class Player {
     backArm = Sprite('px', backShoulderX, shoulderY, originX: 0.5, originY: 0);
     bodyImg = Sprite('px', 0, 0, originX: 0.5, originY: 1);
     frontArm = Sprite('px', shoulderX, shoulderY, originX: 0.5, originY: 0);
-    rig = s.add(Group([backArm, bodyImg, frontArm], depth: 10));
+    rig = s.add(Group([cape.img, backArm, bodyImg, frontArm], depth: 10));
     rig.x = x;
     rig.y = y;
     frontArm.angle = restAngle[state.data.current]!;
@@ -107,9 +112,10 @@ class Player {
   /// Veste no rig o equipamento atual.
   void refreshLook() {
     _tex = ensureHeroSet(state.data.current, state.character.appearance, state.gearKey);
-    bodyImg.key = '$_tex$currentFrame';
+    bodyImg.key = '${_tex}n_$currentFrame';
     frontArm.key = '${_tex}arm';
     backArm.key = '${_tex}back';
+    cape.use(_tex);
   }
 
   void move(PlayerInput input, double time, double delta) {
@@ -137,6 +143,7 @@ class Player {
           dropUntil = time + 250;
         } else {
           body.vy = -state.jumpPower;
+          sfx.play('jump');
           squash(0.8, 1.2);
           dust(4, 0);
         }
@@ -150,6 +157,7 @@ class Player {
       final k = (_fallSpeed / 900).clamp(0.15, 0.4);
       squash(1 + k, 1 - k);
       dust(_fallSpeed > 600 ? 8 : 5, 0);
+      sfx.play('land', volume: (_fallSpeed / 800).clamp(0.35, 1));
     }
     if (!grounded) _fallSpeed = math.max(0, body.vy);
     _wasOnGround = grounded;
@@ -176,8 +184,10 @@ class Player {
         if (state.mp >= 1) {
           running = true;
           _runDir = tapped;
+          sfx.play('run');
         } else {
-          state.message('Sem mana para correr.', 0x8fb8ff);
+          state.message(t('Sem mana para correr.'), 0x8fb8ff);
+          sfx.play('noMana');
         }
       }
       _lastTapDir = tapped;
@@ -197,14 +207,16 @@ class Player {
     if (!state.useMp(math.min(cost, state.mp)) || state.mp <= 0) {
       running = false;
       runCharge = 0;
-      state.message('A mana acabou: você parou de correr.', 0x8fb8ff);
+      state.message(t('A mana acabou: você parou de correr.'), 0x8fb8ff);
+      sfx.play('noMana');
     }
   }
 
   /// Liga a corrida direto (botão de correr do celular).
   void startRun(int dir) {
     if (state.mp < 1) {
-      state.message('Sem mana para correr.', 0x8fb8ff);
+      state.message(t('Sem mana para correr.'), 0x8fb8ff);
+      sfx.play('noMana');
       return;
     }
     running = true;
@@ -236,8 +248,7 @@ class Player {
       final c = runCharge;
       _runPhase += (delta / 1000) * (body.vx.abs() / (16 - 3 * c));
       final step = (_runPhase / math.pi).floor() % 2;
-      frame = step == 0 ? 'run0' : 'run1';
-      _bob = -math.sin(_runPhase).abs() * (2 + 3 * c);
+      frame = stepFrame('r', _runPhase);
       final swing = math.sin(_runPhase) * (38 + 30 * c);
       armBase = restAngle[id]! - 25 - 15 * c + swing;
       backBase = 30 + 20 * c - swing;
@@ -246,12 +257,16 @@ class Player {
         _lastStep = step;
         squash(1.06 + 0.04 * c, 0.94 - 0.03 * c);
         dust(c > 0.5 ? 2 : 1, -facing);
+        sfx.play('step', rate: 1.1);
       }
     } else if (moving) {
-      _runPhase += (delta / 1000) * (body.vx.abs() / 18);
+      _runPhase += (delta / 1000) * (body.vx.abs() / 15);
       final step = (_runPhase / math.pi).floor() % 2;
-      frame = step == 0 ? 'run0' : 'run1';
-      _bob = step == 1 ? -2 : 0;
+      frame = stepFrame('w', _runPhase);
+      if (step != _lastStep) {
+        _lastStep = step;
+        sfx.play('step', volume: 0.7);
+      }
       final swing = math.sin(_runPhase) * 30;
       armBase = restAngle[id]! - 10 + swing;
       backBase = 10 - swing;
@@ -261,10 +276,18 @@ class Player {
       breathe = math.sin(time / 380) * 0.025;
       armBase = restAngle[id]! + math.sin(time / 380) * 4;
       backBase = 12 + math.sin(time / 380) * 3;
+      // pisca de vez em quando
+      if (time % 3700 < 130) frame = 'blink';
     }
 
-    bodyImg.key = '$_tex$frame';
+    bodyImg.key = '${_tex}n_$frame';
     currentFrame = frame;
+    // tronco sobe e desce com a passada: braços e capa vão junto
+    final drop = heroDrop(frame);
+    frontArm.y = shoulderY + drop;
+    backArm.y = shoulderY + drop;
+    cape.img.y = capeAnchorY + drop;
+    cape.update(delta, body.vx, body.vy, grounded, running || isDashing);
     if (time >= _actionUntil) frontArm.angle = lerp(frontArm.angle, armBase, math.min(1, delta / 60));
     backArm.angle = lerp(backArm.angle, backBase, math.min(1, delta / 60));
 
@@ -323,7 +346,7 @@ class Player {
         y: jsRound(y),
         f: facing,
         fr: currentFrame,
-        arm: jsRound(frontArm.angle),
+        arm: jsRound(frontArm.angle).toDouble(),
         h: state.data.current.name,
         g: state.gearKey,
       );
@@ -374,6 +397,7 @@ class Player {
     body.allowGravity = false;
     body.setVelocity(facing * _dashSpeed, 0);
     squash(1.35, 0.78);
+    sfx.play('dash');
     dust(6, -facing);
     _speedLines();
     return true;
@@ -438,6 +462,7 @@ class Player {
 
   /// Cópia translúcida do rig, usada em rastros.
   void ghost(int color, [double alpha = 0.5, double duration = 250]) {
+    if (!graphics.trails) return;
     final parts = [backArm, bodyImg, frontArm]
         .map((p) => Sprite(p.key, p.x, p.y, originX: p.originX, originY: p.originY)
           ..angle = p.angle
@@ -453,7 +478,8 @@ class Player {
   }
 
   void dust(int count, int dir) {
-    for (var i = 0; i < count; i++) {
+    final n = graphics.count(count);
+    for (var i = 0; i < n; i++) {
       final d = s.add(Sprite('poeira', x + between(-10, 10), y - 2, depth: 11))
         ..setTint(0xd8d0c0)
         ..alpha = 0.8;
@@ -471,6 +497,7 @@ class Player {
   }
 
   void _windLine() {
+    if (!graphics.trails) return;
     final l = s.add(Sprite('linha', x - facing * 14, y - between(10, 38), depth: 9))..alpha = 0.55;
     final x0 = l.x, dx = -facing * between(50, 90);
     s.anim(260, (k) {
@@ -481,6 +508,7 @@ class Player {
   }
 
   void _speedLines() {
+    if (!graphics.trails) return;
     for (var i = 0; i < 6; i++) {
       final l = s.add(Sprite('linha', x - facing * between(0, 20), y - between(6, 40), depth: 9))..alpha = 0.8;
       final x0 = l.x, dx = -facing * between(40, 90);
@@ -493,5 +521,3 @@ class Player {
   }
 }
 
-/// Valida o nome do quadro vindo da rede.
-const Set<String> heroFrameNames = {'idle', 'run0', 'run1', 'jump', 'fall'};
