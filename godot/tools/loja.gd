@@ -32,14 +32,19 @@ func run(_first: bool) -> void:
 	await shot("loja")
 	await buy()
 	check_("nada creditado sem pagar", g.hud._card.elmoney == 0)
-	g.close()
+	# em segundo plano a conexão cai e a janela da Loja se fecha
+	g._block("teste")
 	await wait(5)
+	check_("queda fecha a loja", not g._modal is ElmoneyPanel)
+	g._notification(NOTIFICATION_APPLICATION_RESUMED)
+	await get_tree().create_timer(5).timeout
+	check_("voltou antes da confirmacao: ainda zero", g.hud._card.elmoney == 0)
 	var h := HTTPRequest.new()
 	add_child(h)
 	h.request(OS.get_cmdline_user_args()[5])
 	await h.request_completed
-	g._notification(NOTIFICATION_APPLICATION_RESUMED)
-	await until("pago: saldo sobe com a janela fechada", func(): return g.hud._card.elmoney == 150)
+	await until("confirmou depois: saldo sobe sozinho", func(): return g.hud._card.elmoney == 150, 6)
+	check_("para de conferir rapido", g._pay_at == 0 and g._pay_fast == 0)
 	await shot("saldo")
 	await touch(g.hud._btns.loja.get_global_rect().get_center())
 	await until("loja com 150", func(): return g._modal is ElmoneyPanel and g._modal._i.get("elmoney", 0) == 150)

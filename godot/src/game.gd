@@ -25,6 +25,11 @@ var _leaving := false
 var _level_toast: Control
 var _down := 0.0 ## segundos sem servidor
 var _lost: Control
+var _shop_timer := Timer.new()
+var _shop_ask := 0
+var _shop_got := 0
+var _pay_at := 0.0 ## quando abriu o pagamento no navegador (0: nenhum esperando)
+var _pay_fast := 0.0 ## até quando conferir a cada poucos segundos
 var _lost_text: Label
 
 func t(s: String, v: Dictionary = {}) -> String:
@@ -74,6 +79,9 @@ func _ready() -> void:
 	var o := {}
 	if spot is Dictionary and spot.has("x"): o = {"spot": Vector2(spot.x, spot.y)}
 	_enter(State.data.zone, o)
+	_shop_timer.one_shot = true
+	_shop_timer.timeout.connect(_check_shop)
+	add_child(_shop_timer)
 	_check_shop()
 	add_child(daily)
 	if not Settings.auto_seen:
@@ -181,6 +189,7 @@ func open(what: String) -> void:
 		"loja":
 			var p := ElmoneyPanel.new()
 			p.loaded.connect(_wallet)
+			p.paying.connect(_paying)
 			_show(p, "shopOpen")
 		"chat": _open_chat()
 		"opcoes":
@@ -222,20 +231,43 @@ func _npc(id: String) -> void:
 			_show(MarketPanel.new(), "shopOpen")
 		_: _show(ShopPanel.new("acougue" if id == "joaquim" else "bento", maxi(1, Db.phase_of(world.zone.id))), "shopOpen")
 
+## Saldo da Loja: conferido de tempos em tempos e, depois de uma compra, a cada poucos segundos.
+## A confirmação da LivePix pode chegar bem depois de a pessoa voltar do navegador.
 func _check_shop() -> void:
+	_shop_ask += 1
+	var n := _shop_ask
+	_shop_timer.start(3.0 if Time.get_unix_time_from_system() < _pay_fast else 30.0 if hud.shop_on else 15.0)
 	var r := await Api.request(Api.GET, "/shop")
-	if not is_inside_tree(): return
-	if r.ok: _wallet(r.data)
-	# sem resposta (rede ruim na entrada): a Loja não pode sumir a partida toda
-	else: get_tree().create_timer(15).timeout.connect(_check_shop)
+	# na volta do navegador, uma resposta antiga pode chegar depois da nova
+	if not is_inside_tree() or not r.ok or n < _shop_got: return
+	_shop_got = n
+	_wallet(r.data)
+	if _modal is ElmoneyPanel: _modal.take(r.data)
+
+func _paying() -> void:
+	_pay_at = Time.get_unix_time_from_system()
+	_pay_fast = _pay_at + 60
+	_shop_timer.start(3)
 
 func _wallet(info: Dictionary) -> void:
 	_perks = info.owned
+	var got: int = int(info.elmoney) - hud._card.elmoney
+	var paid: bool = _pay_at > 0 and hud._card.elmoney >= 0 and got > 0
 	hud.wallet(info)
+	if not paid: return
+	_pay_at = 0
+	_pay_fast = 0
+	Sfx.play("coins")
+	var text := t("Pagamento confirmado: +{n} elmoneys!", {"n": Db.num(got)})
+	if _modal is ElmoneyPanel: _modal.say(text)
+	else: hud.toast(text, t("Loja"), [], 8, Ui.image(Art.icon("elmoney"), 40))
 
-## Voltou do navegador, onde se paga: confere o saldo na hora.
+## Voltou do navegador, onde se paga: confere na hora e continua conferindo por uns minutos.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready(): _check_shop()
+	if what != NOTIFICATION_APPLICATION_RESUMED or not is_node_ready(): return
+	var now := Time.get_unix_time_from_system()
+	if _pay_at > 0 and now - _pay_at < 7200: _pay_fast = now + 180
+	_check_shop()
 
 func _open_chat() -> void:
 	if is_instance_valid(_chat):

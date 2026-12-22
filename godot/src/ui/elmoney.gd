@@ -2,6 +2,7 @@ class_name ElmoneyPanel extends Modal
 ## Loja de elmoneys: pacotes (pagos na LivePix, no navegador) e vantagens permanentes.
 
 signal loaded(info: Dictionary)
+signal paying ## abriu o pagamento no navegador
 
 var _i := {}
 var _ok := false
@@ -29,10 +30,14 @@ func load_all() -> void:
 	if not is_inside_tree(): return
 	if r.ok:
 		if r.data == _i: return
-		_i = r.data
+		take(r.data)
 		loaded.emit(_i)
-		refresh()
 	else: say(r.error, true)
+
+func take(info: Dictionary) -> void:
+	if info == _i: return
+	_i = info
+	refresh()
 
 func _run(path: String, body: Dictionary) -> Dictionary:
 	if _busy: return {"ok": false, "error": ""}
@@ -68,7 +73,9 @@ func build() -> Control:
 		var b := Ui.btn("R$ %s" % str(p.cents / 100.0).trim_suffix(".0").replace(".", ","), "azul", func():
 			var r := await _run("/shop/checkout", {"pack": id, "accepted": true})
 			if not is_inside_tree(): return
-			if r.ok and str(r.data.url).begins_with("https://"): OS.shell_open(r.data.url)
+			if r.ok and str(r.data.url).begins_with("https://"):
+				paying.emit()
+				OS.shell_open(r.data.url)
 			say(t("Pague na aba da LivePix. Os elmoneys aparecem aqui assim que o pagamento for confirmado.") if r.ok else r.error, not r.ok))
 		b.disabled = not _ok
 		var c := Ui.card(Ui.col([Ui.label(t("Paga o teleporte") if p.elmoney == cost else " ", 12, Ui.GOLD), Ui.image(Art.icon("elmoney"), 48), Ui.label(Db.num(p.elmoney), 20, Ui.SKY, false, true), b], 4), Ui.BORDER if p.elmoney == cost else Ui.WOOD3)
