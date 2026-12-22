@@ -2,6 +2,7 @@ class_name World extends Node2D
 ## Uma zona do jogo: cenário, heróis, monstros, combate, portais e moradores.
 
 signal level_up
+signal coin(at: Vector2) ## moeda apanhada, na posição da tela
 signal panel(kind: String, arg: Variant) ## loja, banco, missões, mercado, diálogo, perfil
 signal travel(zone: String, opts: Dictionary)
 signal hint_changed(text: String)
@@ -1324,7 +1325,6 @@ func celebrate() -> void:
 	var p := player
 	Sfx.play("levelUp")
 	Settings.buzz(80)
-	fx.number(p.position + Vector2(0, -74), t("NÍVEL {n}!", {"n": State.level}), Color("#ffcf5a"), 26)
 	State.say(t("{name} subiu para o nível {n}! Vida e mana restauradas.", {"name": State.helmet.name, "n": State.level}), "#ffcf5a")
 	fx.burst(p.position + Vector2(0, -20), Color("#ffcf5a"), 26, 60)
 	fx.ring(p.position + Vector2(0, -20), Color("#ffe9a3"), 0.2, 1.4, 600)
@@ -1382,6 +1382,7 @@ func _collect(p: Pick) -> void:
 	if p.id == "moeda":
 		State.add_gold(p.qty)
 		Sfx.play("coin")
+		coin.emit(get_viewport().canvas_transform * at)
 		fx.say(at, "+%d" % p.qty, Color("#ffd34d"), 12)
 		fx.flash(at, Color("#ffd34d"), 0.5)
 		_drop_pick(p)

@@ -19,6 +19,7 @@ var _banner: Label
 var _toasts: VBoxContainer
 var _lines := []
 var shop_on := false
+var daily: Daily
 var _btns := {}
 var _tick := 0.0
 var _buff_on := false
@@ -28,6 +29,7 @@ class HeroCard extends Control:
 	var mp := 1.0
 	var xp := 0.0
 	var ghost := 1.0 ## vida perdida que escorre devagar
+	var gold := -1.0 ## o número corre até o valor certo
 	var _last := []
 	func _init() -> void:
 		size = Vector2(300, 96)
@@ -42,7 +44,9 @@ class HeroCard extends Control:
 		mp = lerpf(mp, m, k)
 		xp = lerpf(xp, x, k * 0.6)
 		ghost = maxf(hp, ghost - d * 0.35)
-		var now := [snappedf(hp, 0.002), snappedf(mp, 0.002), snappedf(xp, 0.002), snappedf(ghost, 0.004), ceili(State.hp), floori(State.mp), State.data.gold, State.level, State.gear_key, State.attr_points, State.power_points]
+		var g: int = State.data.gold
+		gold = move_toward(gold, g, maxf(1, absf(g - gold) * 5) * d * 2) if gold >= 0 and gold < g else float(g)
+		var now := [snappedf(hp, 0.002), snappedf(mp, 0.002), snappedf(xp, 0.002), snappedf(ghost, 0.004), ceili(State.hp), floori(State.mp), int(gold), State.level, State.gear_key, State.attr_points, State.power_points]
 		if now != _last:
 			_last = now
 			queue_redraw()
@@ -68,7 +72,7 @@ class HeroCard extends Control:
 		var words := [
 			[str(State.level), Vector2(13, 81), 42, C, Color.WHITE], [State.character.name, Vector2(78, 20), 212, L, Color("#fff7c2")],
 			["%d/%d" % [ceili(State.hp), roundi(State.max_hp)], Vector2(76, 40), 214, C, Color.WHITE], ["%d/%d" % [floori(State.mp), roundi(State.max_mp)], Vector2(76, 59), 214, C, Color.WHITE],
-			[Db.num(State.data.gold), Vector2(96, 88), 120, L, Ui.GOLD]]
+			[Db.num(int(gold)), Vector2(96, 88), 120, L, Ui.GOLD]]
 		var up := State.attr_points + State.power_points
 		if up > 0: words.append(["★ +%d" % up, Vector2(200, 88), 88, HORIZONTAL_ALIGNMENT_RIGHT, Ui.FOCUS])
 		var f := Ui.bold()
@@ -169,7 +173,7 @@ func _ready() -> void:
 	add_child(_log)
 	_menu = Ui.row([], 8)
 	add_child(_menu)
-	for m in [["chat", "chat"], ["loja", "elmoney"], ["amigos", "amigos"], ["missoes", "missoes"], ["mapa", "mapa"], ["inventario", "inventario"], ["opcoes", "opcoes"]]:
+	for m in [["chat", "chat"], ["diario", "presente"], ["loja", "elmoney"], ["amigos", "amigos"], ["missoes", "missoes"], ["mapa", "mapa"], ["inventario", "inventario"], ["opcoes", "opcoes"]]:
 		_menu.add_child(_top_btn(m[0], m[1]))
 	_zone = Ui.stroke(Ui.label("", 18, Ui.SKY, false, true))
 	_net = Ui.stroke(Ui.label("", 13, Color("#c8c8d0")), 4)
@@ -223,9 +227,10 @@ func _top_btn(id: String, ic: String) -> Button:
 func badges() -> void:
 	_btns.chat.visible = Net.online
 	_btns.loja.visible = shop_on
+	_btns.diario.visible = daily != null and daily.on
 	var ready := 0
 	for id in State.data.quests.active: if State.quest_status(Db.quest(id)) == "pronta": ready += 1
-	for x in [["missoes", ready if ready else State.data.quests.active.size()], ["inventario", State.best_gear().size()]]:
+	for x in [["diario", daily.ready_count() if daily else 0], ["missoes", ready if ready else State.data.quests.active.size()], ["inventario", State.best_gear().size()]]:
 		var b: Button = _btns[x[0]]
 		if b.get_meta("n", -1) == x[1]: continue
 		b.set_meta("n", x[1])

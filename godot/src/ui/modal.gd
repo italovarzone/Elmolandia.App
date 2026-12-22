@@ -76,7 +76,15 @@ func _changed() -> void:
 func refresh() -> void:
 	if not _dirty:
 		_dirty = true
-		render.call_deferred()
+		_soon.call_deferred()
+
+## Refaz a janela, mas nunca com o dedo na tela: trocar o botão entre encostar e soltar perderia o toque
+## (e cortaria um arrasto no meio). O limite é para o caso de o sistema não avisar que o dedo saiu.
+func _soon() -> void:
+	var end := Time.get_ticks_msec() + 4000
+	while is_inside_tree() and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Time.get_ticks_msec() < end:
+		await get_tree().process_frame
+	if _dirty: render()
 
 func say(text: String, bad := false) -> void:
 	note = text
@@ -93,6 +101,7 @@ func _paint_note() -> void:
 func render() -> void:
 	_dirty = false
 	if not is_inside_tree(): return
+	_sig = signature()
 	if is_instance_valid(_sc): _scroll_at[_sc.get_meta("tab")] = _sc.scroll_vertical
 	for k in _box.get_children():
 		_box.remove_child(k)

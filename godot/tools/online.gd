@@ -8,7 +8,7 @@ func _ready() -> void:
 	out = a[0]
 	me = "Ana" + a[4] if a[1] == "a" else "Beto" + a[4]
 	other = "Beto" + a[4] if a[1] == "a" else "Ana" + a[4]
-	Settings.lang = "pt"
+	Settings.lang = a[2]
 	Settings.token = ""
 	OS.set_environment("ELMO_SERVIDOR", a[3])
 	Db.load_lang()

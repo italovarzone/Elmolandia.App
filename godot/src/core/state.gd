@@ -7,6 +7,7 @@ signal helmet_changed
 signal gear_changed
 signal message(text: String, color: Color)
 signal quest_offer(q: Dictionary)
+signal rewarded(gold: int, xp: int, items: Array) ## recompensa de missão entregue
 signal synced(text: String)
 
 const MAX_POCKET_GOLD := 10000000
@@ -1025,6 +1026,7 @@ func claim_quest(q: Dictionary) -> Dictionary:
 		add_item(it.id, it.qty)
 	data.gold += q.reward.gold
 	var ups := gain_xp(q.reward.xp)
+	rewarded.emit(q.reward.gold, q.reward.xp, q.reward.items)
 	return {"ok": true, "text": t("Missão concluída: +{a} moedas e +{b} XP.", {"a": q.reward.gold, "b": q.reward.xp}), "levels": ups}
 
 ## Números de outro jogador, pelas mesmas contas do herói (só leitura; o save não muda).

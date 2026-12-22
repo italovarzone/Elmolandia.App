@@ -6,6 +6,10 @@ signal exited
 var world: World
 var pace := Pace.new()
 var hud := Hud.new()
+var daily := Daily.new()
+var party := Party.new()
+var _quick := {} ## missão rápida pronta -> aviso
+var _gift_toast: Control
 var _hud_layer := CanvasLayer.new()
 var _win_layer := CanvasLayer.new()
 var _fade_layer := CanvasLayer.new()
@@ -38,6 +42,17 @@ func _ready() -> void:
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade_layer.add_child(_fade)
+	# as festas ficam por cima das janelas
+	var party_layer := CanvasLayer.new()
+	party_layer.layer = 25
+	add_child(party_layer)
+	party_layer.add_child(party)
+	party.windowed = busy
+	State.rewarded.connect(party.chest)
+	daily.won.connect(func(g, items): party.chest(g, 0, items))
+	daily.changed.connect(_daily)
+	daily.finished.connect(_quick_done)
+	hud.daily = daily
 	hud.open.connect(open)
 	hud.claim.connect(_claim)
 	State.quest_offer.connect(_offer)
@@ -60,6 +75,7 @@ func _ready() -> void:
 	if spot is Dictionary and spot.has("x"): o = {"spot": Vector2(spot.x, spot.y)}
 	_enter(State.data.zone, o)
 	_check_shop()
+	add_child(daily)
 	if not Settings.auto_seen:
 		hud.toast(t("Seu herói agora ataca quem está perto e usa a poção do atalho quando a vida baixa. Você pode desligar em Opções."), t("Ajuda automática"), [[t("Entendi"), "verde", _auto_ok], [t("Opções"), "madeira", func():
 			_auto_ok()
@@ -80,6 +96,7 @@ func _enter(id: String, o: Dictionary) -> void:
 	world.setup(id, o)
 	world.travel.connect(travel)
 	world.level_up.connect(_level_up)
+	world.coin.connect(func(at): party.coins(at, 1))
 	world.panel.connect(_panel)
 	world.hint_changed.connect(hud.touch.set_hint)
 	hud.world = world
@@ -110,6 +127,7 @@ func travel(id: String, o: Dictionary) -> void:
 func _process(d: float) -> void:
 	pace.hold = _going or busy() or not is_instance_valid(world) or is_instance_valid(_lost)
 	_link(d)
+	party.purse = hud._card.position + Vector2(84, 82)
 
 # ---------- janelas ----------
 
@@ -148,6 +166,9 @@ func open(what: String) -> void:
 			p.show_map.connect(open.bind("mapa"))
 			_show(p)
 		"mapa": _map()
+		"diario":
+			hud.dismiss(_gift_toast)
+			_show(DailyPanel.new(daily))
 		"missoes":
 			var p := QuestPanel.new()
 			p.levels.connect(world.celebrate)
@@ -241,6 +262,7 @@ func _close_chat() -> void:
 # ---------- nível ----------
 
 func _level_up() -> void:
+	party.level(State.level)
 	hud.dismiss(_level_toast)
 	if State.attr_points <= 0 and not State.can_learn(): return
 	_level_toast = hud.toast(t("Você tem pontos para gastar em atributos e poderes."), t("NÍVEL {n}!", {"n": State.level}), [[t("Melhorar tudo"), "verde", func():
@@ -282,6 +304,35 @@ func _quests() -> void:
 		if State.quest_status(Db.quest(id)) == "pronta": continue
 		hud.dismiss(_ready_quests[id])
 		_ready_quests.erase(id)
+
+# ---------- prêmio diário ----------
+
+var _gift_day := -1
+func _daily() -> void:
+	hud.badges()
+	if not daily.on: return
+	for i in _quick.keys():
+		if not daily.done(i):
+			hud.dismiss(_quick[i])
+			_quick.erase(i)
+	if daily.info.claimed:
+		hud.dismiss(_gift_toast)
+		return
+	# um aviso por dia, não a cada consulta
+	var day := int((Time.get_unix_time_from_system() + daily.left()) / 86400)
+	if day == _gift_day: return
+	_gift_day = day
+	hud.dismiss(_gift_toast)
+	_gift_toast = hud.toast(t("Seu baú de hoje está esperando."), t("Prêmio diário"), [[t("Abrir o baú"), "ouro", func(): _get_daily(-1)], [t("Depois"), "madeira", Callable()]], 20)
+
+func _get_daily(i: int) -> void:
+	var err := await daily.claim(i)
+	if err: State.say(err, "#ff9f8a")
+
+func _quick_done(i: int) -> void:
+	if busy() and _modal is DailyPanel: return
+	Sfx.play("questDone")
+	_quick[i] = hud.toast(Daily.text(daily.info.quick[i]), t("Missão rápida completa!"), [[t("Receber"), "ouro", func(): _get_daily(i)], [t("Depois"), "madeira", Callable()]], 20)
 
 # ---------- social ----------
 

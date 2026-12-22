@@ -219,6 +219,11 @@ static func spacer() -> Control:
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return c
 
+static func spacer_y() -> Control:
+	var c := gap()
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return c
+
 static func grow(c: Control) -> Control:
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return c
