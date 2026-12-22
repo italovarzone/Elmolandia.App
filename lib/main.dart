@@ -131,6 +131,43 @@ class _AppRootState extends State<AppRoot> {
             duration: const Duration(milliseconds: 250),
             child: KeyedSubtree(key: ValueKey('$_screen${lang.name}'), child: child),
           ),
+          // idioma e música nas telas de entrada
+          if (_screen == _Screen.auth || _screen == _Screen.select)
+            Positioned(
+              top: 6,
+              right: 8,
+              child: SafeArea(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final l in Lang.values)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: WoodButton(
+                          l.name.toUpperCase(),
+                          selected: l == lang,
+                          fontSize: 11,
+                          onPressed: l == lang
+                              ? null
+                              : () async {
+                                  await changeLang(l);
+                                  if (mounted) setState(() {});
+                                },
+                        ),
+                      ),
+                    const SizedBox(width: 4),
+                    WoodButton(
+                      sfx.musicOn ? '🎵' : '🔇',
+                      fontSize: 11,
+                      onPressed: () {
+                        setState(() => sfx.musicOn = !sfx.musicOn);
+                        sfx.save();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (_entering)
             ColoredBox(
               color: const Color(0xcc000000),
