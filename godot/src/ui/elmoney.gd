@@ -75,11 +75,14 @@ func _buy(id: String, name_: String, done: String) -> void:
 	if is_inside_tree(): load_all()
 
 ## Leva o mascote com este personagem; null deixa em casa.
-func _choose(pet: Variant) -> void:
-	var r := await _run("/characters/%s/pet" % State.character.id, {"pet": pet})
-	if r.ok: State.set_pet(r.data.pet)
-	elif is_inside_tree() and r.error: say(r.error, true)
-	if is_inside_tree(): refresh()
+func _choose(pet: Variant, away := false) -> void:
+	if _busy: return
+	_busy = true
+	var e := await State.choose_pet(pet, away)
+	_busy = false
+	if not is_inside_tree(): return
+	if e: say(e, true)
+	refresh()
 
 func _perk(id: String, name_: String, text: String, owned: String, done: String) -> Control:
 	var end: Control = Ui.label(owned, 15, Ui.OK) if id in _i.owned else _price(id, name_, done)
@@ -89,15 +92,31 @@ func _perk(id: String, name_: String, text: String, owned: String, done: String)
 func _pet(row: int) -> Control:
 	var p: Array = Pet.LIST[row]
 	var out: bool = State.character.get("pet") == p[0]
-	var end: Control
-	if "pet_" + p[0] in _i.owned: end = Ui.btn(t("Deixar em casa") if out else t("Levar junto"), "madeira" if out else "azul", func(): _choose(null if out else p[0]))
-	else: end = _price("pet_" + p[0], t(p[1]), t("{name} agora é seu!", {"name": t(p[1])}))
-	var text := Ui.hint(t(p[2]), 13)
-	text.size_flags_vertical = SIZE_EXPAND_FILL
-	var c := Ui.col([Pet.Face.new(row, 80, out), Ui.label(t(p[1]), 17, Ui.GOLD if out else Ui.TEXT, false, true), text, end], 4)
-	for l in c.get_children():
+	var away: bool = out and State.character.get("petAway") == true
+	var owned: bool = "pet_" + p[0] in _i.owned
+	var me := State.pet_of(p[0])
+	var who := Ui.col([Pet.Face.new(row, 80, out and not away), Ui.label(t(p[1]), 17, Ui.GOLD if out else Ui.TEXT, false, true)], 3)
+	if owned: who.add_child(Pet.Bar.new(me.level, me.xp))
+	who.custom_minimum_size.x = 116
+	who.size_flags_horizontal = SIZE_FILL
+	for l in who.get_children():
 		if l is Label: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var card := Ui.card(c, Ui.GOLD if out else Ui.WOOD3)
+	var info := Ui.col([Ui.hint(t(p[2]), 13)], 3)
+	for x in Pet.PASSIVES[p[0]]:
+		info.add_child(Ui.label(t(x[1]), 15, Ui.GOLD, false, true))
+		info.add_child(Ui.label(Pet.passive_text(x, me.level if owned else 0), 14, Ui.TEXT, true))
+	info.size_flags_horizontal = SIZE_EXPAND_FILL
+	info.size_flags_vertical = SIZE_EXPAND_FILL
+	var end: Control
+	if owned:
+		var k := [Ui.btn(t("Acompanhar"), "ouro" if out and not away else "madeira", func(): if not out or away: _choose(p[0]), 15), Ui.btn(t("Guardar"), "ouro" if away else "madeira", func(): if not away: _choose(p[0], true), 15)]
+		if out: k.append(Ui.btn(t("Deixar em casa"), "madeira", func(): _choose(null), 15))
+		for b in k: b.size_flags_horizontal = SIZE_EXPAND_FILL
+		end = Ui.row(k, 6)
+	else: end = _price("pet_" + p[0], t(p[1]), t("{name} agora é seu!", {"name": t(p[1])}))
+	var top := Ui.row([who, info], 10)
+	top.size_flags_vertical = SIZE_EXPAND_FILL
+	var card := Ui.card(Ui.col([top, end], 6), Ui.GOLD if out else Ui.WOOD3)
 	card.size_flags_horizontal = SIZE_EXPAND_FILL
 	return card
 
@@ -112,8 +131,8 @@ func build() -> Control:
 		if _i.perks.has("pet_" + Pet.LIST[r][0]): pets.append(_pet(r))
 	if pets.size():
 		k.append(Ui.title(t("Mascotes")))
-		k.append(Ui.hint(t("Seguem o herói e buscam as moedas e os itens que caem por perto. Todos fazem o mesmo: escolha pela cara. Os outros jogadores também veem.")))
-		var g := Ui.grid(4, pets, 10)
+		k.append(Ui.hint(t("Acompanhando, o mascote morde quem você ataca, busca o que cai no chão, usa as passivas e aprende toda a experiência que você ganha. Guardado, vira uma essência em volta do herói e aprende só 20%. O nível vai até 50, separado em cada personagem, e nada disso tira experiência de você.")))
+		var g := Ui.grid(2, pets, 10)
 		g.size_flags_horizontal = SIZE_EXPAND_FILL
 		k.append(g)
 	k.append(Ui.title(t("Comprar elmoneys")))

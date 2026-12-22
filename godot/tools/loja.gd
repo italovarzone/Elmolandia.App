@@ -104,11 +104,16 @@ func run(_first: bool) -> void:
 	await get_tree().create_timer(1.0).timeout
 	check_("mascote do outro aparece", w._pets.has(9999))
 	await shot("outro")
-	Net.pet_changed.emit(9999, "assombrinho")
+	Net.pet_changed.emit(9999, {"pet": "assombrinho", "pl": 1, "pg": false})
 	check_("outro trocou", w._pets[9999].id == "assombrinho")
-	Net.pet_changed.emit(9999, "bicho_do_futuro")
+	Net.pet_changed.emit(9999, {"pet": "bicho_do_futuro"})
 	check_("mascote desconhecido nao quebra", not w._pets.has(9999))
-	Net.pet_changed.emit(9999, "mordebau")
+	Net.pet_changed.emit(9999, {"pet": "mordebau", "pl": 50, "pg": true})
+	check_("essencia do outro", w._pets[9999] is Pet.Orb and w._pets[9999]._size > 1.5)
+	await wait(5)
+	await shot("outro2")
+	Net.pet_changed.emit(9999, {"pet": "mordebau", "pl": 2, "pg": true})
+	check_("nivel novo do outro", w._pets[9999]._size < 0.6)
 	Net.left.emit(9999)
 	check_("saiu com o mascote", not w._pets.has(9999) and not w.remotes.has(9999))
 	await wait(10)
@@ -119,6 +124,139 @@ func run(_first: bool) -> void:
 	await wait(20)
 	await shot("mochila36")
 	g.close()
+	await luta(g)
 	g.travel("fase_1_1", {"col": 12.0})
 	await get_tree().create_timer(1.5).timeout
 	check_("mascote muda de zona junto", g.world.zone.id == "fase_1_1" and g.world.pet != null)
+
+	# o botão do lado do quadro do herói guarda e chama
+	await touch(g.hud._pet.get_global_rect().get_center())
+	await until("botao guarda", func(): return State.character.petAway and g.world.pet == null and g.world.pet_orb != null)
+	r = await State.load_character(State.character.id)
+	check_("nivel e modo voltam do servidor", r.ok and State.character.petAway and State.pet_of("ossudo").level == 7)
+
+func leva(id: String, lv: int, away := false) -> void:
+	State.data.pets[id] = {"level": lv, "xp": 0}
+	State.set_pet(id, away)
+
+## Deixa o mascote bater sozinho por um tempo e devolve o dano.
+func bate(w: World, e: Enemy, ms: float) -> float:
+	e.hp = 1e6
+	var end := w.now + ms
+	while w.now < end:
+		w._pet_prey[e] = w.now
+		w.player.inv_until = w.now + 1000
+		await wait(1)
+	return 1e6 - e.hp
+
+func luta(g: Game) -> void:
+	g.travel("fase_1_2", {"col": 8.0})
+	await get_tree().create_timer(1.5).timeout
+	var w: World = g.world
+	var shared := w._shared
+	Settings.auto_attack = false
+	w._shared = false
+	State.data.progress.guerreiro.level = 30
+	State.full_restore()
+	var e: Enemy = w.enemies[0]
+	for x in w.enemies: x.networked = false
+	w.player.put(e.position + Vector2(-60, -4))
+	leva("uivinho", 1)
+	State.gain_xp(20)
+	check_("xp cheio", State.pet_of("uivinho").xp == 20)
+	leva("uivinho", 1, true)
+	for i in 10: State.gain_xp(3)
+	check_("20% guardado", State.pet_of("uivinho").xp == 6)
+	State.gain_xp(9000000)
+	check_("para no 50", State.pet_of("uivinho").level == 50 and State.pet_of("uivinho").xp == 0)
+	State.data.progress.guerreiro.level = 100
+	leva("gosmito", 1)
+	State.gain_xp(10)
+	check_("heroi no 100 ainda treina", State.pet_of("gosmito").xp == 10)
+	State.data.progress.guerreiro.level = 30
+	leva("uivinho", 50, true)
+	await wait(6)
+	await shot("orbe50")
+	leva("uivinho", 1, true)
+	await wait(6)
+	await shot("orbe1")
+	leva("gosmito", 1)
+	var fraco := await bate(w, e, 2600)
+	leva("gosmito", 50)
+	var forte := await bate(w, e, 2600)
+	check_("morde sozinho e o nivel pesa %d %d" % [fraco, forte], fraco > 0 and forte > fraco * 2)
+	check_("deixa lento", e._slow_until > w.now)
+	await shot("luta")
+	leva("gosmito", 50, true)
+	check_("guardado nao morde", await bate(w, e, 1500) == 0)
+	leva("oitopatas", 50)
+	check_("veneno soma", await bate(w, e, 2600) > forte * 1.1)
+	leva("morceguim", 50)
+	State.damage(State.max_hp * 0.5)
+	var h := State.hp
+	await bate(w, e, 1500)
+	check_("mordida vampira", State.hp > h)
+	State.set_pet(null)
+	var hp0 := State.max_hp
+	var cr := State.crit_chance
+	var tk := State.damage_taken_mult
+	leva("pedrusco", 50)
+	check_("pele de pedra", absf(State.max_hp / hp0 - 1.15) < 0.01)
+	w._pet_bites = 3
+	await bate(w, e, 1500)
+	check_("terremoto", w._pet_bites >= 4)
+	e.hp = 1e6
+	State.full_restore()
+	w._hurt(40, 1, e)
+	check_("devolve", e.hp < 1e6)
+	leva("pedrusco", 50, true)
+	check_("guardado nao da vida", State.max_hp == hp0)
+	leva("morceguim", 50)
+	check_("sonar", absf(State.crit_chance - cr - 0.08) < 0.001)
+	leva("besourico", 50)
+	check_("casco", absf(State.damage_taken_mult / tk - 0.88) < 0.001)
+	check_("perfil de outro nao usa o meu", absf(State.stats_of({"helmet": "guerreiro", "level": 30, "attributes": {}, "powers": {}, "equipment": {}}).taken / tk - 1) < 0.001)
+	leva("assombrinho", 50)
+	w._pet_save_at = 0
+	State.full_restore()
+	for i in 60:
+		if State.hp <= 1: break
+		w._hurt(1e6, 1, e)
+	check_("segura o golpe fatal", State.hp == 1 and w._pet_save_at > w.now + 80000)
+	State.full_restore()
+	State.mp = 0
+	w._pet_kill(e)
+	check_("almas", State.mp > 0)
+	leva("ossudo", 50)
+	w._pet_kills = 0
+	var n := w._picks.size()
+	for i in 6: w._pet_kill(e)
+	check_("cova", w._picks.size() == n + 5)
+	leva("mordebau", 50)
+	n = w._picks.size()
+	for i in 300: w._pet_kill(e)
+	check_("bau surpresa %d" % (w._picks.size() - n), w._picks.size() - n in range(6, 60))
+	for p in w._picks.duplicate(): w._drop_pick(p)
+	leva("cogumirim", 50)
+	State.damage(State.max_hp * 0.5)
+	w._hurt_at = w.now
+	w._pet_heal_at = 0
+	h = State.hp
+	await wait(4)
+	check_("esporos", State.hp - h >= State.max_hp * 0.029)
+	w._shared = shared
+	Settings.auto_attack = true
+	# volta ao que o servidor conhece
+	State.data.pets.ossudo = {"level": 7, "xp": 100}
+	State.set_pet("ossudo")
+	State.save()
+	await State.flush()
+	g.open("loja")
+	await get_tree().create_timer(0.8).timeout
+	g._modal._sc.scroll_vertical = 330
+	await wait(10)
+	await shot("cartoes")
+	g._modal._sc.scroll_vertical = 1000
+	await wait(10)
+	await shot("cartoes2")
+	g.close()

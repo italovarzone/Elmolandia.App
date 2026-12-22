@@ -1,5 +1,5 @@
 class_name Pet extends Node2D
-## Mascote: filhote de monstro que segue o herói e, quando recebe um alvo, vai até ele. Só visual, sem física.
+## Mascote: filhote de monstro que segue o herói e, quando recebe um alvo, vai até ele. Só desenho e movimento: quem dá o golpe é o mundo.
 ## A arte e a ordem das linhas vêm da versão web (tools/mascotes.py e src/pets.ts). Os preços são do servidor.
 
 const CELL := 80
@@ -16,6 +16,38 @@ const LIST := [
 	["pedrusco", "Pedrusco", "Caiu do Golem Ancião quando ainda era pedrinha."],
 ]
 const FLIES := ["morceguim", "assombrinho"]
+## Passivas: chave, nome, texto, força no nível 1 e no 50. Só valem com ele acompanhando.
+const PASSIVES := {
+	"gosmito": [["slow", "Baba Grudenta", "A mordida gruda: o monstro fica lento por {n} s.", 1, 3]],
+	"cogumirim": [["heal", "Esporos do Bem", "A cada 6 segundos, cura {n}% da sua vida.", 1, 3]],
+	"besourico": [["shell", "Casco Emprestado", "Você recebe {n}% menos dano.", 3, 12]],
+	"uivinho": [["pack", "Instinto de Matilha", "O monstro que ele morde leva {n}% mais dano seu.", 4, 15]],
+	"morceguim": [["vamp", "Mordida Vampira", "{n}% do dano da mordida vira vida para você.", 20, 60], ["crit", "Sonar", "Acha o ponto fraco: +{n}% de chance de crítico.", 2, 8]],
+	"oitopatas": [["poison", "Veneno Caseiro", "A mordida envenena: mais {n}% do dano em 3 segundos.", 40, 150], ["loot", "Teia da Sorte", "Monstros soltam itens {n}% mais vezes.", 5, 25]],
+	"ossudo": [["dig", "Cova do Tesouro", "A cada {n} monstros derrotados, desenterra um saco de moedas.", 12, 6], ["double", "Faro de Osso", "{n}% de chance de o material cair em dobro.", 4, 15]],
+	"assombrinho": [["dodge", "Corpo de Fumaça", "{n}% de chance de o golpe atravessar você.", 4, 12], ["soul", "Colhe-almas", "Cada monstro derrotado devolve {n}% da sua mana.", 1, 4], ["save", "Ainda Não!", "Um golpe fatal deixa você com 1 de vida. Recarrega em {n} s.", 180, 90]],
+	"mordebau": [["gold", "Barriga de Moeda", "Monstros soltam {n}% mais moedas.", 5, 25], ["reach", "Linguão", "Busca o que caiu {n}% mais longe.", 20, 100], ["gift", "Baú Surpresa", "{n}% de chance de cuspir uma poção quando um monstro cai.", 2, 8]],
+	"pedrusco": [["hp", "Pele de Pedra", "+{n}% de vida máxima.", 4, 15], ["quake", "Terremoto", "A cada 4 mordidas, treme o chão: {n}% do dano em todos por perto.", 60, 150], ["thorns", "Bateu, Levou", "Devolve {n}% do dano que você recebe.", 15, 60]],
+}
+const COLORS := {"gosmito": Color("#5fd35a"), "cogumirim": Color("#e5483f"), "besourico": Color("#7f5cf0"), "uivinho": Color("#e0913a"), "morceguim": Color("#e0407a"), "oitopatas": Color("#b04ad8"), "ossudo": Color("#f2e6c4"), "assombrinho": Color("#7fe0ff"), "mordebau": Color("#ffb02e"), "pedrusco": Color("#8fa8bc")}
+const MAX_LEVEL := 50
+const AWAY_XP := 0.2 ## guardado, aprende só esta parte da experiência
+const BITE_MS := 1200.0
+
+static func at_level(a: float, b: float, level: int) -> float:
+	return a + (b - a) * (level - 1) / (MAX_LEVEL - 1)
+
+## Dano da mordida, em relação ao ataque do herói.
+static func bite(level: int) -> float:
+	return at_level(0.15, 0.6, level)
+
+static func _short(n: float) -> String:
+	var s := str(roundi(n)) if n >= 10 else str(snappedf(n, 0.1)).trim_suffix(".0")
+	return s if Settings.lang == "en" else s.replace(".", ",")
+
+## Texto da passiva. Nível 0 (ainda não comprado): mostra do nível 1 ao 50.
+static func passive_text(p: Array, level: int) -> String:
+	return Db.t(p[2], {"n": _short(at_level(p[3], p[4], level)) if level else Db.t("{a} a {b}", {"a": _short(p[3]), "b": _short(p[4])})})
 const HAPPY := 420.0
 static var sheet: Texture2D = load("res://art/mascotes.png")
 
@@ -53,7 +85,7 @@ func tick(now: float, delta: float, hero: Vector2, facing: int, floor_at: Callab
 	var t := now + _seed
 	var goal_x: float = target.x if target != null else hero.x - facing * 40
 	# longe demais (portal, teleporte, queda): aparece direto do lado do herói
-	if position.distance_to(hero) > 420:
+	if position.distance_to(hero) > 760:
 		position = Vector2(goal_x, hero.y)
 		reset_physics_interpolation()
 	var dx := goal_x - position.x
@@ -88,6 +120,62 @@ func cheer(now: float) -> void:
 func _draw() -> void:
 	draw_texture_rect_region(sheet, Rect2(-20, -40 - _hop, 40, 40), cell(_row, _frame))
 
+## Mascote guardado: a essência dele, na cor dele, gira em volta do herói e cresce com o nível.
+class Orb extends Node2D:
+	var id := ""
+	var level := 1: set = _set_level
+	var _z := 0
+	var _t := randf() * 6000
+	var _size := 0.5
+	var _tail := 1
+	var _parts: Array[Sprite2D] = []
+	var _core: Node2D
+
+	static func make(pet: Variant, lv: int, z: int) -> Orb:
+		if Pet.row_of(pet) < 0: return null
+		var o := Orb.new()
+		o.id = pet
+		o._z = z
+		o.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		for i in 4:
+			var s := Sprite2D.new()
+			s.texture = Art.glow()
+			s.modulate = Pet.COLORS[pet]
+			o._parts.append(s)
+			o.add_child(s)
+		o._core = Node2D.new()
+		o._core.draw.connect(func():
+			var c: Color = Pet.COLORS[pet]
+			Sheet.put(o._core, Sheet.DISC, Vector2.ZERO, 11, c.darkened(0.55))
+			Sheet.put(o._core, Sheet.DISC, Vector2.ZERO, 9, c)
+			Sheet.put(o._core, Sheet.DISC, Vector2(-3, -3), 3.2, Color(1, 1, 1, 0.85)))
+		o.add_child(o._core)
+		o.level = lv
+		return o
+
+	func _set_level(v: int) -> void:
+		level = v
+		var k := float(v - 1) / (Pet.MAX_LEVEL - 1)
+		_size = 0.5 + 1.1 * k
+		_tail = 1 + roundi(2 * k)
+
+	## `hero`: os pés do herói.
+	func tick(now: float, hero: Vector2) -> void:
+		position = hero
+		var beat := 1 + sin(now / 260) * 0.08
+		for i in 4:
+			var a := (now + _t) / 620 - i * 0.34
+			var at := Vector2(cos(a) * (26 + _size * 5), -26 + sin(a) * 9 + sin((now + _t) / 500) * 3)
+			var front := sin(a) > 0
+			_parts[i].visible = i <= _tail
+			_parts[i].position = at
+			_parts[i].scale = Vector2.ONE * _size * beat * (1.5 if i == 0 else 0.95 - 0.2 * i) * 0.25
+			_parts[i].z_index = _z + 2 if front else _z - 15
+			if i == 0:
+				_core.position = at
+				_core.scale = Vector2.ONE * _size * beat / 1.6
+				_core.z_index = _z + 3 if front else _z - 14
+
 ## O mascote animado dentro das telas.
 class Face extends Control:
 	var row := 0
@@ -110,3 +198,29 @@ class Face extends Control:
 
 	func _draw() -> void:
 		draw_texture_rect_region(Pet.sheet, Rect2(Vector2.ZERO, size), Pet.cell(row, maxi(0, _f)))
+
+## Nível com a barra do que falta para o próximo.
+class Bar extends Control:
+	var level := 1
+	var xp := 0
+
+	func _init(l: int, x: int) -> void:
+		level = l
+		xp = x
+		custom_minimum_size = Vector2(110, 18)
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+	func _draw() -> void: Pet.draw_level(self, Rect2(Vector2.ZERO, size), level, xp)
+
+static func draw_level(c: CanvasItem, r: Rect2, level: int, xp: int) -> void:
+	var top := level >= MAX_LEVEL
+	var text := Db.t("Nv {n}", {"n": level})
+	var f := Ui.bold()
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 6
+	var b := Rect2(r.position + Vector2(w, r.size.y / 2 - 4), Vector2(r.size.x - w, 8))
+	Sheet.pill(c, b, Color(0.05, 0.03, 0.03, 0.95))
+	var k := 1.0 if top else clampf(float(xp) / Db.xp_to_next(level), 0, 1)
+	if k > 0.01: Sheet.pill(c, Rect2(b.position + Vector2.ONE, Vector2(maxf(6, (b.size.x - 2) * k), 6)), Ui.GOLD if top else Color("#7fdc68"))
+	var at := r.position + Vector2(0, r.size.y / 2 + 5)
+	c.draw_string_outline(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0, 0, 0, 0.75))
+	c.draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Ui.GOLD if top else Color.WHITE)

@@ -8,6 +8,7 @@ signal claim(q: Dictionary)
 var world: World
 var touch := TouchPad.new()
 var _card := HeroCard.new()
+var _pet := PetChip.new()
 var _quest := QuestCard.new()
 var _log: VBoxContainer
 var _menu: HBoxContainer
@@ -97,6 +98,43 @@ class HeroCard extends Control:
 		Sheet.pill(self, Rect2(at, Vector2(wd, full.y)), c)
 		if h > 8 and wd > 14: Sheet.pill(self, Rect2(at + Vector2(4, 2), Vector2(wd - 8, h * 0.24)), Color(1, 1, 1, 0.22))
 
+## O mascote da vez: um toque alterna entre acompanhar e guardado.
+class PetChip extends Control:
+	var _last := []
+	var _busy := false
+	func _init() -> void:
+		size = Vector2(176, 44)
+		mouse_filter = MOUSE_FILTER_STOP
+	func _process(_d: float) -> void:
+		var id = State.character.get("pet")
+		visible = Pet.row_of(id) >= 0
+		var p := State.pet_of(id)
+		var k := [id, State.character.get("petAway"), p.level, p.xp]
+		if k != _last:
+			_last = k
+			queue_redraw()
+	func _gui_input(e: InputEvent) -> void:
+		if not e is InputEventMouseButton or not e.pressed or _busy: return
+		Settings.buzz(12)
+		_busy = true
+		var err := await State.choose_pet(State.character.pet, not State.character.get("petAway"))
+		_busy = false
+		if err: State.say(err, "#ff9f8a")
+	func _draw() -> void:
+		var id = State.character.get("pet")
+		var row := Pet.row_of(id)
+		if row < 0: return
+		var away: bool = State.character.get("petAway") == true
+		draw_style_box(HeroCard.FRAME, Rect2(Vector2.ZERO, size))
+		draw_texture_rect_region(Pet.sheet, Rect2(3, 2, 40, 40), Pet.cell(row, 0), Color(1, 1, 1, 0.45 if away else 1.0))
+		var f := Ui.bold()
+		var at := Vector2(47, 18)
+		var text := Db.t("Guardado") if away else Db.t("Com você")
+		draw_string_outline(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, 122, 14, 4, Color(0, 0, 0, 0.75))
+		draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, 122, 14, Color("#c8c8d0") if away else Color("#a6f08a"))
+		var p := State.pet_of(id)
+		Pet.draw_level(self, Rect2(47, 22, 120, 18), p.level, p.xp)
+
 ## A missão da vez, com progresso e a direção. Pronta, um toque aqui recebe a recompensa.
 class QuestCard extends Control:
 	var g := {}
@@ -168,6 +206,7 @@ func _ready() -> void:
 	add_child(touch)
 	add_child(_card)
 	_card.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: open.emit("heroi"))
+	add_child(_pet)
 	add_child(_quest)
 	_quest.gui_input.connect(func(e):
 		if not e is InputEventMouseButton or not e.pressed or _quest.g.is_empty(): return
@@ -202,6 +241,7 @@ func _ready() -> void:
 func _place() -> void:
 	var s := Ui.safe(self)
 	_card.position = Vector2(s.x, 8)
+	_pet.position = Vector2(s.x + 308, 52)
 	_quest.position = Vector2(s.x, 104)
 	_log.position = Vector2(s.x + 4, 156 if _quest.visible else 112)
 	_log.size.x = 440
@@ -252,6 +292,7 @@ func badges() -> void:
 ## Um toque aqui é da interface, não do jogo?
 func covers(p: Vector2) -> bool:
 	if _card.get_global_rect().has_point(p) or _menu.get_global_rect().grow(6).has_point(p): return true
+	if _pet.visible and _pet.get_global_rect().has_point(p): return true
 	if _quest.visible and _quest.get_global_rect().has_point(p): return true
 	for x in _toasts.get_children(): if not x.is_queued_for_deletion() and x.get_global_rect().has_point(p): return true
 	return false
@@ -351,7 +392,7 @@ func _process(d: float) -> void:
 	_fps.visible = Settings.show_fps
 	if Settings.show_fps:
 		_fps.text = "%d FPS" % Engine.get_frames_per_second()
-		_fps.position = Vector2(x0, 50)
+		_fps.position = Vector2(x0 + (184 if _pet.visible else 0), 50)
 
 func t(s: String, v: Dictionary = {}) -> String:
 	return Db.t(s, v)

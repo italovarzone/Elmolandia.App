@@ -53,6 +53,16 @@ var player: Player
 var enemies: Array[Enemy] = []
 var remotes := {}
 var pet: Pet
+var pet_orb: Pet.Orb ## o mascote guardado, girando em volta do herói
+const PET_REACH := Vector2(300, 140)
+const PET_PREY_MS := 4000.0 ## ele só ajuda na sua briga: ataca quem você acertou há pouco
+var _pet_prey := {} ## quando cada monstro levou o último golpe do herói
+var _pet_bitten := {} ## quem ele mordeu, para a Matilha
+var _pet_bite_at := 0.0
+var _pet_bites := 0
+var _pet_kills := 0
+var _pet_heal_at := 0.0
+var _pet_save_at := 0.0
 var _pet_y := 0.0 ## último chão pisado: o mascote não pula junto
 var _pets := {} ## mascotes dos outros jogadores
 var input := {"left": false, "right": false, "up": false, "down": false, "jump": false, "attack": false}
@@ -1152,6 +1162,8 @@ func _shatter(p: Proj, struck: Variant) -> void:
 		if e.alive and e != struck and _dist(c, e.b.rect()) <= p.radius: _damage(e, p.dmg * p.splash, p.dir, 60, p.slow)
 
 func _damage(e: Enemy, base: float, dir: int, knock := 180.0, slow_ms := 0.0) -> void:
+	_pet_prey[e] = now
+	if now - _pet_bitten.get(e, -INF) < PET_PREY_MS: base *= 1 + State.pet_stat("pack") / 100
 	var r := _roll(base)
 	if slow_ms > 0: e.slow(slow_ms)
 	var died := e.hurt(r[0], dir, knock)
@@ -1185,11 +1197,15 @@ func _reward(e: Enemy) -> void:
 	_give_xp(e, 1)
 	var d: Dictionary = e.def
 	var n := 8 if d.boss else randi_range(1, 2)
-	var total := randi_range(int(d.gold[0]), int(d.gold[1]))
-	for i in n: _pickup(e.position + Vector2(0, -20), "moeda", maxi(1, roundi(total / float(n))))
+	var total := randi_range(int(d.gold[0]), int(d.gold[1])) * (1 + State.pet_stat("gold") / 100)
+	for i in n: _pickup(e.position + Vector2(0, -20), "moeda", maxi(1, roundi(total / n)))
 	var qty := 1 + floori((d.phase - 1) / 6.0)
 	for x in d.drops:
-		if randf() < x.chance: _pickup(e.position + Vector2(0, -20), x.item, qty if Db.items[x.item].kind == "material" else 1)
+		if randf() >= x.chance * (1 + State.pet_stat("loot") / 100): continue
+		var material: bool = Db.items[x.item].kind == "material"
+		var twice := 2 if material and randf() * 100 < State.pet_stat("double") else 1
+		_pickup(e.position + Vector2(0, -20), x.item, qty * twice if material else 1)
+	_pet_kill(e)
 	if d.boss:
 		State.say(t("{name} foi derrotado! Ele vai se reerguer em 1 minuto.", {"name": d.name}), "#ffcf5a")
 		shake(500, 0.008)
@@ -1213,7 +1229,7 @@ func _monsters_attack() -> void:
 		if e.alive and e.can_hit() and e.b.rect().grow_individual(16, 10, 16, 10).intersects(hero):
 			e.lunge(player.px)
 			e.landed()
-			_hurt(e.def.damage, 1 if e.px < player.px else -1)
+			_hurt(e.def.damage, 1 if e.px < player.px else -1, e)
 			return
 
 func set_chase(e: Enemy) -> void:
@@ -1262,17 +1278,30 @@ func slam(g: Enemy, mine := false) -> void:
 	fx.ring(g.position, Color(1, 0.9, 0.7, 0.7), 0.3, 2.4, 300)
 	var p := player
 	if p.b.down and absf(p.px - g.px) < 170 and absf(p.py - g.py) < 40 and now >= p.inv_until:
-		_hurt(roundf(g.def.damage * 0.8), -1 if p.px < g.px else 1)
+		_hurt(roundf(g.def.damage * 0.8), -1 if p.px < g.px else 1, g)
 		State.say(t("A onda de choque do Golem te atingiu! Pule na hora da queda."), "#ff9f8a")
 
-func _hurt(raw: float, dir: int) -> void:
+func _hurt(raw: float, dir: int, from: Enemy) -> void:
 	var p := player
+	if randf() * 100 < State.pet_stat("dodge"):
+		p.inv_until = now + 900
+		fx.say(p.position + Vector2(0, -48), t("Atravessou!"), _pet_color(), 15)
+		if pet: pet.cheer(now)
+		return
 	var red: float = _buff.reduce if now < buff_until else 0.0
 	var n := maxi(1, roundi(raw * maxf(0.2, State.damage_taken_mult - red)))
+	var save_s := State.pet_stat("save")
+	var saved := save_s > 0 and n >= State.hp and State.hp > 0 and now >= _pet_save_at
+	if saved:
+		n = maxi(0, ceili(State.hp) - 1)
+		_pet_save_at = now + save_s * 1000
+		State.say(t("{name} segurou o golpe fatal!", {"name": _pet_name()}), "#" + _pet_color().to_html(false))
+		fx.burst(p.position + Vector2(0, -24), _pet_color(), 20, 60)
+		if pet: pet.cheer(now)
 	State.quest_hit()
 	State.damage(n)
 	_hurt_at = now
-	p.inv_until = now + 900
+	p.inv_until = now + (2000 if saved else 900)
 	if p.running: p.b.vy = -140
 	else:
 		p.locked_until = now + 200
@@ -1284,6 +1313,8 @@ func _hurt(raw: float, dir: int) -> void:
 	_combo = -1
 	fx.number(p.position + Vector2(0, -48), "-%d" % n, Color("#ff6b6b"), 17)
 	shake(110, 0.005)
+	var back := State.pet_stat("thorns")
+	if back > 0 and from.alive: _pet_hit(from, n * back / 100)
 	if State.hp <= 0: _die()
 
 func _pit() -> void:
@@ -1384,41 +1415,151 @@ func _pet_floor(x: float, y: float) -> float:
 
 func _show_pet() -> void:
 	if pet: pet.queue_free()
+	if pet_orb: pet_orb.queue_free()
+	pet = null
+	pet_orb = null
 	_pet_y = player.py
-	pet = Pet.make(State.character.get("pet"), player.position, player.facing, 95)
-	if pet: add_child(pet)
+	var id = State.character.get("pet")
+	if State.character.get("petAway"):
+		pet_orb = Pet.Orb.make(id, State.pet_of(id).level, 96)
+		if pet_orb: add_child(pet_orb)
+	else:
+		pet = Pet.make(id, player.position, player.facing, 95)
+		if pet: add_child(pet)
 
-func _show_other_pet(id: int, which: Variant) -> void:
+## `view`: qual é, o nível (pl) e se está guardado (pg).
+func _show_other_pet(id: int, view: Dictionary) -> void:
+	var away: bool = view.get("pg") == true
+	var lv := int(view.get("pl", 1))
 	if _pets.has(id):
-		_pets[id].queue_free()
+		var old: Node2D = _pets[id]
+		if old.id == view.get("pet") and (old is Pet.Orb) == away:
+			if away: old.level = lv
+			return
+		old.queue_free()
 		_pets.erase(id)
-	if which == null or not remotes.has(id): return
-	var p := Pet.make(which, remotes[id].position, remotes[id].facing, 85)
+	if view.get("pet") == null or not remotes.has(id): return
+	var r: Remote = remotes[id]
+	var p: Node2D = Pet.Orb.make(view.pet, lv, 86) if away else Pet.make(view.pet, r.position, r.facing, 85)
 	if p:
-		p.set_meta("chao", remotes[id].position.y)
+		p.set_meta("chao", r.position.y)
 		add_child(p)
 		_pets[id] = p
 
-## O mascote segue o herói e busca as moedas e os itens que caíram perto.
+func _pet_color() -> Color:
+	return Pet.COLORS.get(State.character.get("pet"), Color.WHITE)
+
+func _pet_name() -> String:
+	return t(Pet.LIST[Pet.row_of(State.character.pet)][1])
+
+func _pet_level_up(level: int) -> void:
+	if pet_orb: pet_orb.level = level
+	if pet: pet.cheer(now)
+	var at := pet.position if pet else player.position
+	fx.burst(at + Vector2(0, -20), _pet_color(), 16, 50)
+	fx.ring(at + Vector2(0, -20), _pet_color(), 0.15, 0.9, 500)
+	State.say(t("{name} chegou ao nível máximo!", {"name": _pet_name()}) if level >= Pet.MAX_LEVEL else t("{name} subiu para o nível {n}!", {"name": _pet_name(), "n": level}), "#" + _pet_color().to_html(false))
+	Sfx.play("questDone")
+
+## Golpe do mascote: sem crítico, sem roubo de vida do herói e sem empurrar.
+func _pet_hit(e: Enemy, damage: float, slow_ms := 0.0) -> void:
+	var n := maxi(1, roundi(damage))
+	if slow_ms > 0: e.slow(slow_ms)
+	var died := e.hurt(n, -1 if e.px < player.px else 1, 0)
+	if _shared: Net.send({"t": "hit", "i": e.idx, "d": n, "s": roundi(slow_ms), "k": 1})
+	fx.burst(e.position + Vector2(0, -e.tall / 2), _pet_color(), 5, 26)
+	fx.number(e.position + Vector2(14, -e.tall + 6), str(n), _pet_color(), 13)
+	if died: _reward(e)
+
+## Mordida, com o que cada espécie acrescenta.
+func _pet_attack(e: Enemy) -> void:
+	var base := State.attack * State.damage_mult * Pet.bite(State.pet_of(State.character.pet).level) * randf_range(0.85, 1.15)
+	_pet_bite_at = now + Pet.BITE_MS
+	_pet_bitten[e] = now
+	pet.cheer(now)
+	Sfx.play("enemyHit", {"pitch": 1.5, "x": e.px})
+	_pet_hit(e, base, State.pet_stat("slow") * 1000)
+	var vamp := State.pet_stat("vamp")
+	if vamp > 0: State.heal(base * vamp / 100)
+	var poison := State.pet_stat("poison")
+	if poison > 0:
+		for i in 3: later((i + 1) * 1000, func(): if is_instance_valid(e) and e.alive: _pet_hit(e, base * poison / 300))
+	var quake := State.pet_stat("quake")
+	if quake <= 0: return
+	_pet_bites += 1
+	if _pet_bites % 4: return
+	Sfx.play("slam", {"x": e.px})
+	shake(140, 0.004)
+	var at := e.position
+	for x in enemies.duplicate():
+		if x.alive and absf(x.position.x - at.x) < 130 and absf(x.position.y - at.y) < 70: _pet_hit(x, base * quake / 100)
+
+## O que o mascote faz quando você derruba um monstro.
+func _pet_kill(e: Enemy) -> void:
+	var soul := State.pet_stat("soul")
+	if soul > 0: State.restore_mp(State.max_mp * soul / 100)
+	var at := pet.position if pet else e.position
+	if randf() * 100 < State.pet_stat("gift"):
+		_pickup(at + Vector2(0, -24), "pocao_vida" if randf() < 0.6 else "pocao_mana", 1)
+		if pet: pet.cheer(now)
+	var dig := roundi(State.pet_stat("dig"))
+	if dig <= 0: return
+	_pet_kills += 1
+	if _pet_kills < dig: return
+	_pet_kills = 0
+	for i in 5: _pickup(at + Vector2(0, -16), "moeda", maxi(1, roundi(e.def.gold[1] * 3 / 5.0)))
+	if pet: pet.cheer(now)
+
+## O mascote segue o herói, morde quem ele atacou e busca as moedas e os itens que caíram perto.
 func _pet_tick(delta: float) -> void:
 	for id in _pets:
 		var r: Remote = remotes[id]
-		if not r.frame in ["jump", "fall"]: _pets[id].set_meta("chao", r.position.y)
-		_pets[id].tick(now, delta, Vector2(r.position.x, _pets[id].get_meta("chao")), r.facing, _pet_floor)
+		var o: Node2D = _pets[id]
+		if o is Pet.Orb:
+			o.tick(now, r.position)
+			continue
+		if not r.frame in ["jump", "fall"]: o.set_meta("chao", r.position.y)
+		o.tick(now, delta, Vector2(r.position.x, o.get_meta("chao")), r.facing, _pet_floor)
+	if pet_orb: pet_orb.tick(now, player.position)
 	if not pet: return
 	if player.b.down: _pet_y = player.py
+	var heal := State.pet_stat("heal")
+	if heal > 0 and now >= _pet_heal_at and State.hp > 0 and State.hp < State.max_hp:
+		_pet_heal_at = now + 6000
+		var n := maxi(1, roundi(State.max_hp * heal / 100))
+		State.heal(n)
+		fx.say(player.position + Vector2(0, -48), "+%d" % n, Color("#8ff08a"), 13)
+	var reach := 1 + State.pet_stat("reach") / 100
 	var best: Pick = null
 	var near := INF
 	for it in _picks:
 		if now < it.ready + 250: continue
-		if absf(it.n.position.x - player.px) > 300 or absf(it.n.position.y - player.py) > 140: continue
+		if absf(it.n.position.x - player.px) > PET_REACH.x * reach or absf(it.n.position.y - player.py) > PET_REACH.y * reach: continue
 		# mochila cheia: deixa no chão, sem ficar tentando
 		if it.id != "moeda" and State.room_for(it.id) <= 0: continue
 		var d := it.n.position.distance_to(pet.position)
 		if d < near:
 			near = d
 			best = it
-	pet.tick(now, delta, Vector2(player.px, _pet_y), player.facing, _pet_floor, best.n.position if best else null)
+	var prey: Enemy = null
+	near = INF
+	for e in _pet_prey.keys():
+		if not is_instance_valid(e) or not e.alive or now - _pet_prey[e] > PET_PREY_MS:
+			_pet_prey.erase(e)
+			continue
+		var d: float = e.position.distance_to(pet.position)
+		if absf(e.px - player.px) < PET_REACH.x and absf(e.position.y - player.py) < PET_REACH.y and d < near:
+			near = d
+			prey = e
+	var hero := Vector2(player.px, _pet_y)
+	# enquanto recupera o fôlego entre as mordidas, busca o que caiu
+	if prey and (now >= _pet_bite_at or not best):
+		var side := -1 if pet.position.x < prey.px else 1
+		var spot := prey.position + Vector2(side * minf(34, prey.tall * 0.4), -10)
+		pet.tick(now, delta, hero, player.facing, _pet_floor, spot)
+		if now >= _pet_bite_at and pet.position.distance_to(spot + Vector2(0, 10)) < 30: _pet_attack(prey)
+		return
+	pet.tick(now, delta, hero, player.facing, _pet_floor, best.n.position if best else null)
 	if best and (best.n.position + Vector2(0, 10)).distance_to(pet.position) < 20:
 		_collect(best)
 		pet.cheer(now)
@@ -1513,7 +1654,7 @@ func _net() -> void:
 		State.say(t("{name} chegou em {place}.", {"name": p.name, "place": Db.zone_name(zone.id)}), "#9fe0ff"))
 	Net.left.connect(func(id):
 		if remotes.has(id):
-			_show_other_pet(id, null)
+			_show_other_pet(id, {})
 			remotes[id].queue_free()
 			remotes.erase(id))
 	Net.moved.connect(func(l):
@@ -1532,6 +1673,7 @@ func _net() -> void:
 	Net.acted.connect(_other_act)
 	Net.pet_changed.connect(_show_other_pet)
 	State.pet_changed.connect(_show_pet)
+	State.pet_level.connect(_pet_level_up)
 	_show_pet()
 	Net.ground_changed.connect(_sync_ground)
 	Net.got.connect(_got)
@@ -1552,7 +1694,7 @@ func _add_remote(p: Dictionary) -> void:
 	r.setup(p)
 	add_child(r)
 	remotes[id] = r
-	_show_other_pet(id, p.get("pet"))
+	_show_other_pet(id, p)
 
 func _on_room(l: Array) -> void:
 	for id in _pets: _pets[id].queue_free()

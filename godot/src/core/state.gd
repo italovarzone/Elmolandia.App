@@ -6,6 +6,7 @@ signal changed
 signal helmet_changed
 signal gear_changed
 signal pet_changed
+signal pet_level(level: int)
 signal message(text: String, color: Color)
 signal quest_offer(q: Dictionary)
 signal rewarded(gold: int, xp: int, items: Array) ## recompensa de missão entregue
@@ -92,7 +93,7 @@ func fresh(helmet: String) -> Dictionary:
 		"progress": {"guerreiro": {"level": 1, "xp": 0}, "arqueiro": {"level": 1, "xp": 0}, "mago": {"level": 1, "xp": 0}},
 		"zone": "tutorial", "attributes": attrs, "powers": {}, "inventory": inv, "quick": ["pocao_vida", "pocao_mana"],
 		"bank": {"gold": 0, "items": _bag(Db.BANK_SIZE)}, "kills": {}, "quests": {"active": {}, "offers": [], "count": 0},
-		"portals": [], "met": [], "txApplied": [], "equipment": {"guerreiro": {}, "arqueiro": {}, "mago": {}}, "updatedAt": 0,
+		"portals": [], "met": [], "pets": {}, "txApplied": [], "equipment": {"guerreiro": {}, "arqueiro": {}, "mago": {}}, "updatedAt": 0,
 	}
 
 static func _int(v: Variant, def := 0) -> int:
@@ -168,6 +169,11 @@ func normalize(p: Variant, helmet: String) -> Dictionary:
 	for id in p.get("kills", {}):
 		if Db.monsters.has(id) and _int(p.kills[id]) > 0:
 			d.kills[id] = int(p.kills[id])
+	if p.get("pets") is Dictionary:
+		for id in p.pets:
+			var x = p.pets[id]
+			if Pet.row_of(id) >= 0 and x is Dictionary:
+				d.pets[id] = {"level": clampi(_int(x.get("level"), 1), 1, Pet.MAX_LEVEL), "xp": maxi(0, _int(x.get("xp")))}
 	if p.get("portals") is Array:
 		d.portals = p.portals.filter(func(x): return x is String)
 	if p.get("met") is Array:
@@ -188,7 +194,7 @@ func load_character(id: String, helmet := "") -> Dictionary:
 	if not r.ok:
 		return r
 	var full: Dictionary = r.data
-	character = {"id": str(full.id), "name": full.name, "helmet": full.helmet, "appearance": clamp_look(full.get("appearance")), "pet": full.get("pet")}
+	character = {"id": str(full.id), "name": full.name, "helmet": full.helmet, "appearance": clamp_look(full.get("appearance")), "pet": full.get("pet"), "petAway": full.get("petAway") == true}
 	data = normalize(full.get("save"), full.helmet)
 	var from_local := false
 	if FileAccess.file_exists(_local_path(id)):
@@ -228,9 +234,52 @@ func set_perks(owned: Array) -> void:
 		save()
 		touch()
 
-func set_pet(pet: Variant) -> void:
+func set_pet(pet: Variant, away := false) -> void:
 	character.pet = pet
+	character.petAway = away
+	hp = minf(hp, max_hp)
 	pet_changed.emit()
+	touch()
+
+## Escolhe o mascote e o modo no servidor; null deixa em casa. Devolve o erro, ou vazio.
+func choose_pet(pet: Variant, away := false) -> String:
+	var id: String = character.id
+	var r := await Api.request(Api.POST, "/characters/%s/pet" % id, {"pet": pet, "away": away}, 15)
+	if not r.ok: return str(r.error)
+	if character.id == id: set_pet(r.data.pet, r.data.get("away") == true)
+	return ""
+
+func pet_of(id: Variant) -> Dictionary:
+	return data.pets.get(id, {"level": 1, "xp": 0})
+
+var _peek := false ## calculando os números de outro jogador: o meu mascote não entra
+
+## Força de uma passiva do mascote que está acompanhando (0 se ele não tem essa, ou está guardado).
+func pet_stat(key: String) -> float:
+	var id = character.get("pet")
+	if id == null or _peek or character.get("petAway"): return 0.0
+	for p in Pet.PASSIVES.get(id, []):
+		if p[0] == key: return Pet.at_level(p[3], p[4], pet_of(id).level)
+	return 0.0
+
+var _pet_crumbs := 0.0 ## fração de experiência que ainda não fechou 1 ponto
+
+func _pet_xp(n: int) -> void:
+	var id = character.get("pet")
+	if Pet.row_of(id) < 0: return
+	var p := pet_of(id).duplicate()
+	if p.level >= Pet.MAX_LEVEL: return
+	_pet_crumbs += n * (Pet.AWAY_XP if character.get("petAway") else 1.0)
+	var whole := floori(_pet_crumbs + 0.000001)
+	_pet_crumbs -= whole
+	p.xp += whole
+	var before: int = p.level
+	while p.level < Pet.MAX_LEVEL and p.xp >= Db.xp_to_next(p.level):
+		p.xp -= Db.xp_to_next(p.level)
+		p.level += 1
+	if p.level >= Pet.MAX_LEVEL: p.xp = 0
+	data.pets[id] = p
+	if p.level > before: pet_level.emit(p.level)
 
 func save() -> void:
 	if character.id == "":
@@ -385,7 +434,7 @@ var full_kit: int:
 var max_hp: float:
 	get:
 		var b: float = helmet.baseHp + helmet.hpPerLevel * (level - 1) + attr("vida") * 12 + gear_sum("hp")
-		return roundf(b * (1.0 + Db.SET_HP if full_kit else 1.0))
+		return roundf(b * (1.0 + Db.SET_HP if full_kit else 1.0) * (1.0 + pet_stat("hp") / 100))
 var max_mp: float:
 	get: return roundf(helmet.baseMp + helmet.mpPerLevel * (level - 1) + attr("mana") * 8 + gear_sum("mp"))
 var attack: float:
@@ -405,11 +454,11 @@ var jump_power: float:
 var attack_cooldown_mult: float:
 	get: return 1.0 / (1.0 + attr("agilidade") * 0.03)
 var crit_chance: float:
-	get: return minf(0.75, 0.1 + attr("agilidade") * 0.005 + passive("olho_aguia", "crit") + gear_sum("crit"))
+	get: return minf(0.75, 0.1 + attr("agilidade") * 0.005 + passive("olho_aguia", "crit") + gear_sum("crit") + pet_stat("crit") / 100)
 var dash_cooldown_mult: float:
 	get: return maxf(0.4, 1.0 - attr("agilidade") * 0.015 - passive("pes_leves", "dash"))
 var damage_taken_mult: float:
-	get: return maxf(0.35, 1.0 - passive("pele_ferro", "reduce") - gear_sum("def")) * Db.defense_mult(attr("defesa"))
+	get: return maxf(0.35, 1.0 - passive("pele_ferro", "reduce") - gear_sum("def")) * Db.defense_mult(attr("defesa")) * (1.0 - pet_stat("shell") / 100)
 var xp_needed: int:
 	get: return Db.xp_to_next(level)
 
@@ -904,7 +953,11 @@ func full_restore() -> void:
 ## Retorna quantos níveis foram ganhos.
 func gain_xp(n: int) -> int:
 	var p := progress
+	_pet_xp(n)
 	if p.level >= Db.MAX_LEVEL:
+		if character.get("pet") != null:
+			save()
+			touch()
 		return 0
 	var ups := 0
 	p.xp += n
@@ -1051,7 +1104,9 @@ func claim_quest(q: Dictionary) -> Dictionary:
 ## Números de outro jogador, pelas mesmas contas do herói (só leitura; o save não muda).
 func stats_of(p: Dictionary) -> Dictionary:
 	var mine := data
+	_peek = true
 	data = normalize({"current": p.helmet, "owned": [p.helmet], "attributes": p.attributes, "powers": p.powers, "progress": {p.helmet: {"level": p.level, "xp": 0}}, "equipment": {p.helmet: p.equipment}}, p.helmet)
 	var r := {"hp": max_hp, "mp": max_mp, "attack": attack * damage_mult, "crit": crit_chance, "taken": damage_taken_mult, "speed": move_speed, "attack_speed": 1 / attack_cooldown_mult - 1, "regen": mana_regen, "full_kit": full_kit, "gear": gear_key}
 	data = mine
+	_peek = false
 	return r
