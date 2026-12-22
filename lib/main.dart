@@ -32,12 +32,7 @@ class ElmolandiaApp extends StatelessWidget {
   const ElmolandiaApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: gameName,
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
-      home: const AppRoot(),
-    );
+    return MaterialApp(title: gameName, debugShowCheckedModeBanner: false, theme: buildTheme(), home: const AppRoot());
   }
 }
 
@@ -57,9 +52,9 @@ class _AppRootState extends State<AppRoot> {
   bool _entering = false;
 
   void _go(_Screen s, [String message = '']) => setState(() {
-        _screen = s;
-        _message = message;
-      });
+    _screen = s;
+    _message = message;
+  });
 
   Future<void> _play(String id, HelmetId helmet) async {
     final api = _backend!;
@@ -93,51 +88,65 @@ class _AppRootState extends State<AppRoot> {
     final child = switch (_screen) {
       _Screen.boot => BootScreen(onDone: () => _go(_Screen.auth)),
       _Screen.auth => AuthScreen(
-          notice: _message,
-          onReady: (api) {
-            _backend = api;
-            _go(_Screen.select);
-          },
-        ),
+        notice: _message,
+        onReady: (api) {
+          _backend = api;
+          _go(_Screen.select);
+        },
+      ),
       _Screen.select => SelectScreen(
-          key: ValueKey('select$_message'),
-          backend: _backend!,
-          message: _message,
-          onPlay: _play,
-          onCreate: () => _go(_Screen.create),
-          onLogout: () async {
-            final api = _backend;
-            _backend = null;
-            _go(_Screen.auth);
-            if (api != null && !api.isLocal) await api.logout();
-          },
-        ),
-      _Screen.create => CreateScreen(
-          backend: _backend!,
-          onCreated: (msg) => _go(_Screen.select, msg),
-          onBack: () => _go(_Screen.select),
-        ),
+        key: ValueKey('select$_message'),
+        backend: _backend!,
+        message: _message,
+        onPlay: _play,
+        onCreate: () => _go(_Screen.create),
+        onLogout: () async {
+          final api = _backend;
+          _backend = null;
+          _go(_Screen.auth);
+          if (api != null && !api.isLocal) await api.logout();
+        },
+      ),
+      _Screen.create => CreateScreen(backend: _backend!, onCreated: (msg) => _go(_Screen.select, msg), onBack: () => _go(_Screen.select)),
       _Screen.game => GameScreen(
-          onExit: _exitGame,
-          onLanguage: (l) async {
-            await changeLang(l);
-            await _exitGame();
-          },
-        ),
+        onExit: _exitGame,
+        onLanguage: (l) async {
+          await changeLang(l);
+          await _exitGame();
+        },
+      ),
     };
-    return Stack(children: [
-      AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: KeyedSubtree(key: ValueKey('$_screen${lang.name}'), child: child)),
-      if (_entering)
-        ColoredBox(
-          color: const Color(0xcc000000),
-          child: Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const CircularProgressIndicator(color: Palette.gold),
-              const SizedBox(height: 12),
-              Hint(t('Entrando no mundo...'), size: 14, color: Palette.text),
-            ]),
+    // a música da entrada toca em todas as telas fora do jogo
+    if (_screen != _Screen.game) {
+      sfx.music('titulo');
+      sfx.setAmbience(null);
+    }
+    // o navegador só libera o som depois do primeiro toque
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => sfx.unlock(),
+      child: Stack(
+        children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: KeyedSubtree(key: ValueKey('$_screen${lang.name}'), child: child),
           ),
-        ),
-    ]);
+          if (_entering)
+            ColoredBox(
+              color: const Color(0xcc000000),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(color: Palette.gold),
+                    const SizedBox(height: 12),
+                    Hint(t('Entrando no mundo...'), size: 14, color: Palette.text),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

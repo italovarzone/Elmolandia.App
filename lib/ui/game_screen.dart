@@ -131,7 +131,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _open(_Overlay o, {PanelTab? tab}) {
     game.input.releaseAll();
-    if (o != _Overlay.chat && o != _Overlay.dialogue) sfx.play('open');
+    if (o != _Overlay.chat && o != _Overlay.dialogue) {
+      sfx.play(switch (o) {
+        _Overlay.shop || _Overlay.market => 'shopOpen',
+        _Overlay.bank => 'bankOpen',
+        _Overlay.quests => 'questOpen',
+        _ => 'open',
+      });
+    }
     setState(() {
       _overlay = o;
       if (tab != null) _tab = tab;
@@ -141,7 +148,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _close() {
     if (_overlay == _Overlay.trade) net.tradeCancel();
-    if (_overlay != _Overlay.none && _overlay != _Overlay.chat && _overlay != _Overlay.dialogue) sfx.play('close');
+    if (_overlay != _Overlay.none && _overlay != _Overlay.chat && _overlay != _Overlay.dialogue) {
+      sfx.play(_overlay == _Overlay.bank ? 'bankClose' : 'close');
+    }
     setState(() => _overlay = _Overlay.none);
     game.uiOpen = false;
     _focus.requestFocus();

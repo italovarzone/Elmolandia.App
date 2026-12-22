@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/sfx.dart';
+
 import '../art/textures.dart';
 import '../core/appearance.dart';
 import '../core/config.dart';
@@ -114,7 +116,12 @@ class WoodButton extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: bd, width: 2)),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
-          onTap: onPressed,
+          onTap: onPressed == null
+              ? null
+              : () {
+                  sfx.play('click');
+                  onPressed!();
+                },
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 40, minWidth: 40),
             child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Center(widthFactor: 1, child: content)),

@@ -480,7 +480,7 @@ class Enemy {
 
   void _die() {
     alive = false;
-    sfx.play(def.boss ? 'bossDie' : 'enemyDie', rate: 1 / math.max(0.7, def.scale));
+    sfx.play(def.boss ? 'bossDie' : 'enemyDie', rate: 1 / math.max(0.7, def.scale), x: x, voice: def.boss ? null : def.archetype);
     body.enable = false;
     _sync();
     final sc = def.scale;

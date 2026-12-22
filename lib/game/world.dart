@@ -241,6 +241,7 @@ class WorldGame extends Game {
     s.tickClock(delta);
     s.physics.update(delta / 1000);
     _tick(s.now, delta);
+    sfx.listenerX = player.x;
     s.camera.updateShake(s.now);
     _hudAcc += delta;
     if (_hudAcc > 100) {
@@ -2073,7 +2074,7 @@ class WorldGame extends Game {
     final r = _roll(base);
     if (slowMs > 0) e.slow(time, slowMs);
     final died = e.hurt(r.dmg.toDouble(), dir, time, knock);
-    sfx.play('enemyHit', rate: 1 / math.max(0.7, e.def.scale));
+    sfx.play('enemyHit', rate: 1 / math.max(0.7, e.def.scale), x: e.x, voice: math.Random().nextDouble() < 0.35 ? e.def.archetype : null);
     if (r.crit) sfx.play('crit');
     // online, o servidor soma os golpes de todos e avisa quem derrubou
     if (_sharedMobs) net.mobHit(enemies.indexOf(e), r.dmg.toDouble(), slowMs, dir);
