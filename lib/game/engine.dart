@@ -238,11 +238,17 @@ class TileArea extends Node {
     final iw = img.width.toDouble();
     final ih = img.height.toDouble();
     final paint = _imgPaint..color = ui.Color.fromARGB((alpha * 255).round(), 255, 255, 255);
+    // só os ladrilhos que aparecem (a área pode ter a largura do mapa inteiro)
+    final area = ui.Rect.fromLTWH(x, y, w, h);
+    final view = c.getLocalClipBounds().intersect(area);
+    if (view.isEmpty) return;
     c.save();
-    c.clipRect(ui.Rect.fromLTWH(x, y, w, h));
+    c.clipRect(area);
     final start = -(tileX % iw);
-    for (var ty = 0.0; ty < h; ty += ih) {
-      for (var tx = start; tx < w; tx += iw) {
+    final tx0 = start + math.max(0, ((view.left - x - start) / iw).floor()) * iw;
+    final ty0 = ((view.top - y) / ih).floor() * ih;
+    for (var ty = math.max(0.0, ty0); ty < h && y + ty < view.bottom; ty += ih) {
+      for (var tx = tx0; tx < w && x + tx < view.right; tx += iw) {
         c.drawImage(img, ui.Offset(x + tx, y + ty), paint);
       }
     }

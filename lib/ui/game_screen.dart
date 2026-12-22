@@ -439,10 +439,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 GestureDetector(
                   behavior: HitTestBehavior.translucent,
                   onTapUp: (d) => game.tapAt(d.localPosition.dx, d.localPosition.dy),
-                  child: GameWidget(game: game, autofocus: false),
+                  child: RepaintBoundary(child: GameWidget(game: game, autofocus: false)),
                 ),
-                Hud(game: game),
-                if (_overlay == _Overlay.none || _overlay == _Overlay.chat)
+                RepaintBoundary(child: Hud(game: game)),
+                if ((_overlay == _Overlay.none || _overlay == _Overlay.chat))
                   TouchControls(
                     game: game,
                     shopOn: _shopOn,
