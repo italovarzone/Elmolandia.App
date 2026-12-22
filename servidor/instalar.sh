@@ -2,6 +2,7 @@
 # Coloca no ar (ou de volta no ar) o servidor da Elmolândia numa VPS Linux: API, multijogador e site.
 #
 #   sudo bash instalar.sh                 instala ou conserta
+#   sudo bash instalar.sh --loja          liga a Loja de elmoneys (pede as credenciais da LivePix)
 #   sudo bash instalar.sh --diagnostico   só olha e conta o que achou, sem mudar nada
 #
 # Pode rodar quantas vezes quiser. Um .env que já existe é mantido, os outros sites do servidor não são
@@ -12,7 +13,8 @@ DOMINIO="${DOMINIO:-elmoslendario.retrovers.com.br}"
 PASTA="${PASTA:-/opt/elmos-lendarios}"
 REGISTRO="ghcr.io"
 IMAGEM="ghcr.io/italovarzone/elmos-lendarios"
-SO_OLHAR=0
+SO_OLHAR=0; LOJA=0
+[ "${1:-}" = "--loja" ] && LOJA=1
 [ "${1:-}" = "--diagnostico" ] && SO_OLHAR=1
 
 if [ -t 1 ]; then V=$'\e[32m'; A=$'\e[33m'; R=$'\e[31m'; N=$'\e[1m'; F=$'\e[0m'; else V='' A='' R='' N='' F=''; fi
@@ -112,7 +114,7 @@ PORTA="$(ler_env WEB_PORT)"; PORTA="${PORTA:-8080}"
 
 if [ $SO_OLHAR = 1 ]; then
   etapa "Diagnóstico"
-  for v in MONGODB_URI MONGODB_DB TRUST_PROXY WEB_PORT; do
+  for v in MONGODB_URI MONGODB_DB TRUST_PROXY WEB_PORT LIVEPIX_CLIENT_ID LIVEPIX_CLIENT_SECRET; do
     if [ -n "$(ler_env $v)" ]; then ok "$v preenchido"; else aviso "$v vazio"; fi
   done
   if saude "http://127.0.0.1:$PORTA"; then ok "Jogo responde na porta $PORTA"; else erro "Jogo não responde na porta $PORTA"; fi
@@ -126,6 +128,52 @@ if [ $SO_OLHAR = 1 ]; then
   if docker inspect "${PREFIXO}_api" >/dev/null 2>&1; then
     echo "      Últimas linhas da API:"; docker logs --tail 15 "${PREFIXO}_api" 2>&1 | sem_senha | sed 's/^/        /'
   fi
+  exit 0
+fi
+
+# ---------- loja de elmoneys ----------
+if [ $LOJA = 1 ]; then
+  etapa "Loja de elmoneys (LivePix)"
+  [ -f "$PASTA/.env" ] && [ -f "$PASTA/docker-compose.yml" ] || parar "O jogo ainda não está instalado aqui." "Rode antes: sudo bash instalar.sh"
+  TROCAR=1
+  if [ -n "$(ler_env LIVEPIX_CLIENT_ID)" ] && [ -n "$(ler_env LIVEPIX_CLIENT_SECRET)" ]; then
+    ok "As credenciais já estão no .env"
+    confirmar "Trocar por outras?" || TROCAR=0
+  fi
+  if [ $TROCAR = 1 ]; then
+    echo "      Preciso das credenciais da sua conta LivePix, que é quem recebe os pagamentos."
+    echo "      Onde achar: no painel da LivePix, na área de API/aplicações, crie uma aplicação e copie os dois códigos."
+    echo "      Ela precisa das permissões payments:read e payments:write. O que você colar aqui não aparece na tela."
+    perguntar LP_ID "Client ID" secreto; perguntar LP_CHAVE "Client Secret" secreto
+    LP_ID="$(printf '%s' "$LP_ID" | tr -d '[:space:]')"; LP_CHAVE="$(printf '%s' "$LP_CHAVE" | tr -d '[:space:]')"
+    [[ "$LP_ID" =~ ^[A-Za-z0-9._~-]+$ && "$LP_CHAVE" =~ ^[A-Za-z0-9._~+/=-]+$ ]] || parar "Um dos códigos está vazio ou tem caracteres estranhos. Não mudei nada."
+    { gravar_env LIVEPIX_CLIENT_ID "$LP_ID" && gravar_env LIVEPIX_CLIENT_SECRET "$LP_CHAVE"; } || parar "Não consegui gravar o .env."
+    unset LP_ID LP_CHAVE
+  fi
+  if [ -z "$(ler_env SUPPORT_EMAIL)" ]; then
+    perguntar CONTATO "E-mail de contato mostrado na Loja (Enter para deixar sem)"
+    [ -n "$CONTATO" ] && gravar_env SUPPORT_EMAIL "$CONTATO"
+  fi
+  religar() { # recria só a API, para ela ler o .env novo
+    compor up -d --no-deps --force-recreate api 2>&1 | sem_senha | tail -2
+    for _ in $(seq 1 30); do
+      [ "$(docker inspect -f '{{.State.Health.Status}}' "${PREFIXO}_api" 2>/dev/null)" = healthy ] && return 0
+      sleep 2
+    done
+    return 1
+  }
+  # a venda só liga depois de a LivePix aceitar uma cobrança de teste (é só um link: ninguém paga nada)
+  gravar_env LIVEPIX_SHOP_ENABLED 0
+  religar || parar "A API não voltou." "Veja: docker logs --tail 40 ${PREFIXO}_api"
+  if ! docker exec "${PREFIXO}_api" node server/livepix-probe.mjs criar 2>&1 | grep -q '^referencia: .'; then
+    parar "A LivePix não aceitou estas credenciais. A Loja fica desligada e o jogo segue no ar." \
+      "Confira os dois códigos e as permissões payments:read e payments:write, e rode de novo."
+  fi
+  ok "A LivePix aceitou as credenciais"
+  gravar_env LIVEPIX_SHOP_ENABLED 1
+  religar || parar "A API não voltou." "Veja: docker logs --tail 40 ${PREFIXO}_api"
+  ok "Loja ligada. Abra o jogo de novo: o botão da Loja aparece no canto."
+  echo "      Antes de divulgar, compre o pacote de R$ 5 e veja se os elmoneys caem na conta."
   exit 0
 fi
 

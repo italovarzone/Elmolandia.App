@@ -30,6 +30,7 @@ class HeroCard extends Control:
 	var xp := 0.0
 	var ghost := 1.0 ## vida perdida que escorre devagar
 	var gold := -1.0 ## o número corre até o valor certo
+	var elmoney := -1 ## saldo da Loja (-1: loja desligada, não aparece)
 	var _last := []
 	func _init() -> void:
 		size = Vector2(300, 96)
@@ -46,7 +47,7 @@ class HeroCard extends Control:
 		ghost = maxf(hp, ghost - d * 0.35)
 		var g: int = State.data.gold
 		gold = move_toward(gold, g, maxf(1, absf(g - gold) * 5) * d * 2) if gold >= 0 and gold < g else float(g)
-		var now := [snappedf(hp, 0.002), snappedf(mp, 0.002), snappedf(xp, 0.002), snappedf(ghost, 0.004), ceili(State.hp), floori(State.mp), int(gold), State.level, State.gear_key, State.attr_points, State.power_points]
+		var now := [snappedf(hp, 0.002), snappedf(mp, 0.002), snappedf(xp, 0.002), snappedf(ghost, 0.004), ceili(State.hp), floori(State.mp), int(gold), elmoney, State.level, State.gear_key, State.attr_points, State.power_points]
 		if now != _last:
 			_last = now
 			queue_redraw()
@@ -65,6 +66,9 @@ class HeroCard extends Control:
 		s *= 46.0 / maxf(s.x, s.y)
 		draw_texture_rect(ic, Rect2(Vector2(34, 38) - s / 2, s), false)
 		draw_texture_rect(Art.tex("moeda"), Rect2(76, 74, 16, 16), false)
+		# o cristal fica logo depois das moedas
+		var ex := 100 + Ui.bold().get_string_size(Db.num(int(gold)), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		if elmoney >= 0: draw_texture_rect(Art.icon("elmoney"), Rect2(ex + 4, 74, 17, 17), false)
 		Sheet.pill(self, Rect2(12, 63, 44, 24), Color("#5a3a10"))
 		Sheet.pill(self, Rect2(14, 65, 40, 20), Color("#d99a26"))
 		var L := HORIZONTAL_ALIGNMENT_LEFT
@@ -75,6 +79,7 @@ class HeroCard extends Control:
 			[Db.num(int(gold)), Vector2(96, 88), 120, L, Ui.GOLD]]
 		var up := State.attr_points + State.power_points
 		if up > 0: words.append(["★ +%d" % up, Vector2(200, 88), 88, HORIZONTAL_ALIGNMENT_RIGHT, Ui.FOCUS])
+		if elmoney >= 0: words.append([Db.num(elmoney), Vector2(ex + 24, 88), 80, L, Ui.SKY])
 		var f := Ui.bold()
 		for w in words: draw_string_outline(f, w[1], w[0], w[3], w[2], 15, 5, Color(0, 0, 0, 0.75))
 		for w in words: draw_string(f, w[1], w[0], w[3], w[2], 15, w[4])
@@ -223,6 +228,12 @@ func _top_btn(id: String, ic: String) -> Button:
 		open.emit(id))
 	_btns[id] = b
 	return b
+
+## O que o servidor disse da Loja: liga o botão e mostra o saldo no quadro do herói.
+func wallet(info: Dictionary) -> void:
+	shop_on = info.enabled
+	_card.elmoney = int(info.elmoney) if shop_on else -1
+	badges()
 
 func badges() -> void:
 	_btns.chat.visible = Net.online

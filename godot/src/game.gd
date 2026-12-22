@@ -180,7 +180,7 @@ func open(what: String) -> void:
 			_show(p)
 		"loja":
 			var p := ElmoneyPanel.new()
-			p.loaded.connect(func(i): _perks = i.owned)
+			p.loaded.connect(_wallet)
 			_show(p, "shopOpen")
 		"chat": _open_chat()
 		"opcoes":
@@ -224,10 +224,18 @@ func _npc(id: String) -> void:
 
 func _check_shop() -> void:
 	var r := await Api.request(Api.GET, "/shop")
-	if r.ok and is_inside_tree():
-		hud.shop_on = r.data.enabled
-		_perks = r.data.owned
-		hud.badges()
+	if not is_inside_tree(): return
+	if r.ok: _wallet(r.data)
+	# sem resposta (rede ruim na entrada): a Loja não pode sumir a partida toda
+	else: get_tree().create_timer(15).timeout.connect(_check_shop)
+
+func _wallet(info: Dictionary) -> void:
+	_perks = info.owned
+	hud.wallet(info)
+
+## Voltou do navegador, onde se paga: confere o saldo na hora.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready(): _check_shop()
 
 func _open_chat() -> void:
 	if is_instance_valid(_chat):

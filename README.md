@@ -101,4 +101,4 @@ curl -fsSL https://raw.githubusercontent.com/italovarzone/Elmolandia.App/main/se
 sudo bash instalar.sh
 ```
 
-O script mantém o `.env` que já existir, pergunta só o que faltar (endereço do MongoDB e chave de leitura das imagens), sobe os containers, configura o nginx com HTTPS sem mexer nos outros sites e testa tudo no fim. `sudo bash instalar.sh --diagnostico` só olha, sem mudar nada.
+O script mantém o `.env` que já existir, pergunta só o que faltar (endereço do MongoDB e chave de leitura das imagens), sobe os containers, configura o nginx com HTTPS sem mexer nos outros sites e testa tudo no fim. `sudo bash instalar.sh --diagnostico` só olha, sem mudar nada. `sudo bash instalar.sh --loja` liga a Loja de elmoneys: pede as credenciais da LivePix no próprio console e só começa a vender se a LivePix aceitar uma cobrança de teste. Sem isso, o botão da Loja não aparece nem no aplicativo nem no navegador.
