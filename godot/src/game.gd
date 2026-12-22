@@ -251,6 +251,7 @@ func _paying() -> void:
 
 func _wallet(info: Dictionary) -> void:
 	_perks = info.owned
+	State.set_perks(_perks)
 	var got: int = int(info.elmoney) - hud._card.elmoney
 	var paid: bool = _pay_at > 0 and hud._card.elmoney >= 0 and got > 0
 	hud.wallet(info)

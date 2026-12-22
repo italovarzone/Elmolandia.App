@@ -52,6 +52,9 @@ var fx := Fx.new()
 var player: Player
 var enemies: Array[Enemy] = []
 var remotes := {}
+var pet: Pet
+var _pet_y := 0.0 ## último chão pisado: o mascote não pula junto
+var _pets := {} ## mascotes dos outros jogadores
 var input := {"left": false, "right": false, "up": false, "down": false, "jump": false, "attack": false}
 var taps := {}
 var ui_open := false
@@ -560,6 +563,7 @@ func _physics_process(_d: float) -> void:
 	_monsters_attack()
 	if now < _strike_until: _dash_strike()
 	_sync_net(delta)
+	_pet_tick(delta)
 	_send_mobs()
 	_camera_tick(delta)
 	if player.b.down and now - _hurt_at > 500 and _firm(player.position):
@@ -1373,6 +1377,52 @@ func _pickup(at: Vector2, id: String, qty: int) -> void:
 	add_child(p.n)
 	_picks.append(p)
 
+## Chão onde o mascote pisa: o mais perto abaixo da altura do herói, ou a própria altura sobre um buraco.
+func _pet_floor(x: float, y: float) -> float:
+	var g := phys.ground_below(x, y + 14, y)
+	return g if g - y < 150 else y
+
+func _show_pet() -> void:
+	if pet: pet.queue_free()
+	_pet_y = player.py
+	pet = Pet.make(State.character.get("pet"), player.position, player.facing, 95)
+	if pet: add_child(pet)
+
+func _show_other_pet(id: int, which: Variant) -> void:
+	if _pets.has(id):
+		_pets[id].queue_free()
+		_pets.erase(id)
+	if which == null or not remotes.has(id): return
+	var p := Pet.make(which, remotes[id].position, remotes[id].facing, 85)
+	if p:
+		p.set_meta("chao", remotes[id].position.y)
+		add_child(p)
+		_pets[id] = p
+
+## O mascote segue o herói e busca as moedas e os itens que caíram perto.
+func _pet_tick(delta: float) -> void:
+	for id in _pets:
+		var r: Remote = remotes[id]
+		if not r.frame in ["jump", "fall"]: _pets[id].set_meta("chao", r.position.y)
+		_pets[id].tick(now, delta, Vector2(r.position.x, _pets[id].get_meta("chao")), r.facing, _pet_floor)
+	if not pet: return
+	if player.b.down: _pet_y = player.py
+	var best: Pick = null
+	var near := INF
+	for it in _picks:
+		if now < it.ready + 250: continue
+		if absf(it.n.position.x - player.px) > 300 or absf(it.n.position.y - player.py) > 140: continue
+		# mochila cheia: deixa no chão, sem ficar tentando
+		if it.id != "moeda" and State.room_for(it.id) <= 0: continue
+		var d := it.n.position.distance_to(pet.position)
+		if d < near:
+			near = d
+			best = it
+	pet.tick(now, delta, Vector2(player.px, _pet_y), player.facing, _pet_floor, best.n.position if best else null)
+	if best and (best.n.position + Vector2(0, 10)).distance_to(pet.position) < 20:
+		_collect(best)
+		pet.cheer(now)
+
 func _drop_pick(p: Pick) -> void:
 	p.n.queue_free()
 	_picks.erase(p)
@@ -1463,6 +1513,7 @@ func _net() -> void:
 		State.say(t("{name} chegou em {place}.", {"name": p.name, "place": Db.zone_name(zone.id)}), "#9fe0ff"))
 	Net.left.connect(func(id):
 		if remotes.has(id):
+			_show_other_pet(id, null)
 			remotes[id].queue_free()
 			remotes.erase(id))
 	Net.moved.connect(func(l):
@@ -1479,6 +1530,9 @@ func _net() -> void:
 			if int(p[0]) < enemies.size() and enemies[int(p[0])].puppet: enemies[int(p[0])].puppet_to(p))
 	Net.mob_effect.connect(func(k, i): if k == "slam" and i < enemies.size() and enemies[i].alive: slam(enemies[i]))
 	Net.acted.connect(_other_act)
+	Net.pet_changed.connect(_show_other_pet)
+	State.pet_changed.connect(_show_pet)
+	_show_pet()
 	Net.ground_changed.connect(_sync_ground)
 	Net.got.connect(_got)
 	Net.drop_refused.connect(_drop_back)
@@ -1498,8 +1552,11 @@ func _add_remote(p: Dictionary) -> void:
 	r.setup(p)
 	add_child(r)
 	remotes[id] = r
+	_show_other_pet(id, p.get("pet"))
 
 func _on_room(l: Array) -> void:
+	for id in _pets: _pets[id].queue_free()
+	_pets.clear()
 	for r in remotes.values(): r.queue_free()
 	remotes.clear()
 	for p in l: _add_remote(p)

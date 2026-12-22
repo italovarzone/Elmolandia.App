@@ -5,6 +5,7 @@ extends Node
 signal changed
 signal helmet_changed
 signal gear_changed
+signal pet_changed
 signal message(text: String, color: Color)
 signal quest_offer(q: Dictionary)
 signal rewarded(gold: int, xp: int, items: Array) ## recompensa de missão entregue
@@ -124,7 +125,7 @@ func normalize(p: Variant, helmet: String) -> Dictionary:
 		d.attributes[a] = maxi(0, _int(p.get("attributes", {}).get(a)))
 	d.updatedAt = _int(p.get("updatedAt"))
 	if p.get("inventory") is Array:
-		d.inventory = _slots(p.inventory, Db.BAG_SIZE)
+		d.inventory = _slots(p.inventory, Db.BIG_BAG_SIZE if p.inventory.size() >= Db.BIG_BAG_SIZE else Db.BAG_SIZE)
 	var quick = p.get("quick")
 	if quick is Array:
 		for i in 2:
@@ -187,7 +188,7 @@ func load_character(id: String, helmet := "") -> Dictionary:
 	if not r.ok:
 		return r
 	var full: Dictionary = r.data
-	character = {"id": str(full.id), "name": full.name, "helmet": full.helmet, "appearance": clamp_look(full.get("appearance"))}
+	character = {"id": str(full.id), "name": full.name, "helmet": full.helmet, "appearance": clamp_look(full.get("appearance")), "pet": full.get("pet")}
 	data = normalize(full.get("save"), full.helmet)
 	var from_local := false
 	if FileAccess.file_exists(_local_path(id)):
@@ -195,6 +196,8 @@ func load_character(id: String, helmet := "") -> Dictionary:
 		if l is Dictionary and _int(l.get("updatedAt")) > data.updatedAt:
 			data = normalize(l, full.helmet)
 			from_local = true
+	# comprada: vale para todos os personagens, e também para uma cópia local de antes da compra
+	if full.get("perks") is Array and "mochila" in full.perks: _grow_bag()
 	if helmet != "" and helmet != data.current and helmet in data.owned:
 		data.current = helmet
 		from_local = true
@@ -212,6 +215,22 @@ func load_character(id: String, helmet := "") -> Dictionary:
 	sync_transfers()
 	touch()
 	return r
+
+## Abre os espaços da Mochila maior. Devolve se mudou algo.
+func _grow_bag() -> bool:
+	if data.inventory.size() >= Db.BIG_BAG_SIZE: return false
+	data.inventory.resize(Db.BIG_BAG_SIZE)
+	return true
+
+## Vantagens da conta, como a Loja informou.
+func set_perks(owned: Array) -> void:
+	if character.id != "" and "mochila" in owned and _grow_bag():
+		save()
+		touch()
+
+func set_pet(pet: Variant) -> void:
+	character.pet = pet
+	pet_changed.emit()
 
 func save() -> void:
 	if character.id == "":

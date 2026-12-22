@@ -73,7 +73,7 @@ func _hero() -> Control:
 	var seen: int = State.data.kills.values().filter(func(n): return n > 0).size()
 	var worn: int = eq.size()
 	var tiles := [
-		_tile("inventario", t("Mochila"), "%d/%d" % [used, Db.BAG_SIZE], 0), _tile("equipamento", t("Equipamento"), "%d/5" % worn, State.best_gear().size()),
+		_tile("inventario", t("Mochila"), "%d/%d" % [used, State.data.inventory.size()], 0), _tile("equipamento", t("Equipamento"), "%d/5" % worn, State.best_gear().size()),
 		_tile("atributos", t("Atributos"), "", State.attr_points), _tile("poderes", t("Poderes"), "", State.power_points if State.can_learn() else 0),
 		_tile("bestiario", t("Bestiário"), "%d/%d" % [seen, Db.monsters.size()], 0), _tile("mapa", t("Mapa"), "", 0)]
 	var g := Ui.grid(2, tiles, 10)
@@ -285,7 +285,7 @@ func _bag() -> Control:
 			elif id: State.set_quick(q, null)
 			else: say(t("Só consumíveis podem ir para o atalho."), true)
 			, 58, false, have == 0)], 2, false))
-	var left := Ui.col([Ui.grid(6, cells), Ui.row([Ui.hint(t("● {gold} · {used}/{bagSize} slots", {"gold": Db.num(State.data.gold), "used": used, "bagSize": Db.BAG_SIZE}))] + quick, 10)], 10, false)
+	var left := Ui.col([Ui.grid(6 if cells.size() <= 24 else 9, cells), Ui.row([Ui.hint(t("● {gold} · {used}/{bagSize} slots", {"gold": Db.num(State.data.gold), "used": used, "bagSize": State.data.inventory.size()}))] + quick, 10)], 10, false)
 	left.custom_minimum_size.x = 380
 	var r := Ui.row([left, Ui.scroll(_item_info())], 18)
 	r.set_meta("fixo", true)

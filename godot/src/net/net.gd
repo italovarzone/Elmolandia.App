@@ -14,6 +14,7 @@ signal mob_died(i: int, by: int, assists: Array)
 signal mob_back(i: int)
 signal mob_moved(list: Array)
 signal mob_effect(kind: String, i: int)
+signal pet_changed(id: int, pet: Variant)
 signal acted(id: int, a: Dictionary)
 signal ground_changed
 signal drop_refused
@@ -179,6 +180,9 @@ func _on(m: Dictionary) -> void:
 		"mr": mob_back.emit(int(m.i))
 		"mp": mob_moved.emit(m.p)
 		"fx": mob_effect.emit(m.k, int(m.i))
+		"pet":
+			if roster.has(int(m.id)): roster[int(m.id)].pet = m.pet
+			pet_changed.emit(int(m.id), m.pet)
 		"act": acted.emit(int(m.id), m)
 		"error":
 			if str(m.error).begins_with("Chão cheio"): drop_refused.emit()

@@ -16,6 +16,7 @@ const SET_HP := 0.1
 const POINTS_PER_LEVEL := 3
 const LIFE_STEAL_CAP := 0.04
 const BAG_SIZE := 24
+const BIG_BAG_SIZE := 36 ## com a Mochila maior, da Loja
 const BANK_SIZE := 36
 const MARKET_TILE := 51
 
