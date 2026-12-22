@@ -189,7 +189,7 @@ func load_character(id: String, helmet := "") -> Dictionary:
 	character = {"id": str(full.id), "name": full.name, "helmet": full.helmet, "appearance": clamp_look(full.get("appearance"))}
 	data = normalize(full.get("save"), full.helmet)
 	var from_local := false
-	if not Api.local and FileAccess.file_exists(_local_path(id)):
+	if FileAccess.file_exists(_local_path(id)):
 		var l = JSON.parse_string(FileAccess.get_file_as_string(_local_path(id)))
 		if l is Dictionary and _int(l.get("updatedAt")) > data.updatedAt:
 			data = normalize(l, full.helmet)
@@ -197,7 +197,7 @@ func load_character(id: String, helmet := "") -> Dictionary:
 	if helmet != "" and helmet != data.current and helmet in data.owned:
 		data.current = helmet
 		from_local = true
-	online = not Api.local
+	online = true
 	var v = data.get("vitals")
 	if v is Dictionary and v.hp > 0:
 		hp = minf(v.hp, max_hp)
@@ -208,8 +208,7 @@ func load_character(id: String, helmet := "") -> Dictionary:
 	_quest_place = 0
 	if from_local:
 		save()
-	if not Api.local:
-		sync_transfers()
+	sync_transfers()
 	touch()
 	return r
 
@@ -236,30 +235,36 @@ func flush() -> void:
 		await push_remote()
 
 func push_remote() -> void:
+	if _pushing:
+		_dirty = true
+		_save_at = _now() + 200
+		return
 	_save_at = -1.0
 	_dirty = false
 	_pushing = true
 	var id: String = character.id
 	_stamp()
 	var snap: Dictionary = data.duplicate(true)
-	if not Api.local:
-		var f := FileAccess.open(_local_path(id), FileAccess.WRITE)
-		if f:
-			f.store_string(JSON.stringify(snap))
-			f.close()
+	# cópia de segurança só enquanto o servidor não confirma: se a conexão cair, nada se perde
+	var f := FileAccess.open(_local_path(id), FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(snap))
+		f.close()
 	var r := await Api.put_save(id, snap)
 	_pushing = false
 	if r.ok:
-		if not Api.local and not online:
+		DirAccess.remove_absolute(_local_path(id))
+		if not online:
 			synced.emit(t("Progresso salvo no servidor"))
-		online = not Api.local
+		online = true
 	elif r.status == 429:
 		_save_at = _now() + 5000
 	else:
 		if online:
-			synced.emit(t("Sem conexão: salvo só neste aparelho"))
+			synced.emit(t("Sem conexão com o servidor. Tentando de novo..."))
 		online = false
 		_dirty = true
+		_save_at = _now() + 5000
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST] and data and character.id != "" and is_inside_tree():

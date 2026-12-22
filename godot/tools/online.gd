@@ -10,7 +10,7 @@ func _ready() -> void:
 	other = "Beto" + a[4] if a[1] == "a" else "Ana" + a[4]
 	Settings.lang = "pt"
 	Settings.token = ""
-	Settings.server = a[3]
+	OS.set_environment("ELMO_SERVIDOR", a[3])
 	Db.load_lang()
 	m = load("res://main.tscn").instantiate()
 	add_child(m)
@@ -40,7 +40,7 @@ func run(first: bool) -> void:
 	await wait(5)
 	await tap("Criar conta")
 	var f := fields(m._screen)
-	for i in 3: type(f[i + 1], [me, "senha123", "senha123"][i])
+	for i in 3: type(f[i], [me, "senha123", "senha123"][i])
 	var bs: Array = m._screen.find_children("*", "Button", true, false).filter(func(b): return b.text == "Criar conta")
 	await touch(bs[-1].get_global_transform_with_canvas().origin + bs[-1].size / 2)
 	await until("conta e lista", func(): return m._screen is SelectScreen and m._screen._list != null)

@@ -193,7 +193,7 @@ func _process(_d: float) -> void:
 	for l in _layers:
 		var s: Sprite2D = l[0]
 		var tw: float = s.texture.get_width() * s.scale.x
-		s.region_rect = Rect2(fposmod(left * l[1] * ZOOM + now * l[2], tw) / s.scale.x, 0, view.x / s.scale.x + 2, s.texture.get_height())
+		s.region_rect = Rect2(fposmod(left * l[1] * ZOOM + now * l[2], tw) / s.scale.x, l[4], view.x / s.scale.x + 2, l[5])
 		s.position.y = l[3] - (top - (BOTTOM - VIEW_H)) * ZOOM * l[1] * 0.5
 
 func shake(ms: float, k: float) -> void:
@@ -248,7 +248,9 @@ func _layer(key: String, y: float, factor: float, drift := 0.0, bottom := false,
 	s.modulate.a = a
 	s.set_meta("fog", key.begins_with("nevoa"))
 	_bg.add_child(s)
-	_layers.append([s, factor, drift, y - s.texture.get_height() * 0.6 if bottom else y])
+	# só a faixa que tem desenho: o resto da imagem é transparente e custaria à toa
+	var cut: Array = Db.strips.get(key, [0, s.texture.get_height()])
+	_layers.append([s, factor, drift, (y - s.texture.get_height() * 0.6 if bottom else y) + cut[0] * 0.6, cut[0], cut[1] - cut[0]])
 
 func _scenery() -> void:
 	for l in _layers:
@@ -1700,8 +1702,11 @@ class Supports extends Node2D:
 		for p in w.zone.platforms:
 			if not p.get("oneWay", false) and px >= p.x * 32 and px < (p.x + p.w) * 32: return p.y * 32
 		return 720
+	func _box(x: float, y: float, wd: float, h: float, c: Color) -> void:
+		Sheet.rect(self, Rect2(x, y, wd, h), c)
 	func _tri(a: Vector2, b: Vector2, c: Vector2, col: Color) -> void:
-		draw_colored_polygon(PackedVector2Array([a, b, c]), col)
+		draw_primitive(PackedVector2Array([a, b, c]), PackedColorArray([col, col, col]), PackedVector2Array())
+	# tudo sai da mesma folha de formas; os triângulos usam um comando que a placa de vídeo agrupa
 	func _draw() -> void:
 		var th: String = w.zone.theme
 		for p in w.zone.platforms:
@@ -1711,35 +1716,37 @@ class Supports extends Node2D:
 			if not p.get("oneWay", false): continue
 			if p.kind == "bridge":
 				var top := y - 36
-				draw_rect(Rect2(x + 2, top, 6, 24), Color("#5a3a1e"))
-				draw_rect(Rect2(x + wd - 8, top, 6, 24), Color("#5a3a1e"))
-				var pts := PackedVector2Array()
-				for k in 13: pts.append(Vector2(x + 5 + (wd - 10) * k / 12.0, top + 2 + sin(k / 12.0 * PI) * 10))
-				draw_polyline(pts, Color("#c8a070"), 2, true)
+				_box(x + 2, top, 6, 24, Color("#5a3a1e"))
+				_box(x + wd - 8, top, 6, 24, Color("#5a3a1e"))
+				var at := Vector2(x + 5, top + 2)
+				for k in range(1, 13):
+					var to := Vector2(x + 5 + (wd - 10) * k / 12.0, top + 2 + sin(k / 12.0 * PI) * 10)
+					Sheet.line(self, at, to, 2, Color("#c8a070"))
+					at = to
 				continue
 			match th:
 				"campos", "deserto":
 					var wood := Color("#9a6a3a") if th == "deserto" else Color("#7a5230")
 					for px in [x + 6, x + wd - 12]:
 						var bt := _ground_top(px + 3)
-						draw_rect(Rect2(px - 1, y, 8, bt - y), Color("#2a1a0c"))
-						draw_rect(Rect2(px, y, 6, bt - y), wood)
+						_box(px - 1, y, 8, bt - y, Color("#2a1a0c"))
+						_box(px, y, 6, bt - y, wood)
 					var mid := minf(_ground_top(x + 8), _ground_top(x + wd - 8))
-					if mid < 700 and mid - y > 40: draw_line(Vector2(x + 9, y + 6), Vector2(x + wd - 9, mid - 6), wood, 4, true)
+					if mid < 700 and mid - y > 40: Sheet.line(self, Vector2(x + 9, y + 6), Vector2(x + wd - 9, mid - 6), 4, wood)
 				"floresta", "pantano":
 					var cx := x + wd / 2
 					var bt := _ground_top(cx)
-					draw_rect(Rect2(cx - 10, y - 4, 20, bt - y + 4), Color("#1e140c"))
-					draw_rect(Rect2(cx - 8, y - 4, 16, bt - y + 4), Color("#4a4030") if th == "pantano" else Color("#5a3a22"))
+					_box(cx - 10, y - 4, 20, bt - y + 4, Color("#1e140c"))
+					_box(cx - 8, y - 4, 16, bt - y + 4, Color("#4a4030") if th == "pantano" else Color("#5a3a22"))
 					var k := y + 10
 					while k < bt:
-						draw_rect(Rect2(cx - 4, k, 3, 8), Color(0, 0, 0, 0.2))
+						_box(cx - 4, k, 3, 8, Color(0, 0, 0, 0.2))
 						k += 18
 					var leaf := Color("#5f7a3a") if th == "pantano" else Color("#3f8a3a")
 					for ex in [x + 4, x + wd - 4]:
-						draw_circle(Vector2(ex, y - 18), 10, leaf, true, -1, true)
-						draw_circle(Vector2(ex - 8, y - 12), 8, leaf, true, -1, true)
-						draw_circle(Vector2(ex + 8, y - 12), 8, leaf, true, -1, true)
+						Sheet.put(self, Sheet.DISC, Vector2(ex, y - 18), 10, leaf)
+						Sheet.put(self, Sheet.DISC, Vector2(ex - 8, y - 12), 8, leaf)
+						Sheet.put(self, Sheet.DISC, Vector2(ex + 8, y - 12), 8, leaf)
 				"neve":
 					var k := x + 4
 					while k < x + wd - 4:
@@ -1751,4 +1758,6 @@ class Supports extends Node2D:
 					for k in n:
 						var kx := x + k * wd / n
 						_tri(Vector2(kx, y - 2), Vector2(kx + wd / n, y - 2), Vector2(kx + wd / n / 2, y + 16 + (k * 13) % 22), rock)
-					if th == "vulcao": draw_rect(Rect2(x + wd / 2 - 1, y + 2, 2, 10), Color(1, 0.42, 0.1, 0.8))
+		if th == "vulcao":
+			for p in w.zone.platforms:
+				if p.get("oneWay", false) and p.kind != "bridge": _box((p.x + p.w / 2.0) * 32 - 1, p.y * 32 + 16, 2, 10, Color(1, 0.42, 0.1, 0.8))

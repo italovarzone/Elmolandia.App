@@ -76,14 +76,17 @@ func _card(c: Dictionary) -> Control:
 
 func _render() -> void:
 	if is_instance_valid(_root): _root.queue_free()
-	var top := Ui.row([Ui.stroke(Ui.label(t("Modo offline") if Api.local else t("Olá, {username}!", {"username": Api.username}), 26, Ui.GOLD, false, true), 8), Ui.stroke(Ui.label(t("Escolha um herói ou crie um novo."), 16), 5), Ui.spacer(), Ui.btn(t("Voltar") if Api.local else t("Sair da conta"), "madeira", leave.emit)], 14)
+	var top := Ui.row([Ui.stroke(Ui.label(t("Olá, {username}!", {"username": Api.username}), 26, Ui.GOLD, false, true), 8), Ui.stroke(Ui.label(t("Escolha um herói ou crie um novo."), 16), 5), Ui.spacer(), Ui.btn(t("Sair da conta"), "madeira", leave.emit)], 14)
 	var cards := []
 	if _list == null:
-		cards.append(Ui.stroke(Ui.label(_msg if _bad else t("Carregando personagens..."), 18)))
-		if _bad: cards.append(Ui.btn(t("Tentar de novo"), "azul", func():
-			_say("")
-			_render()
-			_load()))
+		cards.append(Ui.stroke(Ui.label("" if _bad else t("Carregando personagens..."), 18)))
+		if _bad:
+			var again := Ui.btn(t("Tentar de novo"), "azul", func():
+				_say("")
+				_render()
+				_load())
+			again.size_flags_vertical = SIZE_SHRINK_CENTER
+			cards.append(again)
 	else:
 		var l: Array = _list.duplicate()
 		l.sort_custom(func(a, b): return str(a.id) == Settings.last_char and str(b.id) != Settings.last_char)

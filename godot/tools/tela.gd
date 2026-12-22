@@ -8,8 +8,8 @@ func _ready() -> void:
 	Settings.lang = a[2] if a.size() > 2 else "pt"
 	Db.load_lang()
 	Settings.token = ""
-	Settings.server = ""
-	Api.local = true
+	# sem servidor de propósito: aqui só as telas importam
+	OS.set_environment("ELMO_SERVIDOR", "http://127.0.0.1:9")
 	m = load("res://main.tscn").instantiate()
 	add_child(m)
 	await call(a[1])
@@ -47,31 +47,27 @@ func press(p: Vector2, on: bool, i := 0) -> void:
 	e.pressed = on
 	Input.parse_input_event(e)
 func tap(text: String) -> void:
-	var b := find(text)
+	var b := find(Db.t(text))
 	if b == null:
 		print("ERRO: botao ausente: ", text)
 		return
 	await touch(b.get_global_transform_with_canvas().origin + b.size / 2)
 	await wait(4)
-func reset() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://personagens.json"))
 func menus() -> void:
-	reset()
 	await shot("titulo")
-	await tap("Jogar online")
 	await tap("Criar conta")
-	await shot("online")
-	await tap("Jogar offline (salva no aparelho)")
-	await tap("+ Criar personagem")
+	await shot("conta")
+	await tap("Opções")
+	await tap(Db.t("Gráficos"))
+	await shot("graficos")
+	await tap("✕")
+	m._create()
+	await wait(4)
 	await tap("Mago")
 	await shot("criar")
-	for f in m._screen.find_children("*", "LineEdit", true, false): f.text = "Elmo"; f.text_changed.emit("Elmo")
-	await tap("Criar herói")
-	await wait(10)
-	await shot("escolher")
-	await tap("Jogar")
-	await wait(50)
-	await shot("jogo")
+	m._select()
+	await wait(20)
+	await shot("semservidor")
 func start(cls := "guerreiro", lv := 30, zone := "fase_1_1", col := 8.0) -> void:
 	State.data = State.fresh(cls)
 	State.data.progress[cls].level = lv
@@ -86,6 +82,7 @@ func start(cls := "guerreiro", lv := 30, zone := "fase_1_1", col := 8.0) -> void
 	State.set_quick(0, "pocao_vida")
 	State.full_restore()
 	m._play()
+	Net.online = true # finge a conexão: sem ela o jogo para
 	await wait(40)
 func paineis() -> void:
 	await start()

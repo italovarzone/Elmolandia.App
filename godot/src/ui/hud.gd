@@ -44,42 +44,47 @@ class HeroCard extends Control:
 		if now != _last:
 			_last = now
 			queue_redraw()
+	# primeiro as formas (uma textura só), depois os ícones e por fim os textos: poucas chamadas de desenho
 	func _draw() -> void:
-		var f := Ui.bold()
-		draw_style_box(Ui.box(Color(0.09, 0.06, 0.05, 0.72), Color(Ui.BORDER, 0.8), 2, 14, 0), Rect2(26, 2, 272, 90))
+		draw_style_box(FRAME, Rect2(26, 2, 272, 90))
 		var c := Art.rgb(int(State.helmet.color))
-		draw_circle(Vector2(34, 40), 35, Ui.BORDER.darkened(0.3), true, -1, true)
-		draw_circle(Vector2(34, 40), 32, c.darkened(0.45), true, -1, true)
-		draw_circle(Vector2(34, 34), 24, Color(c, 0.5), true, -1, true)
+		Sheet.put(self, Sheet.DISC, Vector2(34, 40), 35, Ui.BORDER.darkened(0.3))
+		Sheet.put(self, Sheet.DISC, Vector2(34, 40), 32, c.darkened(0.45))
+		Sheet.put(self, Sheet.DISC, Vector2(34, 34), 24, Color(c, 0.5))
+		_bar(Vector2(76, 26), 214, 18, hp, Color("#e0414f"), ghost)
+		_bar(Vector2(76, 47), 214, 14, mp, Color("#3f7fe0"))
+		_bar(Vector2(76, 64), 214, 7, xp, Color("#e6c34d"))
 		var ic := Art.item_icon("eq_%s_%d_elmo" % [State.data.current, maxi(1, _tier())])
 		var s := ic.get_size()
 		s *= 46.0 / maxf(s.x, s.y)
 		draw_texture_rect(ic, Rect2(Vector2(34, 38) - s / 2, s), false)
-		draw_style_box(Ui.box(Color("#d99a26"), Color("#5a3a10"), 2, 9, 0), Rect2(13, 64, 42, 22))
-		_txt(f, str(State.level), Vector2(13, 81), 42, 17)
-		_txt(f, State.character.name, Vector2(78, 20), 150, 15, HORIZONTAL_ALIGNMENT_LEFT, Color("#fff7c2"))
-		_bar(Vector2(76, 26), 214, 18, hp, Color("#e0414f"), "%d/%d" % [ceili(State.hp), roundi(State.max_hp)], ghost)
-		_bar(Vector2(76, 47), 214, 14, mp, Color("#3f7fe0"), "%d/%d" % [floori(State.mp), roundi(State.max_mp)])
-		_bar(Vector2(76, 64), 214, 7, xp, Color("#e6c34d"), "")
 		draw_texture_rect(Art.tex("moeda"), Rect2(76, 74, 16, 16), false)
-		_txt(f, Db.num(State.data.gold), Vector2(96, 88), 110, 15, HORIZONTAL_ALIGNMENT_LEFT, Ui.GOLD)
+		Sheet.pill(self, Rect2(12, 63, 44, 24), Color("#5a3a10"))
+		Sheet.pill(self, Rect2(14, 65, 40, 20), Color("#d99a26"))
+		var L := HORIZONTAL_ALIGNMENT_LEFT
+		var C := HORIZONTAL_ALIGNMENT_CENTER
+		var words := [
+			[str(State.level), Vector2(13, 81), 42, C, Color.WHITE], [State.character.name, Vector2(78, 20), 212, L, Color("#fff7c2")],
+			["%d/%d" % [ceili(State.hp), roundi(State.max_hp)], Vector2(76, 40), 214, C, Color.WHITE], ["%d/%d" % [floori(State.mp), roundi(State.max_mp)], Vector2(76, 59), 214, C, Color.WHITE],
+			[Db.num(State.data.gold), Vector2(96, 88), 120, L, Ui.GOLD]]
 		var up := State.attr_points + State.power_points
-		if up > 0: _txt(f, "★ +%d" % up, Vector2(200, 88), 88, 15, HORIZONTAL_ALIGNMENT_RIGHT, Ui.FOCUS)
+		if up > 0: words.append(["★ +%d" % up, Vector2(200, 88), 88, HORIZONTAL_ALIGNMENT_RIGHT, Ui.FOCUS])
+		var f := Ui.bold()
+		for w in words: draw_string_outline(f, w[1], w[0], w[3], w[2], 15, 5, Color(0, 0, 0, 0.75))
+		for w in words: draw_string(f, w[1], w[0], w[3], w[2], 15, w[4])
+	static var FRAME := Ui.box(Color(0.09, 0.06, 0.05, 0.72), Color(Ui.BORDER, 0.8), 2, 14, 0)
 	func _tier() -> int:
 		var id = State.equipped.get("elmo")
 		return int(Db.gear[id].tier) if id else 1
-	func _txt(f: Font, s: String, at: Vector2, w: float, fs: int, al := HORIZONTAL_ALIGNMENT_CENTER, c := Color.WHITE) -> void:
-		draw_string_outline(f, at, s, al, w, fs, 5, Color(0, 0, 0, 0.75))
-		draw_string(f, at, s, al, w, fs, c)
-	func _bar(at: Vector2, w: float, h: float, v: float, c: Color, s: String, g := 0.0) -> void:
-		draw_style_box(Ui.box(Color(0.05, 0.03, 0.03, 0.95), Color(0, 0, 0, 0.7), 1, int(h / 2), 0), Rect2(at, Vector2(w, h)))
-		var r := int(h / 2) - 1
-		if g > v + 0.004: draw_style_box(Ui.box(Color("#ffd0a0"), Color.TRANSPARENT, 0, r, 0), Rect2(at + Vector2(1, 1), Vector2(maxf(h, (w - 2) * g), h - 2)))
-		if v > 0.004:
-			var wd := maxf(h - 2, (w - 2) * v)
-			draw_style_box(Ui.box(c, Color.TRANSPARENT, 0, r, 0), Rect2(at + Vector2(1, 1), Vector2(wd, h - 2)))
-			if h > 8: draw_style_box(Ui.box(Color(1, 1, 1, 0.22), Color.TRANSPARENT, 0, 3, 0), Rect2(at + Vector2(5, 3), Vector2(maxf(2, wd - 9), h * 0.24)))
-		if s: _txt(Ui.bold(), s, at + Vector2(0, h / 2 + 5), w, 13)
+	func _bar(at: Vector2, w: float, h: float, v: float, c: Color, g := 0.0) -> void:
+		Sheet.pill(self, Rect2(at, Vector2(w, h)), Color(0.05, 0.03, 0.03, 0.95))
+		var full := Vector2(w - 2, h - 2)
+		at += Vector2.ONE
+		if g > v + 0.004: Sheet.pill(self, Rect2(at, Vector2(maxf(full.y, full.x * g), full.y)), Color("#ffd0a0"))
+		if v <= 0.004: return
+		var wd := maxf(full.y, full.x * v)
+		Sheet.pill(self, Rect2(at, Vector2(wd, full.y)), c)
+		if h > 8 and wd > 14: Sheet.pill(self, Rect2(at + Vector2(4, 2), Vector2(wd - 8, h * 0.24)), Color(1, 1, 1, 0.22))
 
 func _init() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -148,7 +153,6 @@ func _top_btn(id: String, ic: String) -> Button:
 func badges() -> void:
 	_btns.chat.visible = Net.online
 	_btns.loja.visible = shop_on
-	_btns.amigos.visible = not Api.local
 	var ready := 0
 	for id in State.data.quests.active: if State.quest_status(Db.quest(id)) == "pronta": ready += 1
 	for x in [["missoes", ready if ready else State.data.quests.active.size()], ["poderes", State.power_points], ["inventario", State.attr_points]]:
@@ -162,7 +166,7 @@ func badges() -> void:
 ## Um toque aqui é da interface, não do jogo?
 func covers(p: Vector2) -> bool:
 	if _card.get_global_rect().has_point(p) or _menu.get_global_rect().grow(6).has_point(p): return true
-	for x in _toasts.get_children(): if x.get_global_rect().has_point(p): return true
+	for x in _toasts.get_children(): if not x.is_queued_for_deletion() and x.get_global_rect().has_point(p): return true
 	return false
 
 func say(text: String, color := Color.WHITE) -> void:
@@ -188,30 +192,42 @@ func banner(text: String) -> void:
 	tw.tween_interval(1.3)
 	tw.tween_property(_banner, "modulate:a", 0.0, 0.5)
 
-## Aviso com botões. actions: [[texto, tipo, função]]. Devolve o cartão.
+## Aviso com botões. actions: [[texto, tipo, função]]; se a função devolver false, o aviso continua aberto.
+## secs 0 = fica até ser respondido. Devolve o cartão (feche com `dismiss`).
 func toast(text: String, head := "", actions := [], secs := 8.0, pic: Control = null) -> Control:
+	# o cartão nasce antes dos botões: uma lambda guarda o valor que a variável tem quando ela é criada
+	var c := Ui.card(Control.new(), Ui.BORDER, Color(Ui.WOOD, 0.95), 10)
+	c.get_child(0).free()
 	var bs := []
-	var c: PanelContainer
 	for a in actions:
 		bs.append(Ui.grow(Ui.btn(a[0], a[1], func():
-			if a[2].is_valid(): a[2].call()
-			if is_instance_valid(c): c.queue_free()
+			if c.has_meta("fechado"): return
+			c.set_meta("fechado", true)
+			var r = a[2].call() if a[2].is_valid() else null
+			if r is bool and not r: c.remove_meta("fechado")
+			else: dismiss(c)
 			, 14)))
 	var body := [Ui.label(head, 15, Ui.GOLD, false, true) if head else null, Ui.hint(text, 14, Ui.TEXT)]
 	if bs.size(): body.append(Ui.row(bs, 6))
-	c = Ui.card(Ui.row([pic, Ui.col(body, 4)], 10), Ui.BORDER, Color(Ui.WOOD, 0.95), 10)
+	c.add_child(Ui.row([pic, Ui.col(body, 4)], 10))
 	c.mouse_filter = MOUSE_FILTER_STOP
 	c.custom_minimum_size.x = 330
 	_toasts.add_child(c)
 	c.modulate.a = 0
 	var tw := c.create_tween()
 	tw.tween_property(c, "modulate:a", 1.0, 0.2)
-	tw.tween_interval(secs)
-	tw.tween_property(c, "modulate:a", 0.0, 0.4)
-	tw.tween_callback(c.queue_free)
-	c.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and actions.is_empty(): c.queue_free())
-	while _toasts.get_child_count() > 3: _toasts.get_child(0).free()
+	if secs > 0:
+		tw.tween_interval(secs)
+		tw.tween_callback(dismiss.bind(c))
+	c.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and actions.is_empty(): dismiss(c))
+	var open_ := _toasts.get_children().filter(func(x): return not x.has_meta("fechado"))
+	for i in open_.size() - 3: dismiss(open_[i])
 	return c
+
+func dismiss(c: Variant) -> void:
+	if not is_instance_valid(c) or c.is_queued_for_deletion(): return
+	c.set_meta("fechado", true)
+	c.queue_free()
 
 func _process(d: float) -> void:
 	_tick -= d
@@ -227,7 +243,7 @@ func _process(d: float) -> void:
 	if not is_instance_valid(world) or world.zone.is_empty(): return
 	_zone.text = Db.zone_name(world.zone.id)
 	var n: int = Net.roster.size() + (0 if Net.roster.has(Net.my_id) else 1)
-	_net.text = ("● " + (t("1 jogador aqui") if n == 1 else t("{n} jogadores aqui", {"n": n}))) if Net.online else t("Modo offline") if Api.local else t("○ Multijogador desconectado")
+	_net.text = ("● " + (t("1 jogador aqui") if n == 1 else t("{n} jogadores aqui", {"n": n}))) if Net.online else t("○ Reconectando...")
 	_net.add_theme_color_override("font_color", Ui.SKY if Net.online else Color("#c8c8d0"))
 	# entre o quadro do herói e os botões do topo
 	var x0 := _card.position.x + 312

@@ -29,6 +29,7 @@ var zones: Dictionary
 var villages: Dictionary
 var art: Dictionary
 var atlas: Dictionary
+var strips: Dictionary ## linhas usadas de cada camada do fundo
 
 var names: Dictionary
 var monsters: Dictionary
@@ -62,6 +63,7 @@ func _init() -> void:
 	villages = w.villages
 	art = w.art
 	atlas = read_json("res://data/atlas.json")
+	strips = read_json("res://data/faixas.json")
 	_dicts = read_json("res://data/dic.json")
 
 func _enter_tree() -> void:

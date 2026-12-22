@@ -54,7 +54,14 @@ func build() -> Control:
 					Settings.save()
 					refresh())))
 			var info: String = {"baixo": t("Sem clima e com poucas faíscas: o mais leve."), "medio": t("Metade do clima e das faíscas, com rastros."), "alto": t("Todos os efeitos.")}[Settings.quality]
-			return Ui.col([Ui.title(t("Efeitos de partículas")), Ui.row(qs), Ui.hint(info), _toggle(t("Tremer a tela nos golpes"), "shake"), _toggle(t("Vibrar o aparelho"), "vibrate"), _toggle(t("Mostrar FPS"), "show_fps")])
+			var rs := []
+			for q in [["auto", t("Automática")], ["alta", t("Máxima")], ["leve", t("Leve")]]:
+				rs.append(Ui.grow(Ui.btn(q[1], "ouro" if Settings.sharp == q[0] else "madeira", func():
+					Settings.sharp = q[0]
+					if q[0] == "auto": Settings.res_step = 1
+					Settings.save()
+					refresh())))
+			return Ui.col([Ui.title(t("Efeitos de partículas")), Ui.row(qs), Ui.hint(info), Ui.title(t("Nitidez do cenário")), Ui.row(rs), Ui.hint(t("Automática: ajusta sozinha para o jogo ficar fluido neste aparelho.")), _toggle(t("Tremer a tela nos golpes"), "shake"), _toggle(t("Vibrar o aparelho"), "vibrate"), _toggle(t("Mostrar FPS"), "show_fps")])
 		"ajuda":
 			var l := [Ui.title(t("Como jogar:"))]
 			for x in [t("Analógico (esquerda): andar · para cima: pular · para baixo: descer da tábua"), t("Empurre duas vezes rápido para o mesmo lado para correr (gasta mana)"), t("Botão vermelho: atacar (segure para continuar; mira no monstro mais perto)"), t("Botão azul: pular · botão cinza: esquiva"), t("Botões com cadeado: poderes ainda não aprendidos. Aprenda em Poderes."), t("Poções no meio: atalhos 1 e 2, escolhidos no Inventário"), t("Botão dourado que aparece perto de moradores e portais: falar, entrar, viajar"), t("Toque no quadro do herói para abrir os atributos"), t("Toque em outro jogador para ver o perfil dele")]: l.append(Ui.hint("• " + x, 16, Ui.TEXT))

@@ -19,18 +19,11 @@ func _ready() -> void:
 	add_child(_ask)
 	Ui.layer = _ask
 	Api.unauthorized.connect(_expired)
-	Settings.changed.connect(_sharpness)
-	_sharpness()
-	if Settings.token != "" and Settings.server != "":
+	if Settings.token != "":
 		Api.token = Settings.token
 		Api.username = Settings.user
-		Api.local = false
 		_select()
 	else: _title()
-
-## No gráfico baixo o jogo é desenhado em meia resolução e ampliado: bem mais leve para a placa de vídeo.
-func _sharpness() -> void:
-	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if Settings.quality == "baixo" else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 
 func _put(c: Control, back := Callable()) -> void:
 	if is_instance_valid(_screen): _screen.queue_free()
@@ -64,7 +57,7 @@ func _select(msg := "") -> void:
 	s.create.connect(_create)
 	s.leave.connect(out)
 	s.play.connect(_play)
-	_put(s, out if Api.local else Callable())
+	_put(s, func(): if await Ui.ask(t("Sair do jogo?"), t("Sair")): get_tree().quit())
 
 func _create() -> void:
 	var s := CreateScreen.new()
@@ -80,13 +73,13 @@ func _play() -> void:
 	_game.exited.connect(func():
 		_game.queue_free()
 		_game = null
-		_select() if Api.local or Api.token != "" else _title())
+		_select() if Api.token != "" else _title())
 
 func _expired() -> void:
 	Settings.token = ""
 	Settings.save()
 	if _game == null: _title()
-	else: State.say(t("Sua sessão terminou. Saia e entre de novo para salvar no servidor."), "#ff9f8a")
+	else: _game._block(t("Sua sessão terminou. Entre de novo para continuar."), true)
 
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_GO_BACK_REQUEST: _go_back()

@@ -11,7 +11,7 @@ godot/
   src/core/   configurações, tabelas do jogo e estado do personagem (save igual ao da web)
   src/game/   mundo, física, herói, monstros, efeitos, vila
   src/ui/     telas, HUD, controles de toque e janelas
-  src/net/    API REST, modo offline e tempo real (WebSocket)
+  src/net/    API REST e tempo real (WebSocket), sempre no servidor do jogo
   data/ art/ audio/   tabelas, desenhos e sons exportados do jogo web (tools/exportar.*)
   tools/      testes
 ```
@@ -29,7 +29,17 @@ godot --headless -s tools/teste.gd                    # regras iguais às da web
 godot --headless res://tools/zonas.tscn -- 0 1        # joga em todas as 128 zonas
 ```
 
-`tools/online.tscn` liga dois jogadores a um servidor (conta, chat, amizade, troca, banca, item no chão, save).
+Com janela (precisam de vídeo):
+
+| Cena | O que confere |
+| --- | --- |
+| `tools/tela.tscn` | telas e controles, com toques simulados |
+| `tools/avisos.tscn` | avisos de missão (aceitar e receber uma vez só), perda de conexão, ajuste de resolução |
+| `tools/online.tscn` | dois jogadores num servidor: conta, chat, amizade, troca, banca, item no chão, save |
+| `tools/queda.tscn` | a rede cai e volta no meio da partida |
+| `tools/ritmo.tscn` | tempo por quadro e quantidade de desenhos |
+
+A variável `ELMO_SERVIDOR` troca o endereço do servidor, só na versão de desenvolvimento.
 
 Cada capacete é um herói diferente: **Guerreiro**, **Arqueiro** e **Mago**, com 21 fases (6 áreas cada), 5 chefes, 15 poderes, atributos, equipamentos em kits, inventário, banco, loja, bestiário e multijogador com chat.
 
@@ -37,8 +47,8 @@ Cada capacete é um herói diferente: **Guerreiro**, **Arqueiro** e **Mago**, co
 
 - **Controles de toque**: analógico à esquerda; atacar (segure para continuar), pular, esquiva e os poderes **K · R · F** à direita; atalhos de item **1 · 2** no rodapé. Perto de portais e mercadores aparece um botão de interação.
 - **Mira automática** em todos os ataques e poderes (no celular não há mouse).
-- **Modo offline**: crie heróis e jogue sem servidor; o progresso fica salvo no aparelho.
-- **Modo online**: informe o endereço do servidor do Elmos Lendários na tela de login. O formato do save e o protocolo do WebSocket são os mesmos da versão web, então o mesmo personagem pode ser jogado no navegador e no celular.
+- **Sempre online**: o endereço do servidor é fixo (`SERVER` em `godot/src/net/api.gd`). Se a conexão cair, a partida para e volta sozinha quando o servidor responder. O save e o protocolo são os mesmos da versão web: o mesmo personagem serve no navegador e no celular.
+- **Resolução automática**: o mundo é desenhado numa resolução que se ajusta para acompanhar a tela (60, 90 ou 120 Hz); a interface é sempre nítida (`godot/src/game/pace.gd`).
 - **Tela deitada, tela cheia e tela sempre acesa** durante o jogo. O jogo salva sozinho quando o app vai para segundo plano.
 - A largura visível acompanha a proporção da tela (a altura lógica é sempre 540), sem faixas pretas em celulares compridos.
 - Painéis (inventário, equipamento, atributos, poderes, bestiário, loja, banco e portal) pensados para toque: tocar seleciona, botões grandes, sem arrastar.
@@ -75,4 +85,14 @@ O GitHub Actions só confere o código (análise e testes); o APK não fica guar
 
 ## Servidor
 
-O modo online usa o servidor do projeto web (Node + MongoDB). No emulador Android, `10.0.2.2:3001` aponta para o computador. Em um celular, use o IP da máquina na rede local (ex.: `192.168.0.10:3001`) ou o domínio onde o servidor está publicado.
+O aplicativo usa o servidor do projeto web em `https://elmoslendario.retrovers.com.br`. Para instalar ou consertar o servidor numa VPS Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/italovarzone/Elmolandia.App/main/servidor/instalar.sh -o instalar.sh
+```
+
+```bash
+sudo bash instalar.sh
+```
+
+O script mantém o `.env` que já existir, pergunta só o que faltar (endereço do MongoDB e chave de leitura das imagens), sobe os containers, configura o nginx com HTTPS sem mexer nos outros sites e testa tudo no fim. `sudo bash instalar.sh --diagnostico` só olha, sem mudar nada.

@@ -16,75 +16,49 @@ var _tap_at := 0
 var _was_dir := 0
 var _hint: Btn
 var _home := Vector2.ZERO
+var _seen := []
+var _discs := Layer.new(_draw_discs)
+var _icons := Layer.new(_draw_icons)
+var _over := Layer.new(_draw_over)
+var _words := Layer.new(_draw_words)
 
-class Btn extends Control:
+## Dados de um botão. O desenho é feito em camadas pelo TouchPad.
+class Btn:
 	var id := ""
 	var r := 40.0
 	var color := Color.WHITE
 	var icon: Texture2D
 	var glyph := ""
 	var text := ""
+	var position := Vector2.ZERO
+	var size := Vector2.ZERO
+	var visible := true
 	var down := false
 	var left := 0.0 ## fração da recarga que falta
 	var secs := ""
 	var locked := false
 	var count := -1
-	var level_dim := false
 	var flash := 0.0
 	func _init(i: String, radius: float, c: Color) -> void:
 		id = i
 		r = radius
 		color = c
-		mouse_filter = MOUSE_FILTER_IGNORE
 	func hit(p: Vector2) -> bool:
 		if not visible: return false
 		if text != "": return Rect2(position - Vector2(size.x + 14, r + 12), Vector2(size.x + 28, r * 2 + 24)).has_point(p)
 		return p.distance_to(position) <= r + 9
+	func at() -> Vector2:
+		return position + (Vector2(0, 2) if down else Vector2.ZERO)
+
+## Uma camada de desenho: tudo que usa a mesma textura sai numa chamada só da placa de vídeo.
+class Layer extends Control:
+	var fn: Callable
+	func _init(f: Callable) -> void:
+		fn = f
+		mouse_filter = MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	func _draw() -> void:
-		var a := 0.45 if locked else 0.88
-		var c := color.darkened(0.2) if down else color
-		var f := Ui.bold()
-		if text != "":
-			var w := size.x
-			var rc := Rect2(-w, -r, w, r * 2)
-			draw_style_box(Ui.box(Color(c, 0.95), Color.WHITE, 2, int(r), 0), rc)
-			draw_string_outline(f, Vector2(-w, 7), text, HORIZONTAL_ALIGNMENT_CENTER, w, 19, 6, Color(0, 0, 0, 0.6))
-			draw_string(f, Vector2(-w, 7), text, HORIZONTAL_ALIGNMENT_CENTER, w, 19)
-			return
-		var o := Vector2(0, 2) if down else Vector2.ZERO
-		draw_circle(Vector2(0, 4), r + 1, Color(0, 0, 0, 0.35), true, -1, true)
-		draw_circle(o, r, Color(c.darkened(0.55), a), true, -1, true)
-		draw_circle(o, r - 3, Color(c, a), true, -1, true)
-		draw_circle(o - Vector2(0, r * 0.14), r * 0.8, Color(c.lightened(0.18), a * 0.55), true, -1, true)
-		draw_arc(o, r - 1.5, 0, TAU, 40, Color(1, 1, 1, 0.5 if down else 0.28), 2, true)
-		var ink := Color(1, 1, 1, 0.5 if locked or left > 0 or count == 0 else 1.0)
-		if icon:
-			var s := r * 1.15
-			draw_texture_rect(icon, Rect2(o - Vector2(s, s) / 2, Vector2(s, s)), false, ink)
-		elif glyph == "pulo": _chev(o, Vector2(0, -1), ink)
-		elif glyph == "esquiva": _chev(o, Vector2(1, 0), ink)
-		if left > 0:
-			var pts := PackedVector2Array([o])
-			var n := maxi(2, int(36 * left))
-			for i in n + 1: pts.append(o + Vector2.from_angle(-PI / 2 - TAU * left * i / n) * (r - 2))
-			if left > 0.01: draw_colored_polygon(pts, Color(0.04, 0.02, 0.08, 0.62))
-			_mid(f, secs, o + Vector2(0, 7), 20)
-		if flash > 0: draw_arc(o, r + 3 + (1 - flash) * 9, 0, TAU, 40, Color(1, 1, 0.8, flash), 4, true)
-		if count >= 0: _mid(f, str(count), Vector2(r * 0.6, r * 0.8), 16)
-		if locked:
-			var at := o + Vector2(r * 0.62, r * 0.62)
-			draw_circle(at, 12, Color(0.1, 0.08, 0.12, 0.95), true, -1, true)
-			draw_arc(at - Vector2(0, 2), 4, PI, TAU, 12, Ui.GOLD, 2, true)
-			draw_rect(Rect2(at + Vector2(-5.5, -1.5), Vector2(11, 8)), Ui.GOLD)
-	func _mid(f: Font, s: String, at: Vector2, fs: int) -> void:
-		draw_string_outline(f, at - Vector2(50, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 100, fs, 6, Color(0, 0, 0, 0.8))
-		draw_string(f, at - Vector2(50, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 100, fs)
-	func _chev(o: Vector2, d: Vector2, c: Color) -> void:
-		var n := d.orthogonal()
-		var k := r * 0.34
-		for i in 2:
-			var tip := o + d * (k * (1.05 - i * 0.95))
-			draw_polyline(PackedVector2Array([tip - d * k * 0.8 + n * k, tip, tip - d * k * 0.8 - n * k]), c, r * 0.13, true)
+		fn.call(self)
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -94,13 +68,12 @@ func _ready() -> void:
 	for d in [["attack", 56, "#c0463a"], ["jump", 44, "#3f7fe0"], ["dash", 36, "#6b7080"], ["K", 36, "#888888"], ["R", 36, "#888888"], ["F", 36, "#888888"], ["q0", 30, "#6b4a2e"], ["q1", 30, "#6b4a2e"]]:
 		var b := Btn.new(d[0], d[1], Color(d[2]))
 		_btns.append(b)
-		add_child(b)
 	_btns[1].glyph = "pulo"
 	_btns[2].glyph = "esquiva"
 	_hint = Btn.new("interact", 24, Color("#c9873a"))
 	_hint.text = " "
 	_hint.visible = false
-	add_child(_hint)
+	for l in [_discs, _icons, _over, _words]: add_child(l)
 	_btns.append(_hint)
 	resized.connect(_place)
 	State.changed.connect(_look)
@@ -117,7 +90,10 @@ func _place() -> void:
 	_btns[6].position = Vector2(size.x / 2 - 38, size.y - 40)
 	_btns[7].position = Vector2(size.x / 2 + 38, size.y - 40)
 	_home = Vector2(s.x + 100, size.y - 100)
-	queue_redraw()
+	_redraw()
+
+func _redraw() -> void:
+	for l in [_discs, _icons, _over, _words]: l.queue_redraw()
 
 func _look() -> void:
 	_btns[0].icon = Art.item_icon(State.equipped.get("arma", "eq_%s_1_arma" % State.data.current))
@@ -129,26 +105,30 @@ func _look() -> void:
 		b.icon = Art.icon(p.id)
 		b.locked = State.power_level(p.id) <= 0
 		b.color = Art.rgb(int(p.color)).darkened(0.12) if not b.locked else Color("#555560")
-		b.queue_redraw()
 	for q in 2:
 		var b := _btns[6 + q]
 		var id = State.data.quick[q]
 		b.icon = Art.item_icon(id) if id else null
 		b.count = State.count_item(id) if id else -1
-		b.queue_redraw()
-	_btns[0].queue_redraw()
+	# o estado muda a cada golpe: só redesenha se algo daqui mudou
+	var now := _btns.map(func(b): return [b.icon, b.locked, b.count, b.color])
+	if now != _seen:
+		_seen = now
+		_redraw()
 
 func set_hint(s: String) -> void:
 	_hint.visible = s != ""
-	if s == "": return
-	# "E  Falar com o mercador" -> "Falar com o mercador"
-	var parts := s.split("  ", true, 1)
-	_hint.text = parts[1] if parts.size() == 2 else s
-	_hint.size.x = Ui.bold().get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 40
-	_hint.queue_redraw()
+	if s != "":
+		# "E  Falar com o mercador" -> "Falar com o mercador"
+		var parts := s.split("  ", true, 1)
+		_hint.text = parts[1] if parts.size() == 2 else s
+		_hint.size.x = Ui.bold().get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 40
+	_over.queue_redraw()
+	_words.queue_redraw()
 
 func _process(d: float) -> void:
 	if not is_instance_valid(world) or world.player == null: return
+	var dirty := false
 	for i in range(2, 8):
 		var b := _btns[i]
 		var until := 0.0
@@ -168,7 +148,11 @@ func _process(d: float) -> void:
 		b.secs = "%.1f" % (ms / 1000) if ms < 10000 else str(roundi(ms / 1000))
 		if was > 0 and b.left == 0 and i > 2 and i < 6: b.flash = 1
 		if b.flash > 0: b.flash = maxf(0, b.flash - d * 2.5)
-		if was > 0 or b.left > 0 or b.flash > 0: b.queue_redraw()
+		if was > 0 or b.left > 0 or b.flash > 0: dirty = true
+		if (was > 0) != (b.left > 0): _icons.queue_redraw()
+	if dirty:
+		_over.queue_redraw()
+		_words.queue_redraw()
 
 func release() -> void:
 	_stick = -1
@@ -177,7 +161,7 @@ func release() -> void:
 	if is_instance_valid(world):
 		for k in world.input: world.input[k] = false
 	_was_dir = 0
-	queue_redraw()
+	_discs.queue_redraw()
 
 func _over_ui(p: Vector2) -> bool:
 	return is_instance_valid(ui) and ui.has_method("covers") and ui.covers(p)
@@ -205,7 +189,7 @@ func _input(e: InputEvent) -> void:
 				_stick = -1
 				_knob = Vector2.ZERO
 				_steer()
-				queue_redraw()
+				_discs.queue_redraw()
 	elif e is InputEventScreenDrag:
 		if e.index == _stick: _move(e.position)
 		elif _held.has(e.index):
@@ -221,7 +205,7 @@ func _input(e: InputEvent) -> void:
 func _down(i: int, b: Btn) -> void:
 	_held[i] = b
 	b.down = true
-	b.queue_redraw()
+	_redraw()
 	Settings.buzz(14)
 	match b.id:
 		"attack", "jump": world.input[b.id] = true
@@ -232,7 +216,7 @@ func _up(i: int) -> void:
 	if b == null: return
 	_held.erase(i)
 	b.down = false
-	b.queue_redraw()
+	_redraw()
 	if b.id == "jump": world.input.jump = _knob.y < -0.55
 	elif b.id == "attack": world.input.attack = false
 
@@ -244,7 +228,7 @@ func _move(p: Vector2) -> void:
 		v = v.normalized() * 1.25
 	_knob = v.limit_length(1)
 	_steer()
-	queue_redraw()
+	_discs.queue_redraw()
 
 func _steer() -> void:
 	var inp := world.input
@@ -262,16 +246,46 @@ func _steer() -> void:
 		_tap_at = now
 	_was_dir = dir
 
-func _draw() -> void:
+func _draw_discs(l: Control) -> void:
 	var at := _origin if _stick >= 0 else _home
 	var a := 1.0 if _stick >= 0 else 0.55
-	draw_circle(at, R + 8, Color(0.05, 0.03, 0.1, 0.3 * a), true, -1, true)
-	draw_arc(at, R + 8, 0, TAU, 48, Color(1, 1, 1, 0.35 * a), 2.5, true)
-	for k in 4:
-		var d := Vector2.from_angle(k * PI / 2)
-		draw_polyline(PackedVector2Array([at + d * (R - 6) + d.orthogonal() * 6, at + d * R, at + d * (R - 6) - d.orthogonal() * 6]), Color(1, 1, 1, 0.4 * a), 2.5, true)
-	var kn := at + _knob * R * 0.8
-	draw_circle(kn + Vector2(0, 3), 27, Color(0, 0, 0, 0.3 * a), true, -1, true)
-	draw_circle(kn, 27, Color(Ui.BORDER.darkened(0.35), 0.9 * a), true, -1, true)
-	draw_circle(kn, 24, Color(Ui.BORDER, 0.9 * a), true, -1, true)
-	draw_circle(kn - Vector2(0, 4), 18, Color(Ui.FOCUS, 0.35 * a), true, -1, true)
+	Sheet.put(l, Sheet.BASE, at, R + 8, Color(1, 1, 1, a))
+	Sheet.put(l, Sheet.KNOB, at + _knob * R * 0.8, 27, Color(1, 1, 1, a))
+	for b in _btns:
+		if b == _hint: continue
+		Sheet.put(l, Sheet.BUTTON, b.at(), b.r, Color(b.color.darkened(0.2) if b.down else b.color.lightened(0.12), 0.45 if b.locked else 0.9))
+	for b in _btns:
+		if b.glyph == "": continue
+		Sheet.put(l, Sheet.UP if b.glyph == "pulo" else Sheet.SIDE, b.at(), b.r * 0.55, Color(1, 1, 1, 0.5 if b.left > 0 else 1.0))
+
+func _draw_icons(l: Control) -> void:
+	for b in _btns:
+		if b.icon == null: continue
+		var s := b.r * 1.15
+		l.draw_texture_rect(b.icon, Rect2(b.at() - Vector2(s, s) / 2, Vector2(s, s)), false, Color(1, 1, 1, 0.5 if b.locked or b.left > 0 or b.count == 0 else 1.0))
+
+func _draw_over(l: Control) -> void:
+	for b in _btns:
+		if b == _hint: continue
+		if b.locked: Sheet.put(l, Sheet.LOCK, b.at() + Vector2(b.r, b.r) * 0.62, 12)
+		if b.flash > 0: Sheet.put(l, Sheet.HALO, b.at(), b.r + 3 + (1 - b.flash) * 9, Color(1, 1, 0.8, b.flash))
+	for b in _btns:
+		if b.left <= 0.01: continue
+		var pts := PackedVector2Array([b.at()])
+		var n := maxi(2, int(30 * b.left))
+		for i in n + 1: pts.append(b.at() + Vector2.from_angle(-PI / 2 - TAU * b.left * i / n) * (b.r - 2))
+		l.draw_colored_polygon(pts, Color(0.04, 0.02, 0.08, 0.62))
+	if _hint.visible:
+		var c := _hint.color.darkened(0.2) if _hint.down else _hint.color
+		l.draw_style_box(Ui.box(Color(c, 0.95), Color.WHITE, 2, int(_hint.r), 0), Rect2(_hint.position - Vector2(_hint.size.x, _hint.r), Vector2(_hint.size.x, _hint.r * 2)))
+
+func _draw_words(l: Control) -> void:
+	var f := Ui.bold()
+	var list := []
+	for b in _btns:
+		if b == _hint: continue
+		if b.left > 0: list.append([b.secs, b.at() + Vector2(0, 7)])
+		if b.count >= 0: list.append([str(b.count), b.position + Vector2(b.r * 0.6, b.r * 0.8)])
+	if _hint.visible: list.append([_hint.text, _hint.position + Vector2(-_hint.size.x / 2, 7)])
+	for x in list: l.draw_string_outline(f, x[1] - Vector2(200, 0), x[0], HORIZONTAL_ALIGNMENT_CENTER, 400, 18, 6, Color(0, 0, 0, 0.75))
+	for x in list: l.draw_string(f, x[1] - Vector2(200, 0), x[0], HORIZONTAL_ALIGNMENT_CENTER, 400, 18)

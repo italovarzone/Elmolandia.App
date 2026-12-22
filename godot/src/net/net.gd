@@ -24,9 +24,11 @@ signal trade_done(tx: Dictionary)
 signal trade_closed(reason: String)
 signal market_tx(tx: Dictionary)
 signal info(text: String)
+signal dropped(why: String) ## o servidor encerrou de vez: não adianta tentar de novo
 
 var my_id := 0
 var online := false
+var stopped := "" ## motivo do encerramento definitivo
 var roster := {}
 var roster_zone := ""
 var host_id := 0
@@ -46,9 +48,8 @@ var is_host: bool:
 func start(character: String, zone: String) -> void:
 	_char = character
 	_zone = zone
-	if Api.local:
-		return
 	_want = true
+	stopped = ""
 	_retries = 0
 	if _ws and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		send({"t": "join", "character": _char, "zone": _zone, "v": Api.VERSION})
@@ -68,6 +69,7 @@ func _open() -> void:
 		return
 	_ws = WebSocketPeer.new()
 	_ws.inbound_buffer_size = 1 << 20
+	_ws.heartbeat_interval = 5 # percebe a rede caída mesmo sem aviso de fechamento
 	_ws.supported_protocols = PackedStringArray(["elmos", Api.token])
 	_joined = false
 	if _ws.connect_to_url(Api.ws_url()) != OK:
@@ -75,7 +77,7 @@ func _open() -> void:
 		_again()
 
 func _again() -> void:
-	_retry_at = Time.get_ticks_msec() + minf(15000, 1000 * pow(2, _retries))
+	_retry_at = Time.get_ticks_msec() + minf(6000, 1000 * pow(2, mini(_retries, 5)))
 	_retries += 1
 
 func _offline() -> void:
@@ -124,10 +126,22 @@ func _process(_d: float) -> void:
 			var code := _ws.get_close_code()
 			_ws = null
 			_offline()
-			if code == 4000:
-				failed.emit(Db.t("Seu personagem entrou em outra aba ou dispositivo."))
-			elif _want and code != 4426:
-				_again()
+			if not _want: return
+			match code:
+				4000: _drop(Db.t("Seu personagem entrou em outra aba ou dispositivo."))
+				4426: _drop(Db.t("Saiu uma versão nova do jogo. Atualize o aplicativo para continuar jogando."))
+				_: _again()
+
+func _drop(why: String) -> void:
+	_want = false
+	stopped = why
+	dropped.emit(why)
+
+func _notification(what: int) -> void:
+	# de volta do segundo plano: reconecta na hora em vez de esperar a próxima tentativa
+	if what == NOTIFICATION_APPLICATION_RESUMED and _want and _ws == null:
+		_retries = 0
+		_retry_at = Time.get_ticks_msec()
 
 func _on(m: Dictionary) -> void:
 	match m.t:

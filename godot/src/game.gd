@@ -4,6 +4,7 @@ class_name Game extends Node
 signal exited
 
 var world: World
+var pace := Pace.new()
 var hud := Hud.new()
 var _hud_layer := CanvasLayer.new()
 var _win_layer := CanvasLayer.new()
@@ -14,13 +15,19 @@ var _trade: TradePanel
 var _chat: Control
 var _going := false
 var _perks := []
-var _slow := 0.0
-var _ready_quests := {}
+var _ready_quests := {} ## missão pronta -> aviso
+var _offers := {} ## missão oferecida -> aviso
+var _leaving := false
+var _down := 0.0 ## segundos sem servidor
+var _lost: Control
+var _lost_text: Label
 
 func t(s: String, v: Dictionary = {}) -> String:
 	return Db.t(s, v)
 
 func _ready() -> void:
+	add_child(pace)
+	pace.reduced.connect(func(): State.say(t("Gráficos reduzidos para o jogo ficar mais fluido. Mude em Opções."), "#9fe0ff"))
 	_hud_layer.layer = 10
 	_win_layer.layer = 20
 	_fade_layer.layer = 30
@@ -42,8 +49,9 @@ func _ready() -> void:
 	Net.failed.connect(func(s): State.say(s, "#ff9f8a"))
 	Net.chatted.connect(func(_i, n, s): hud.say("%s: %s" % [n, s], Color("#ffffff")))
 	Api.outdated.connect(_outdated)
+	Net.dropped.connect(_kicked)
 	for id in State.data.quests.active:
-		if State.quest_status(Db.quest(id)) == "pronta": _ready_quests[id] = true
+		if State.quest_status(Db.quest(id)) == "pronta": _ready_quests[id] = null
 	Net.start(State.character.id, Db.normalize_zone(State.data.zone))
 	var spot = State.data.get("spot")
 	var o := {}
@@ -58,8 +66,7 @@ func _enter(id: String, o: Dictionary) -> void:
 		world = null
 		await get_tree().process_frame
 	world = World.new()
-	add_child(world)
-	move_child(world, 0)
+	pace.view.add_child(world)
 	world.setup(id, o)
 	world.travel.connect(travel)
 	world.panel.connect(_panel)
@@ -75,6 +82,9 @@ func _enter(id: String, o: Dictionary) -> void:
 	tw.tween_property(_fade, "color:a", 0.0, 0.3)
 	hud.banner(Db.zone_name(world.zone.id))
 	_going = false
+	if is_instance_valid(_lost):
+		world.ui_open = true
+		world.process_mode = Node.PROCESS_MODE_DISABLED
 
 func travel(id: String, o: Dictionary) -> void:
 	if _going: return
@@ -86,15 +96,9 @@ func travel(id: String, o: Dictionary) -> void:
 	await tw.finished
 	_enter(id, o)
 
-## Se o aparelho passar uns segundos abaixo de 45 quadros, baixa um nível dos gráficos.
 func _process(d: float) -> void:
-	if not Settings.auto_quality or Settings.quality == "baixo" or _going or busy() or d > 0.5: return
-	_slow = _slow + d if Engine.get_frames_per_second() < 45 else maxf(0, _slow - d)
-	if _slow < 6: return
-	_slow = 0
-	Settings.quality = "medio" if Settings.quality == "alto" else "baixo"
-	Settings.save()
-	State.say(t("Gráficos reduzidos para o jogo ficar mais fluido. Mude em Opções."), "#9fe0ff")
+	pace.hold = _going or busy() or not is_instance_valid(world) or is_instance_valid(_lost)
+	_link(d)
 
 # ---------- janelas ----------
 
@@ -125,7 +129,7 @@ func close() -> void:
 			if is_instance_valid(world): world.ui_open = false
 
 func open(what: String) -> void:
-	if _going or not is_instance_valid(world): return
+	if _going or is_instance_valid(_lost) or not is_instance_valid(world): return
 	match what:
 		"atributos", "poderes", "inventario", "equipamento":
 			var p := CharacterPanel.new(what)
@@ -154,7 +158,7 @@ func open(what: String) -> void:
 			_show(p)
 
 func _panel(kind: String, arg: Variant) -> void:
-	if busy(): return
+	if busy() or _going or is_instance_valid(_lost): return
 	if kind == "perfil":
 		var p := ProfilePanel.new(arg)
 		p.trade.connect(_ask_trade)
@@ -176,12 +180,10 @@ func _npc(id: String) -> void:
 		"iara": open("missoes")
 		"aurelia": _show(BankPanel.new(), "bankOpen")
 		"zefa":
-			if Api.local: State.say(t("A banca dos jogadores precisa do servidor: entre com uma conta online."), "#ff9f8a")
-			else: _show(MarketPanel.new(), "shopOpen")
+			_show(MarketPanel.new(), "shopOpen")
 		_: _show(ShopPanel.new("acougue" if id == "joaquim" else "bento", maxi(1, Db.phase_of(world.zone.id))), "shopOpen")
 
 func _check_shop() -> void:
-	if Api.local: return
 	var r := await Api.request(Api.GET, "/shop")
 	if r.ok and is_inside_tree():
 		hud.shop_on = r.data.enabled
@@ -222,20 +224,36 @@ func _close_chat() -> void:
 
 func _offer(q: Dictionary) -> void:
 	Sfx.play("questOpen")
-	hud.toast("%s\n%s" % [q.title, q.text], t("Nova missão"), [[t("Aceitar"), "verde", func(): State.say(State.accept_quest(q), "#c6f5c2")], [t("Dispensar"), "madeira", func(): State.drop_quest(q)]], 12)
+	_offers[q.id] = hud.toast("%s\n%s" % [q.title, q.text], t("Nova missão"), [[t("Aceitar"), "verde", _accept.bind(q)], [t("Dispensar"), "madeira", func(): State.drop_quest(q)]], 15)
 
+func _accept(q: Dictionary) -> bool:
+	var text := State.accept_quest(q)
+	var ok: bool = State.data.quests.active.has(q.id)
+	State.say(text, "#c6f5c2" if ok else "#ff9f8a")
+	return ok
+
+func _claim(q: Dictionary) -> bool:
+	var r := State.claim_quest(q)
+	State.say(r.text, "#ffcf5a" if r.ok else "#ff9f8a")
+	if r.levels > 0 and is_instance_valid(world): world.celebrate()
+	return r.ok
+
+## Os avisos seguem o estado da missão: somem se ela foi aceita, entregue ou abandonada pela janela.
 func _quests() -> void:
+	for id in _offers.keys():
+		if State.quest_status(Db.quest(id)) != "disponivel" or not is_instance_valid(_offers[id]):
+			hud.dismiss(_offers[id])
+			_offers.erase(id)
 	for id in State.data.quests.active:
+		if _ready_quests.has(id): continue
 		var q := Db.quest(id)
-		var ok := State.quest_status(q) == "pronta"
-		if ok and not _ready_quests.has(id):
-			_ready_quests[id] = true
-			Sfx.play("questDone")
-			hud.toast(q.title, t("Missão completa!"), [[t("Receber recompensa"), "ouro", func():
-				var r := State.claim_quest(q)
-				State.say(r.text, "#ffcf5a" if r.ok else "#ff9f8a")
-				if r.levels > 0 and is_instance_valid(world): world.celebrate()]], 12)
-		elif not ok: _ready_quests.erase(id)
+		if State.quest_status(q) != "pronta": continue
+		Sfx.play("questDone")
+		_ready_quests[id] = hud.toast(q.title, t("Missão completa!"), [[t("Receber recompensa"), "ouro", _claim.bind(q)], [t("Depois"), "madeira", Callable()]], 20)
+	for id in _ready_quests.keys():
+		if State.quest_status(Db.quest(id)) == "pronta": continue
+		hud.dismiss(_ready_quests[id])
+		_ready_quests.erase(id)
 
 # ---------- social ----------
 
@@ -256,7 +274,7 @@ func _social(kind: String, who: String) -> void:
 				ans.call(not busy())], [t("Recusar"), "madeira", ans.bind(false)]], 15)
 
 func _trade_open(who: String) -> void:
-	if busy() or _going:
+	if busy() or _going or is_instance_valid(_lost):
 		Net.send({"t": "trade-cancel"})
 		State.say(t("Feche a janela aberta para poder trocar."), "#ff9f8a")
 		return
@@ -292,11 +310,66 @@ func _market_tx(tx: Dictionary) -> void:
 	State.settle_transfer(tx)
 
 func _outdated() -> void:
-	hud.toast(t("Saiu uma versão nova do jogo. Atualize o aplicativo para continuar jogando online."), t("Atualização"), [["OK", "verde", Callable()]], 30)
+	_block(t("Saiu uma versão nova do jogo. Atualize o aplicativo para continuar jogando."), true)
+
+# ---------- conexão ----------
+
+## O jogo só roda com o servidor: sem ele por alguns segundos, a partida para até a conexão voltar.
+func _link(d: float) -> void:
+	if _leaving or Net.stopped != "":
+		return
+	if Net.online:
+		_down = 0
+		if is_instance_valid(_lost): _resume()
+		return
+	_down += minf(d, 0.5)
+	if _down < GRACE or is_instance_valid(_lost): return
+	_block(t("Sua sessão terminou. Entre de novo para continuar.") if Api.token == "" else t("Sem conexão com o servidor. Tentando de novo..."), Api.token == "")
+
+const GRACE := 6.0
+
+func _block(text: String, final := false) -> void:
+	if _leaving: return
+	if is_instance_valid(_lost):
+		_lost_text.text = text
+		return
+	close()
+	_close_chat()
+	hud.touch.release()
+	_lost = Control.new()
+	_lost.theme = Ui.theme()
+	_lost.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = Color(0.03, 0.02, 0.05, 0.7)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_lost.add_child(bg)
+	var mid := CenterContainer.new()
+	mid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_lost.add_child(mid)
+	_lost_text = Ui.label(text, 18, Ui.TEXT, true)
+	_lost_text.custom_minimum_size.x = 420
+	_lost_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mid.add_child(Ui.card(Ui.col([_lost_text, Ui.gap(0, 6), Ui.btn(t("Voltar ao login") if final else t("Sair"), "madeira", leave)], 8), Ui.BORDER, Ui.WOOD, 20))
+	_fade_layer.add_child(_lost)
+	if is_instance_valid(world):
+		world.ui_open = true
+		world.process_mode = Node.PROCESS_MODE_DISABLED
+
+func _resume() -> void:
+	_lost.queue_free()
+	_lost = null
+	if is_instance_valid(world):
+		world.process_mode = Node.PROCESS_MODE_INHERIT
+		world.ui_open = false
+
+func _kicked(why: String) -> void:
+	_block(why, true)
 
 # ---------- sair ----------
 
 func leave() -> void:
+	if _leaving: return
+	_leaving = true
 	if is_instance_valid(world) and world.player: State.set_spot(world.player.position)
 	hud.touch.release()
 	State.save()
@@ -309,7 +382,8 @@ func leave() -> void:
 
 ## Botão voltar do Android (ou Esc): fecha o que estiver aberto; sem nada aberto, abre as opções.
 func back() -> void:
-	if is_instance_valid(_chat): _close_chat()
+	if is_instance_valid(_lost): leave()
+	elif is_instance_valid(_chat): _close_chat()
 	elif busy(): close()
 	else: open("opcoes")
 

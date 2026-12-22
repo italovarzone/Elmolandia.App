@@ -13,6 +13,8 @@ const LEVELS := {
 var lang := "pt"
 var quality := "alto"
 var auto_quality := true ## baixa sozinha se o aparelho não acompanhar, até a pessoa escolher
+var sharp := "auto" ## resolução do mundo: auto, alta ou leve (a interface é sempre nítida)
+var res_step := 1 ## degrau em que o automático parou neste aparelho
 var show_fps := false
 var fx := 0.8
 var amb := 0.5
@@ -21,7 +23,6 @@ var music_on := true
 var muted := false
 var vibrate := true
 var shake := true
-var server := ""
 var token := ""
 var user := ""
 var last_char := ""
@@ -29,7 +30,7 @@ var last_char := ""
 func _init() -> void:
 	var c := ConfigFile.new()
 	if c.load(FILE) == OK:
-		for k in ["lang", "quality", "auto_quality", "show_fps", "fx", "amb", "music", "music_on", "muted", "vibrate", "shake", "server", "token", "user", "last_char"]:
+		for k in ["lang", "quality", "auto_quality", "sharp", "res_step", "show_fps", "fx", "amb", "music", "music_on", "muted", "vibrate", "shake", "token", "user", "last_char"]:
 			set(k, c.get_value("o", k, get(k)))
 	else:
 		var l := OS.get_locale_language()
@@ -39,7 +40,7 @@ func _init() -> void:
 
 func save() -> void:
 	var c := ConfigFile.new()
-	for k in ["lang", "quality", "auto_quality", "show_fps", "fx", "amb", "music", "music_on", "muted", "vibrate", "shake", "server", "token", "user", "last_char"]:
+	for k in ["lang", "quality", "auto_quality", "sharp", "res_step", "show_fps", "fx", "amb", "music", "music_on", "muted", "vibrate", "shake", "token", "user", "last_char"]:
 		c.set_value("o", k, get(k))
 	c.save(FILE)
 	changed.emit()
