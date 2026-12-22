@@ -1,19 +1,18 @@
 class_name CharacterPanel extends Modal
-## Janela do personagem: atributos, poderes, equipamento, mochila, bestiário e extras.
+## Janela do personagem: o herói no centro, com um botão grande para cada parte.
 
-signal teleport(phase: int)
+signal show_map
 signal drop(slot: int)
 
-var perks := []
-var shop_on := false
 var _sel := -1
 var _slot := "arma"
 var _phase := 0
 
-func _init(t_ := "atributos") -> void:
+const PAGES := {"atributos": "Atributos", "poderes": "Poderes", "equipamento": "Equipamento", "inventario": "Mochila", "bestiario": "Bestiário"}
+
+func _init(t_ := "heroi") -> void:
 	tab = t_
-	heading = State.character.name
-	icon = Art.icon("inventario")
+	home = "heroi"
 
 func signature() -> int:
 	return super() if tab != "bestiario" else 0
@@ -22,25 +21,94 @@ func extras() -> Array:
 	return [Ui.label("%s · %s" % [State.helmet.name, t("Nv {n}", {"n": State.level})], 15, Ui.MUTED), Ui.price(State.data.gold)]
 
 func build() -> Control:
-	tabs = [
-		{"id": "atributos", "text": t("Atributos"), "icon": "atributos", "badge": State.attr_points},
-		{"id": "poderes", "text": t("Poderes"), "icon": "poderes", "badge": State.power_points if State.can_learn() else 0},
-		{"id": "equipamento", "text": t("Equipamento"), "icon": "equipamento", "badge": State.best_gear().size()},
-		{"id": "inventario", "text": t("Inventário"), "icon": "inventario"},
-		{"id": "bestiario", "text": t("Bestiário"), "icon": "bestiario"},
-	]
-	if shop_on or perks.size(): tabs.append({"id": "extras", "text": t("Extras"), "icon": "poderes"})
 	match tab:
+		"atributos": return _attributes()
 		"poderes": return _powers()
 		"equipamento": return _equipment()
 		"inventario": return _bag()
 		"bestiario": return _bestiary()
-		"extras": return _extras()
-	return _attributes()
+	return _hero()
 
 func render() -> void:
-	if tabs.is_empty(): build().free()
+	heading = t(PAGES[tab]) if PAGES.has(tab) else State.character.name
+	icon = Art.icon(tab) if PAGES.has(tab) else null
 	await super()
+
+# ---------- o herói ----------
+
+func _hero() -> Control:
+	var eq := State.equipped
+	var side := func(list: Array): return Ui.col(list.map(func(s):
+		var id = eq.get(s)
+		return Ui.slot({"id": id} if id else null, func():
+			_slot = s
+			_go("equipamento"), 66, false, false, Art.item_icon("eq_%s_1_%s" % [State.data.current, s]))), 10, false)
+	var hero := HeroPreview.new(State.data.current, State.character.appearance, State.gear_key, 3.7, 190)
+	hero.size_flags_horizontal = SIZE_EXPAND_FILL
+	var view := TextureRect.new()
+	view.texture = MapPanel.image(maxi(1, Db.phase_of(State.data.zone)))
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.mouse_filter = MOUSE_FILTER_IGNORE
+	var pad := MarginContainer.new()
+	for m in ["left", "right", "top", "bottom"]: pad.add_theme_constant_override("margin_" + m, 10)
+	pad.add_child(Ui.row([side.call(["elmo", "peitoral", "shorts"]), hero, side.call(["arma", "bota"])], 4))
+	var stage := PanelContainer.new()
+	stage.add_theme_stylebox_override("panel", Ui.box(Ui.WOOD3, Ui.BORDER, 3, 8, 3))
+	stage.clip_contents = true
+	stage.size_flags_vertical = SIZE_EXPAND_FILL
+	stage.add_child(view)
+	stage.add_child(pad)
+	var chips := []
+	for x in [["forca", Db.num(State.attack * State.damage_mult), t("Ataque")], ["vida", Db.num(State.max_hp), t("Vida")], ["defesa", ("-" if State.damage_taken_mult < 1 else "") + Ui.pct(1 - State.damage_taken_mult), t("Dano recebido")]]:
+		chips.append(Ui.card(Ui.row([Ui.image(Art.icon(x[0]), 26, Ui.FOCUS), Ui.col([Ui.label(x[1], 17, Ui.TEXT, false, true), Ui.label(x[2], 12, Ui.MUTED)], -3)], 6), Ui.WOOD3, Ui.WOOD2, 5))
+	var better := State.attr_points > 0 or State.can_learn() or State.best_gear().size() > 0
+	var all := Ui.btn(t("Melhorar tudo") if better else t("Tudo em dia!"), "ouro", _upgrade_all, 20)
+	all.disabled = not better
+	all.custom_minimum_size.y = 54
+	var xp := 1.0 if State.level >= Db.MAX_LEVEL else float(State.progress.xp) / State.xp_needed
+	var left := Ui.col([stage, Ui.row([Ui.label(t("Nv {n}", {"n": State.level}), 17, Ui.GOLD, false, true), Ui.bar(xp, Ui.GOLD, 12)], 10), Ui.row(chips, 6), all], 8)
+	left.size_flags_stretch_ratio = 1.05
+	var used: int = State.data.inventory.filter(func(s): return s != null).size()
+	var seen: int = State.data.kills.values().filter(func(n): return n > 0).size()
+	var worn: int = eq.size()
+	var tiles := [
+		_tile("inventario", t("Mochila"), "%d/%d" % [used, Db.BAG_SIZE], 0), _tile("equipamento", t("Equipamento"), "%d/5" % worn, State.best_gear().size()),
+		_tile("atributos", t("Atributos"), "", State.attr_points), _tile("poderes", t("Poderes"), "", State.power_points if State.can_learn() else 0),
+		_tile("bestiario", t("Bestiário"), "%d/%d" % [seen, Db.monsters.size()], 0), _tile("mapa", t("Mapa"), "", 0)]
+	var g := Ui.grid(2, tiles, 10)
+	g.size_flags_horizontal = SIZE_EXPAND_FILL
+	g.size_flags_vertical = SIZE_EXPAND_FILL
+	var r := Ui.row([left, g], 14)
+	r.set_meta("fixo", true)
+	return r
+
+func _tile(id: String, name_: String, sub: String, n: int) -> Button:
+	var b := Ui.btn("", "madeira", func(): if id == "mapa": show_map.emit() else: _go(id))
+	b.tooltip_text = name_
+	b.size_flags_horizontal = SIZE_EXPAND_FILL
+	b.size_flags_vertical = SIZE_EXPAND_FILL
+	var c := Ui.col([Ui.image(Art.icon(id), 46, Ui.FOCUS), Ui.label(name_, 17, Color.WHITE, false, true), Ui.label(sub, 13, Ui.MUTED) if sub else null], 0)
+	for l in c.get_children(): if l is Label: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.alignment = BoxContainer.ALIGNMENT_CENTER
+	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	b.add_child(c)
+	if n:
+		var k := badge(n)
+		b.add_child(k)
+		k.position = Vector2(-34, 6)
+	return b
+
+## Um toque: gasta os pontos e veste as melhores peças.
+func _upgrade_all() -> void:
+	var a := State.attack * State.damage_mult
+	var h := State.max_hp
+	if State.best_gear().size(): State.wear_best()
+	State.spread_points()
+	State.learn_all()
+	say(t("Mais forte! Ataque {a} → {b}, vida {c} → {d}.", {"a": roundi(a), "b": roundi(State.attack * State.damage_mult), "c": Db.num(h), "d": Db.num(State.max_hp)}))
+
+# ---------- partes ----------
 
 func _points(n: int, text: String, powers: bool) -> Control:
 	var cost := Db.respec_cost(State.levels_gained)
@@ -176,6 +244,18 @@ func _best_btn(always := false) -> Control:
 	b.disabled = n == 0
 	return b
 
+func _sell_btn() -> Control:
+	var list := State.leftovers()
+	if list.is_empty(): return null
+	var total := State.worth(list)
+	return Ui.btn(t("Vender sobras por {n}", {"n": Db.num(total)}), "roxo", func():
+		var names := ", ".join(list.keys().map(func(k): return "%d× %s" % [list[k], Db.items[k].name]))
+		if not await Ui.ask(t("Vender {itens} por {n} moedas? Suas melhores peças, as poções e o que as missões pedem ficam.", {"itens": names, "n": Db.num(total)}), t("Vender"), "roxo"): return
+		_sel = -1
+		var got := State.sell_leftovers(list)
+		if got: Sfx.play("coins")
+		say(t("Vendeu as sobras por {n} moedas.", {"n": Db.num(got)}) if got else t("A mochila mudou. Confira e tente de novo."), got == 0))
+
 func _piece(id: String, sub: String, b: Control, border := Ui.WOOD3) -> Control:
 	var g: Dictionary = Db.gear[id]
 	b.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -225,7 +305,7 @@ func _tap(i: int) -> void:
 
 func _item_info() -> Control:
 	var s = State.data.inventory[_sel] if _sel >= 0 else null
-	if s == null: return Ui.col([_best_btn(), Ui.hint(t("Toque num item para ver os detalhes. Depois, toque num espaço vazio para mover."))], 12)
+	if s == null: return Ui.col([_best_btn(), _sell_btn(), Ui.hint(t("Toque num item para ver os detalhes. Depois, toque num espaço vazio para mover."))], 12)
 	var d: Dictionary = Db.items[s.id]
 	var kids := [Ui.row([Ui.image(Art.item_icon(s.id), 64), Ui.col([Ui.label(d.name, 19, Ui.rarity(s.id).lightened(0.35) if Db.gear.has(s.id) else Ui.GOLD, true, true),
 		Ui.hint({"consumivel": t("Consumível"), "equipamento": t("Equipamento"), "material": t("Material")}.get(d.kind, "") + (" ×%d" % s.qty if s.qty > 1 else ""))], 0)], 12),
@@ -288,18 +368,4 @@ func _bestiary() -> Control:
 			c.custom_minimum_size.x = 300
 			cards.append(c)
 		rows.append(Ui.flow(cards, 8))
-	return Ui.col(rows)
-
-func _extras() -> Control:
-	if not "teleporte" in perks: return Ui.hint(t("Compre o Teleporte na Loja para viajar na hora aos lugares que você já explorou."), 16)
-	var here := Db.phase_of(State.data.zone)
-	var rows := [Ui.title(t("Teleporte"))]
-	for p in range(1, Db.PHASES + 1):
-		if p != here and not State.knows_phase(p): continue
-		var b := Ui.btn(t("Viajar"), "verde", func():
-			close_it()
-			teleport.emit(p))
-		b.disabled = p == here
-		rows.append(Ui.card(Ui.row([Ui.col([Ui.label(Db.phase_name(p), 17, Ui.TEXT, false, true), Ui.hint(t("Você está aqui") if p == here else t("Vai para o acampamento"))], 0), b])))
-	if rows.size() == 1: rows.append(Ui.hint(t("Você ainda não explorou nenhum lugar.")))
 	return Ui.col(rows)

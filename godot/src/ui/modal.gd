@@ -8,6 +8,7 @@ var heading := ""
 var icon: Texture2D
 var tabs := [] ## [{id, text, badge}]
 var tab := ""
+var home := "" ## tela principal da janela: as outras ganham um botão de voltar para ela
 var max_size := Vector2(980, 510)
 var note := ""
 var note_bad := false
@@ -18,6 +19,7 @@ var _sc: ScrollContainer
 var _sig := 0
 var _note_l: Label
 var _dirty := false
+var _was_home := false
 
 func t(s: String, v: Dictionary = {}) -> String:
 	return Db.t(s, v)
@@ -97,7 +99,12 @@ func render() -> void:
 		k.queue_free()
 	var close := Ui.btn("✕", "vermelho", close_it, 18)
 	close.custom_minimum_size = Vector2(48, 44)
-	var top := Ui.row([Ui.image(icon, 34) if icon else null, Ui.label(heading, 22, Ui.GOLD, false, true), Ui.spacer()] + extras() + [close], 10)
+	if tab == home: _was_home = true
+	var back: Button = null
+	if home and tab != home:
+		back = Ui.btn("←", "madeira", _go.bind(home), 20)
+		back.custom_minimum_size = Vector2(56, 44)
+	var top := Ui.row([back, Ui.image(icon, 34) if icon else null, Ui.label(heading, 22, Ui.GOLD, false, true), Ui.spacer()] + extras() + [close], 10)
 	var all := [top]
 	if tabs.size():
 		var bs := []
@@ -139,6 +146,12 @@ static func badge(n: int) -> Control:
 	l.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	l.position = Vector2(-18, -6)
 	return l
+
+## Volta uma tela, se a pessoa veio da principal. Devolve se voltou.
+func step_back() -> bool:
+	if home == "" or tab == home or not _was_home: return false
+	_go(home)
+	return true
 
 func _go(id: String) -> void:
 	if id == tab: return

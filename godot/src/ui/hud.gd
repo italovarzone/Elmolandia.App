@@ -158,7 +158,7 @@ func _ready() -> void:
 	touch.ui = self
 	add_child(touch)
 	add_child(_card)
-	_card.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: open.emit("atributos"))
+	_card.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: open.emit("heroi"))
 	add_child(_quest)
 	_quest.gui_input.connect(func(e):
 		if not e is InputEventMouseButton or not e.pressed or _quest.g.is_empty(): return
@@ -169,7 +169,7 @@ func _ready() -> void:
 	add_child(_log)
 	_menu = Ui.row([], 8)
 	add_child(_menu)
-	for m in [["chat", "chat"], ["loja", "elmoney"], ["amigos", "amigos"], ["missoes", "missoes"], ["poderes", "poderes"], ["inventario", "inventario"], ["opcoes", "opcoes"]]:
+	for m in [["chat", "chat"], ["loja", "elmoney"], ["amigos", "amigos"], ["missoes", "missoes"], ["mapa", "mapa"], ["inventario", "inventario"], ["opcoes", "opcoes"]]:
 		_menu.add_child(_top_btn(m[0], m[1]))
 	_zone = Ui.stroke(Ui.label("", 18, Ui.SKY, false, true))
 	_net = Ui.stroke(Ui.label("", 13, Color("#c8c8d0")), 4)
@@ -225,7 +225,7 @@ func badges() -> void:
 	_btns.loja.visible = shop_on
 	var ready := 0
 	for id in State.data.quests.active: if State.quest_status(Db.quest(id)) == "pronta": ready += 1
-	for x in [["missoes", ready if ready else State.data.quests.active.size()], ["poderes", State.power_points if State.can_learn() else 0], ["inventario", State.attr_points + State.best_gear().size()]]:
+	for x in [["missoes", ready if ready else State.data.quests.active.size()], ["inventario", State.best_gear().size()]]:
 		var b: Button = _btns[x[0]]
 		if b.get_meta("n", -1) == x[1]: continue
 		b.set_meta("n", x[1])

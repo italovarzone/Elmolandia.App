@@ -35,6 +35,8 @@ Com janela (precisam de vídeo):
 | --- | --- |
 | `tools/tela.tscn` | telas e controles, com toques simulados |
 | `tools/ajudas.tscn` | mira, ataque e poção automáticos, pontos, equipamento e cartão da missão |
+| `tools/novas.tscn` | telas do herói, das missões e do mapa, e "Vender sobras" |
+| `tools/mapa.py` | monta as paisagens do mapa (`art/mapa_*.webp`) com as camadas do cenário |
 | `tools/avisos.tscn` | avisos de missão (aceitar e receber uma vez só), perda de conexão, ajuste de resolução |
 | `tools/online.tscn` | dois jogadores num servidor: conta, chat, amizade, troca, banca, item no chão, save |
 | `tools/queda.tscn` | a rede cai e volta no meio da partida |

@@ -142,16 +142,16 @@ func close() -> void:
 func open(what: String) -> void:
 	if _going or is_instance_valid(_lost) or not is_instance_valid(world): return
 	match what:
-		"atributos", "poderes", "inventario", "equipamento":
+		"heroi", "atributos", "poderes", "inventario", "equipamento":
 			var p := CharacterPanel.new(what)
-			p.perks = _perks
-			p.shop_on = hud.shop_on
 			p.drop.connect(world.drop_slot)
-			p.teleport.connect(world.travel_to_camp)
+			p.show_map.connect(open.bind("mapa"))
 			_show(p)
+		"mapa": _map()
 		"missoes":
 			var p := QuestPanel.new()
 			p.levels.connect(world.celebrate)
+			p.show_map.connect(_map)
 			_show(p, "questOpen")
 		"amigos":
 			var p := FriendsPanel.new()
@@ -167,6 +167,13 @@ func open(what: String) -> void:
 			p.leave.connect(leave)
 			p.language.connect(leave)
 			_show(p)
+
+func _map(phase := 0) -> void:
+	var p := MapPanel.new(phase)
+	p.perks = _perks
+	p.shop_on = hud.shop_on
+	p.teleport.connect(world.travel_to_camp)
+	_show(p)
 
 func _panel(kind: String, arg: Variant) -> void:
 	if busy() or _going or is_instance_valid(_lost): return
@@ -405,7 +412,8 @@ func leave() -> void:
 func back() -> void:
 	if is_instance_valid(_lost): leave()
 	elif is_instance_valid(_chat): _close_chat()
-	elif busy(): close()
+	elif busy():
+		if not (_modal is Modal and _modal.step_back()): close()
 	else: open("opcoes")
 
 func _unhandled_key_input(e: InputEvent) -> void:

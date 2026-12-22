@@ -713,6 +713,45 @@ func remove_item(id: String, qty := 1) -> bool:
 	touch()
 	return true
 
+## O que sobra na mochila: {item: quantidade}. Ficam de fora os materiais pedidos por missões
+## aceitas, as poções e as peças melhores que as vestidas (de qualquer elmo).
+func leftovers() -> Dictionary:
+	var keep := {}
+	for id in data.quests.active:
+		var q := Db.quest(id)
+		if q.kind == "coleta": keep[q.item] = keep.get(q.item, 0) + int(q.goal)
+	var out := {}
+	var best := best_gear()
+	for i in data.inventory.size():
+		var s = data.inventory[i]
+		if s == null: continue
+		var n := int(s.qty)
+		if Db.gear.has(s.id):
+			var g: Dictionary = Db.gear[s.id]
+			var worn = data.equipment.get(g.helmet, {}).get(g.slot)
+			if i in best or worn == null or int(Db.gear[worn].tier) < int(g.tier): continue
+		elif Db.items[s.id].kind == "material":
+			var k := mini(n, keep.get(s.id, 0))
+			if k: keep[s.id] -= k
+			n -= k
+		else: continue
+		if n > 0: out[s.id] = out.get(s.id, 0) + n
+	return out
+
+func worth(list: Dictionary) -> int:
+	var total := 0
+	for id in list: total += int(Db.items[id].sell) * int(list[id])
+	return total
+
+## Vende a lista de sobras que a pessoa confirmou; se a mochila mudou nesse meio-tempo, não vende.
+func sell_leftovers(list: Dictionary) -> int:
+	var now := leftovers()
+	for id in list: if now.get(id, 0) < list[id]: return 0
+	var total := worth(list)
+	for id in list: remove_item(id, list[id])
+	if total: add_gold(total)
+	return total
+
 func take_slot(i: int) -> Variant:
 	var s = data.inventory[i]
 	data.inventory[i] = null

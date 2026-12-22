@@ -46,12 +46,12 @@ func build() -> Control:
 	var cost := int(_i.perks.teleporte.price)
 	var miss := maxi(0, cost - int(_i.elmoney))
 	var end: Control
-	if "teleporte" in _i.owned: end = Ui.label(t("Comprado: use na aba Extras"), 15, Ui.OK)
+	if "teleporte" in _i.owned: end = Ui.label(t("Comprado: use no Mapa"), 15, Ui.OK)
 	else:
 		var b := Ui.btn(Db.num(cost), "verde", func():
 			var r := await _run("/shop/perk", {"perk": "teleporte"})
 			if not is_inside_tree(): return
-			say(t("Teleporte liberado para sempre! Use na aba Extras, na janela do personagem.") if r.ok else r.error, not r.ok)
+			say(t("Teleporte liberado para sempre! Use no Mapa.") if r.ok else r.error, not r.ok)
 			load_all(), 18)
 		b.icon = Art.icon("elmoney")
 		b.add_theme_constant_override("icon_max_width", 24)
