@@ -97,7 +97,14 @@ func _pet(row: int) -> Control:
 	var owned: bool = "pet_" + p[0] in _i.owned
 	var who := PetsPanel.who(row, name_, owned)
 	var end: Control = Ui.btn(t("Ver em Meus pets"), "ouro", see_pets.emit, 15) if owned else _price("pet_" + p[0], name_, t("{name} agora é seu!", {"name": name_}))
+	if not owned and _pet_count() >= Pet.MAX_PETS:
+		end.free()
+		end = Ui.label(t("Limite de {n} pets", {"n": Pet.MAX_PETS}), 15, Ui.MUTED)
+		end.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return PetsPanel.card(who, PetsPanel.info(row), end, owned)
+
+func _pet_count() -> int:
+	return _i.owned.filter(func(p): return p.begins_with("pet_")).size()
 
 func build() -> Control:
 	if _i.is_empty(): return Ui.hint(t("Carregando..."), 16)
@@ -111,6 +118,8 @@ func build() -> Control:
 	if pets.size():
 		k.append(Ui.row([Ui.title(t("Mascotes")), Ui.spacer(), Ui.btn(t("Meus pets"), "ouro", see_pets.emit, 15)]))
 		k.append(Ui.hint(t("Acompanhando, o mascote ataca sozinho os monstros por perto, busca o que cai no chão, usa as passivas e aprende toda a experiência que você ganha. Guardado, vira uma essência em volta do herói e aprende só 20%. O nível vai até 50, separado em cada personagem, e nada disso tira experiência de você.")))
+		k.append(Ui.label(t("Você tem {n} de {max} pets.", {"n": _pet_count(), "max": Pet.MAX_PETS}), 16, Ui.GOLD, false, true))
+		k.append(Ui.hint(t("Cada conta pode ter até {n}, e a compra não tem troca: escolha com calma. Só um acompanha por vez, e todos dão atributos ao herói.", {"n": Pet.MAX_PETS})))
 		k.append(Ui.hint(t("Os monstros revidam. Quase sem vida, ele recua e se recupera; se desmaiar, só volta com a Poção Pet, do Mercador Bento.")))
 		var g := Ui.grid(2, pets, 10)
 		g.size_flags_horizontal = SIZE_EXPAND_FILL

@@ -146,10 +146,15 @@ func _attributes() -> Control:
 		plus.custom_minimum_size = Vector2(56, 50)
 		plus.disabled = free <= 0
 		plus.size_flags_vertical = SIZE_SHRINK_CENTER
+		var pets: int = State.pet_bonus.get(id, 0)
+		var extra := Ui.label("pets +%d" % pets, 13, Ui.OK) if pets else null
+		var points := Ui.col([Ui.label(str(State.attr(id)), 24, Ui.GOLD, false, true), extra], 0, false)
+		points.custom_minimum_size.x = 56
+		for l in points.get_children(): l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.append(Ui.card(Ui.row([
 			Ui.image(Art.icon(id), 34, Ui.FOCUS),
 			Ui.col([Ui.row([Ui.label(a.name, 17, Ui.TEXT, false, true), Ui.label(now, 14, Ui.SKY)], 10), Ui.hint(a.effect, 13)], 0),
-			Ui.label(str(State.attr(id)), 24, Ui.GOLD, false, true), plus], 12)))
+			points, plus], 12)))
 	return Ui.col([_points(free, t("{pointsPerLevel} por nível", {"pointsPerLevel": Db.POINTS_PER_LEVEL}), false)] + rows + [
 		Ui.card(Ui.flow([
 			Ui.label(t("Ataque {attack}", {"attack": roundi(State.attack * State.damage_mult)}), 15),

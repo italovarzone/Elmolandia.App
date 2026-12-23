@@ -52,8 +52,9 @@ var fx := Fx.new()
 var player: Player
 var enemies: Array[Enemy] = []
 var remotes := {}
-var pet: Pet
-var pet_orb: Pet.Orb ## o mascote guardado, girando em volta do herói
+var pet: Pet: ## o que acompanha
+	get: return crew.pet if crew else null
+var crew: Pet.Crew ## os meus mascotes: o que acompanha e as essências dos guardados
 const PET_REACH := Vector2(300, 140)
 const PET_PREY_MS := 4000.0 ## por quanto tempo ele dá preferência a quem você acertou
 var _pet_prey := {} ## quando cada monstro levou o último golpe do herói
@@ -1424,81 +1425,33 @@ func _pet_pop(at: Vector2, c: Color) -> void:
 	fx.ring(at, c, 0.15, 0.8, 420)
 	fx.burst(at, c, 14, 44)
 
-## Anima a troca do que está na tela pelo que vem no lugar: mascote vira essência, essência vira mascote, um aparece ou some.
-func _swap_pet(old: Node2D, next: Node2D) -> void:
-	var same: bool = old != null and next != null and old.id == next.id
-	if old is Pet.Orb and next is Pet and same:
-		old.leave(next.center)
-	elif old is Pet:
-		var c: Color = Pet.COLORS[old.id]
-		var at: Vector2 = old.center()
-		var orb: WeakRef = weakref(next) if next is Pet.Orb and same else null # pode ser trocada de novo no meio
-		if orb: next.arrive(at, true)
-		if old.grow >= 0.3: fx.gather(func(): return at, c, Pet.CONDENSE)
-		old.condense(func():
-			_pet_pop(at, c)
-			if orb and orb.get_ref(): orb.get_ref().go())
-	elif old:
-		_pet_pop(old.core_at(), Pet.COLORS[old.id])
-		old.queue_free()
-	if next is Pet:
-		next.emerge(Pet.LEAVE)
-		next.born.connect(func(): _pet_pop(next.center(), Pet.COLORS[next.id]))
-		if not same: fx.gather(next.center, Pet.COLORS[next.id], Pet.LEAVE)
-	elif next and not same: next.arrive(null)
-
 func _show_pet(first := false) -> void:
-	var old: Node2D = pet if pet else pet_orb
-	pet = null
-	pet_orb = null
-	_pet_y = player.py
-	_pet_tired = false
-	_pet_safe = now + 2500 # acabou de chegar ou de voltar: tempo de se ajeitar
-	var id = State.character.get("pet")
-	if State.pet_down:
-		if old: old.queue_free() # quem desmaia tomba no _pet_hurt
-		return
-	if State.character.get("petAway"):
-		pet_orb = Pet.Orb.make(id, State.pet_of(id).level, player)
-		if pet_orb: add_child(pet_orb)
-	else:
-		pet = Pet.make(id, player.position, player.facing, 95)
-		if pet: add_child(pet)
-	if first: # ao entrar na área ele já está ali
-		if old: old.queue_free()
-		return
-	_swap_pet(old, pet if pet else pet_orb)
-	_pet_bite_at = now + 900
-	if old or pet or pet_orb: Sfx.play("learn", {"pitch": 1.3 if pet else 0.85})
+	var out = State.pet_out
+	var away := State.pets_away.map(func(id): return [id, State.pet_of(id).level])
+	var old := pet
+	# ao entrar na área eles já estão ali; quem desmaia tomba no _pet_hurt
+	var changed := crew.show_pets(out, away, player.facing, first)
+	if pet != old:
+		_pet_y = player.py
+		_pet_tired = false
+		_pet_safe = now + 2500 # acabou de chegar ou de voltar: tempo de se ajeitar
+		_pet_bite_at = now + 900
+	if changed and not first: Sfx.play("learn", {"pitch": 1.3 if pet else 0.85})
 
-## `view`: qual é, o nível (pl) e se está guardado (pg).
+## `view`: o da vez, o nível (pl), se está guardado (pg) ou desmaiado (pd) e todos os guardados (po).
 func _show_other_pet(id: int, view: Dictionary) -> void:
+	if not remotes.has(id): return
+	var known: bool = _pets.has(id) # quem acaba de chegar já vem com eles
+	if not known: _pets[id] = Pet.Crew.make(self, remotes[id], true)
+	var c: Pet.Crew = _pets[id]
+	var id_ = view.get("pet")
 	var away: bool = view.get("pg") == true
-	var lv := int(view.get("pl", 1))
-	var before: Node2D = null
-	var known: bool = remotes.has(id) and remotes[id].has_meta("mascote") # quem acaba de chegar já vem com ele
-	if remotes.has(id): remotes[id].set_meta("mascote", true)
-	if _pets.has(id):
-		var old: Node2D = _pets[id]
-		if old.id == view.get("pet") and view.get("pd") != true and (old is Pet.Orb) == away:
-			if away: old.level = lv
-			return
-		before = old
-		_pets.erase(id)
-	if view.get("pet") == null or view.get("pd") == true or not remotes.has(id):
-		if before:
-			if remotes.has(id) and view.get("pd") != true: _swap_pet(before, null)
-			else: before.queue_free()
-		return
-	var r: Remote = remotes[id]
-	var p: Node2D = Pet.Orb.make(view.pet, lv, r) if away else Pet.make(view.pet, r.position, r.facing, 85)
-	if p:
-		p.set_meta("chao", r.position.y)
-		add_child(p)
-		_pets[id] = p
-		if known: _swap_pet(before, p)
-		elif before: before.queue_free()
-	elif before: before.queue_free()
+	var down: bool = view.get("pd") == true
+	var po = view.get("po")
+	if not po is Array: po = [[id_, int(view.get("pl", 1))]] if away and not down and id_ != null else []
+	var was := c.pet
+	c.show_pets(null if away or down else id_, po, remotes[id].facing, not known or down)
+	if c.pet and c.pet != was: c.pet.set_meta("chao", remotes[id].position.y)
 
 func _pet_color() -> Color:
 	return Pet.COLORS.get(State.character.get("pet"), Color.WHITE)
@@ -1506,13 +1459,20 @@ func _pet_color() -> Color:
 func _pet_name() -> String:
 	return State.pet_name(State.character.pet)
 
-func _pet_level_up(level: int) -> void:
-	if pet_orb: pet_orb.level = level
-	if pet: pet.cheer(now)
-	var at := pet.position if pet else player.position
-	fx.burst(at + Vector2(0, -20), _pet_color(), 16, 50)
-	fx.ring(at + Vector2(0, -20), _pet_color(), 0.15, 0.9, 500)
-	State.say(t("{name} chegou ao nível máximo!", {"name": _pet_name()}) if level >= Pet.MAX_LEVEL else t("{name} subiu para o nível {n}!", {"name": _pet_name(), "n": level}), "#" + _pet_color().to_html(false))
+func _pet_level_up(level: int, id: String, before: int) -> void:
+	var c: Color = Pet.COLORS[id]
+	var with_: bool = pet != null and pet.id == id
+	var at := (pet.position if with_ else player.position) + Vector2(0, -20)
+	if with_: pet.cheer(now)
+	elif crew.orbs.has(id):
+		crew.orbs[id].level = level
+		at = crew.orbs[id].core_at()
+	fx.burst(at, c, 16, 50)
+	fx.ring(at, c, 0.15, 0.9, 500)
+	# com oito guardados seria aviso o tempo todo: deles, só de 5 em 5 níveis
+	if not with_ and level < Pet.MAX_LEVEL and level / 5 == before / 5: return
+	var who := {"name": State.pet_name(id), "n": level}
+	State.say(t("{name} chegou ao nível máximo!", who) if level >= Pet.MAX_LEVEL else t("{name} subiu para o nível {n}!", who), "#" + c.to_html(false))
 	Sfx.play("questDone")
 
 ## Golpe do mascote: sem crítico, sem roubo de vida do herói e sem empurrar.
@@ -1570,7 +1530,7 @@ func _pet_hurt(e: Enemy) -> void:
 	fx.say(p.position + Vector2(0, -48), "-%d" % n, Color("#ff6b6b") if big else Color("#ff9f8a"), 17 if big else 13)
 	Sfx.play("hurt", {"pitch": 1.6, "x": p.position.x})
 	p.hurt()
-	if n >= State.pet_of(p.id).hp: pet = null # o _show_pet não apaga: ele tomba e some sozinho
+	if n >= State.pet_of(p.id).hp: crew.pet = null # o _show_pet não apaga: ele tomba e some sozinho
 	State.pet_life(-n)
 	if pet: return
 	p.faint()
@@ -1588,13 +1548,15 @@ func _pet_danger() -> void:
 
 ## Longe da briga ele se recupera: devagar no campo, mais rápido guardado e na vila.
 func _pet_rest() -> void:
-	var id = State.character.get("pet")
-	if Pet.row_of(id) < 0 or now < _pet_rest_at or State.pet_down: return
+	if now < _pet_rest_at: return
 	_pet_rest_at = now + 1000
-	var k := State.pet_life_of(id)
-	if k < 1 and now - _pet_hurt_at > 4000:
-		State.pet_life(maxf(1, Pet.max_hp(id, State.pet_of(id).level) * (0.1 if _in_safe() else 0.06 if State.character.get("petAway") else 0.04)))
-	if k >= Pet.BACK: _pet_tired = false
+	var safe := _in_safe()
+	var out = State.pet_out
+	for id in State.pets_away + ([out] if out != null else []):
+		var k := State.pet_life_of(id)
+		if k < 1 and (id != out or now - _pet_hurt_at > 4000):
+			State.pet_life(maxf(1, Pet.max_hp(id, State.pet_of(id).level) * (0.1 if safe else 0.04 if id == out else 0.06)), id)
+		if id == out and k >= Pet.BACK: _pet_tired = false
 
 ## O que o mascote faz quando você derruba um monstro.
 func _pet_kill(e: Enemy) -> void:
@@ -1616,8 +1578,8 @@ func _pet_kill(e: Enemy) -> void:
 func _pet_tick(delta: float) -> void:
 	for id in _pets:
 		var r: Remote = remotes[id]
-		var o: Node2D = _pets[id]
-		if o is Pet.Orb: continue # segue sozinha
+		var o: Pet = _pets[id].pet
+		if not o: continue
 		if not r.frame in ["jump", "fall"]: o.set_meta("chao", r.position.y)
 		o.tick(now, delta, Vector2(r.position.x, o.get_meta("chao")), r.facing, _pet_floor)
 	_pet_rest()
@@ -1759,7 +1721,8 @@ func _net() -> void:
 		State.say(t("{name} chegou em {place}.", {"name": p.name, "place": Db.zone_name(zone.id)}), "#9fe0ff"))
 	Net.left.connect(func(id):
 		if remotes.has(id):
-			_show_other_pet(id, {})
+			_pets[id].close()
+			_pets.erase(id)
 			remotes[id].queue_free()
 			remotes.erase(id))
 	Net.moved.connect(func(l):
@@ -1779,6 +1742,7 @@ func _net() -> void:
 	Net.pet_changed.connect(_show_other_pet)
 	State.pet_changed.connect(_show_pet)
 	State.pet_level.connect(_pet_level_up)
+	crew = Pet.Crew.make(self, player, false)
 	_show_pet(true)
 	Net.ground_changed.connect(_sync_ground)
 	Net.got.connect(_got)
@@ -1802,7 +1766,7 @@ func _add_remote(p: Dictionary) -> void:
 	_show_other_pet(id, p)
 
 func _on_room(l: Array) -> void:
-	for id in _pets: _pets[id].queue_free()
+	for id in _pets: _pets[id].close()
 	_pets.clear()
 	for r in remotes.values(): r.queue_free()
 	remotes.clear()

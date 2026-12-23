@@ -31,6 +31,7 @@ const PASSIVES := {
 }
 const COLORS := {"gosmito": Color("#5fd35a"), "cogumirim": Color("#e5483f"), "besourico": Color("#7f5cf0"), "uivinho": Color("#e0913a"), "morceguim": Color("#e0407a"), "oitopatas": Color("#b04ad8"), "ossudo": Color("#f2e6c4"), "assombrinho": Color("#7fe0ff"), "mordebau": Color("#ffb02e"), "pedrusco": Color("#8fa8bc")}
 const MAX_LEVEL := 50
+const MAX_PETS := 8 ## quantos uma conta pode ter (o servidor também confere)
 const AWAY_XP := 0.2 ## guardado, aprende só esta parte da experiência
 const BITE_MS := 1200.0
 
@@ -58,6 +59,20 @@ static func power(level: int, monster: int) -> float: return maxf(0.3, 1 - 0.03 
 static func max_hp(pet: Variant, level: int) -> int: return roundi((60 + 20 * level + 0.5 * level * level) * HP.get(pet, 1.0))
 ## Parte do dano do monstro que ele leva: aprende a se defender.
 static func taken(level: int) -> float: return at_level(0.6, 0.3, level)
+
+## Os atributos que ele dá ao herói: o principal (60% dos pontos) e o segundo. Valem como pontos gastos.
+const ATTRS := {"gosmito": ["vida", "recuperacao"], "cogumirim": ["recuperacao", "vida"], "besourico": ["defesa", "vida"], "uivinho": ["forca", "velocidade"], "morceguim": ["agilidade", "velocidade"], "oitopatas": ["agilidade", "mana"], "ossudo": ["forca", "defesa"], "assombrinho": ["mana", "recuperacao"], "mordebau": ["vida", "forca"], "pedrusco": ["defesa", "forca"]}
+## Acompanhando vai de 1 a 10 pontos; guardado, de 0 a 4. Com 8 no nível 50 são 38: uns 13% do que o herói junta até o 100.
+static func attr_points(level: int, away: bool) -> int:
+	return floori(level * 4.0 / MAX_LEVEL) if away else 1 + floori(level * 9.0 / MAX_LEVEL)
+static func attrs(pet: String, level: int, away: bool) -> Dictionary:
+	var n := attr_points(level, away)
+	var second := floori(n * 0.4)
+	return {ATTRS[pet][0]: n - second, ATTRS[pet][1]: second}
+static func attr_text(sum: Dictionary) -> String:
+	var l := []
+	for a in Db.attributes: if sum.get(a.id, 0): l.append("+%d %s" % [sum[a.id], a.name])
+	return ", ".join(l)
 
 static func _short(n: float) -> String:
 	var s := str(roundi(n)) if n >= 10 else str(snappedf(n, 0.1)).trim_suffix(".0")
@@ -251,37 +266,30 @@ func _draw() -> void:
 static func life_color(k: float) -> Color:
 	return Color("#7fdc68") if k > 0.5 else Color("#ffcf5a") if k > TIRED else Color("#e0414f")
 
-## Mascote guardado: a essência dele, na cor dele, gira em volta do herói e cresce com o nível.
+## Mascote guardado: a essência dele, na cor dele, gira em volta do herói e cresce com o nível. Quem move é o Crew.
 class Orb extends Node2D:
 	var id := ""
 	var level := 1: set = _set_level
-	var _z := 0
-	var _t := randf() * 6000
+	var side := 1 ## em qual dos dois anéis gira (e em que sentido). Não muda: trocar daria um salto
+	var z := 0
 	var _size := 0.5
 	var _tail := 1
 	var _parts: Array[Sprite2D] = []
 	var _core: Node2D
-
-	## Fica no mundo, mas segue o herói quadro a quadro: `hero` anda na física (60 por segundo) e aqui
-	## a posição é suavizada como a do desenho dele. Seguindo a física direto, tremia em telas de 90 e 120 Hz.
-	var hero: Node2D
-	var _was := Vector2.ZERO
-	var _at := Vector2.ZERO
+	var _angle := 0.0
+	var _ring := Vector4(0, 9, 0, 1) ## raio a mais, altura, inclinação e tamanho
+	var _max_tail := 3
 	var _waiting := false
 	var fly := 1.0 ## 0 a 1. Chegando, vai de _from à órbita; saindo, da órbita a _to
 	var _from: Variant = null
 	var _to: Variant = null
-	signal arrived
 
-	static func make(pet: Variant, lv: int, who: Node2D) -> Orb:
+	static func make(pet: Variant, lv: int, depth: int, side_: int) -> Orb:
 		if Pet.row_of(pet) < 0: return null
 		var o := Orb.new()
 		o.id = pet
-		o.hero = who
-		o._was = who.position
-		o._at = who.position
-		o._z = who.z_index
-		o.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		o.z = depth
+		o.side = side_
 		for i in 4:
 			var s := Sprite2D.new()
 			s.texture = Art.glow()
@@ -296,7 +304,6 @@ class Orb extends Node2D:
 			Sheet.put(o._core, Sheet.DISC, Vector2(-3, -3), 3.2, Color(1, 1, 1, 0.85)))
 		o.add_child(o._core)
 		o.level = lv
-		o._place()
 		return o
 
 	func _set_level(v: int) -> void:
@@ -316,13 +323,172 @@ class Orb extends Node2D:
 		_waiting = false
 		visible = true
 
-	## Deixa a órbita, voa até o ponto que `to` devolve e se apaga.
+	## Deixa a órbita e voa até o ponto que `to` devolve.
 	func leave(to: Callable) -> void:
 		_to = to
 		fly = 0
 		go()
 
+	func leaving() -> bool: return _to is Callable
+	## Já chegou no mascote, ou ele foi guardado de novo antes de nascer.
+	func done() -> bool: return leaving() and (fly >= 1 or not _to.is_valid())
 	func core_at() -> Vector2: return _core.position
+
+	## Vai para o lugar dela na roda. Com `d` 0 já entra nele; senão desliza, abrindo espaço para quem entrou.
+	func steer(angle: float, ring: Vector4, d: float, max_tail: int) -> void:
+		var keep := exp(-d / 0.26) if d else 0.0
+		_angle = angle - angle_difference(_angle, angle) * keep
+		_ring = ring.lerp(_ring, keep)
+		_max_tail = max_tail
+
+	func drift(step: float) -> void: _angle += step
+
+	## `h`: o herói, na posição suavizada deste quadro.
+	func place(h: Vector2, clock: float, d: float) -> void:
+		if _waiting: return
+		var out := leaving()
+		if out and not _to.is_valid(): return
+		if fly < 1: fly = minf(1, fly + d * 1000 / (Pet.LEAVE if out else Pet.FLY))
+		var flying := fly < 1 or out
+		var beat := 1 + sin(clock / 260) * 0.08
+		var mid := h + Vector2(0, -26 + sin(clock / 500) * 3)
+		# com muitas elas encolhem, mas as de nível baixo menos: senão sumiriam
+		var size := (_size * _ring.w + 0.4 * (1 - _ring.w)) * beat
+		for i in 4:
+			var on := flying or i <= mini(_tail, _max_tail)
+			_parts[i].visible = on
+			if not on: continue
+			var a := _angle - i * 0.34 * side
+			var v := sin(a) * _ring.y
+			var at := mid + Vector2(cos(a) * (26 + _ring.x + _size * 5), v).rotated(_ring.z)
+			var front := v > 0 or flying
+			var big := 1.0
+			if flying: # cada pedaço do rastro sai um pouco depois do outro
+				var k := -(cos(PI * clampf(fly * 1.35 - i * 0.12, 0, 1)) - 1) / 2
+				at = (at.lerp(_to.call(), k) if out else (_from if _from != null else h + Vector2(0, -26)).lerp(at, k)) - Vector2(0, sin(k * PI) * 24)
+				big = 1 + 0.5 * k if out else (1.5 - 0.5 * k) * minf(1, fly * 7)
+			_parts[i].position = at
+			_parts[i].scale = Vector2.ONE * size * big * (1.5 if i == 0 else 0.95 - 0.2 * i) * 0.25
+			_parts[i].z_index = z + 2 if front else z - 15
+			if i == 0:
+				_core.position = at
+				_core.scale = Vector2.ONE * size * big / 1.6
+				_core.z_index = z + 3 if front else z - 14
+
+## Todos os mascotes de um jogador na tela: o que acompanha e uma essência para cada guardado.
+class Crew extends Node2D:
+	var pet: Pet
+	var orbs := {} ## id -> Orb
+	var leaving: Array[Orb] = [] ## essências voando para virar mascote
+	var world: World
+	## As essências seguem o herói quadro a quadro: ele anda na física (60 por segundo) e aqui a posição é
+	## suavizada como a do desenho dele. Seguindo a física direto, tremiam em telas de 90 e 120 Hz.
+	var hero: Node2D
+	var light := false ## dos outros jogadores, com vários: sem rastro, para o celular dar conta de muita gente
+	var _was := Vector2.ZERO
+	var _at := Vector2.ZERO
+	var _clock := randf() * 6000 ## um relógio só para todas: a roda nunca dá saltos
+
+	static func make(w: World, who: Node2D, others: bool) -> Crew:
+		var c := Crew.new()
+		c.world = w
+		c.hero = who
+		c.light = others
+		c._was = who.position
+		c._at = who.position
+		c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		w.add_child(c)
+		return c
+
+	## Quem acompanha (ou null) e quem está guardado ([id, nível]). O que mudou se transforma na tela: mascote vira
+	## essência, essência vira mascote, um aparece ou some. `calm`: já estavam ali. Devolve se algo mudou.
+	func show_pets(out: Variant, away: Array, facing: int, calm := false) -> bool:
+		var changed := false
+		var stay := {}
+		for a in away: stay[a[0]] = int(a[1])
+		if pet and pet.id != out:
+			changed = true
+			_store(pet, stay, calm)
+			pet = null
+		for id in orbs.keys():
+			if stay.has(id) or id == out: continue
+			changed = true
+			if not calm: world._pet_pop(orbs[id].core_at(), Pet.COLORS[id])
+			orbs[id].queue_free()
+			orbs.erase(id)
+		if Pet.row_of(out) >= 0 and not pet:
+			changed = true
+			_call(out, facing, calm)
+		for id in stay:
+			if orbs.has(id): orbs[id].level = stay[id]
+			else:
+				var fresh := _add(id, stay[id])
+				if not fresh: continue
+				changed = true
+				if not calm: fresh.arrive(null)
+		return changed
+
+	func _store(old: Pet, stay: Dictionary, calm: bool) -> void:
+		var c: Color = Pet.COLORS[old.id]
+		var at := old.center()
+		# guardado de novo enquanto a essência ainda voava até ele: ela volta de onde está
+		for o in leaving.duplicate():
+			if o.id != old.id: continue
+			at = o.core_at()
+			_drop(o)
+		var orb: Orb = _add(old.id, stay[old.id]) if stay.has(old.id) else null
+		if calm:
+			old.queue_free()
+			return
+		if orb: orb.arrive(at, true)
+		if old.grow >= 0.3: world.fx.gather(func(): return at, c, Pet.CONDENSE)
+		var w := world
+		var ref: WeakRef = weakref(orb) if orb else null # pode ser trocada de novo no meio
+		old.condense(func():
+			w._pet_pop(at, c)
+			if ref and ref.get_ref(): ref.get_ref().go())
+
+	func _call(id: String, facing: int, calm: bool) -> void:
+		var next := Pet.make(id, hero.position, facing, 85 if light else 95)
+		world.add_child(next)
+		pet = next
+		var orb: Orb = orbs.get(id)
+		orbs.erase(id)
+		if calm:
+			if orb: orb.queue_free()
+			return
+		next.emerge(Pet.LEAVE)
+		var w := world
+		next.born.connect(func(): w._pet_pop(next.center(), Pet.COLORS[id]))
+		if orb:
+			orb.leave(next.center)
+			leaving.append(orb)
+		else: world.fx.gather(next.center, Pet.COLORS[id], Pet.LEAVE)
+
+	## No anel com menos gente, para a roda ficar equilibrada.
+	func _add(id: Variant, lv: int) -> Orb:
+		var right := orbs.values().filter(func(o): return o.side == 1).size()
+		var o := Orb.make(id, lv, hero.z_index, 1 if right * 2 <= orbs.size() else -1)
+		if not o: return null
+		orbs[id] = o
+		add_child(o)
+		_steer(0, o)
+		o.place(_at, _clock, 0)
+		return o
+
+	## Uma só passa deitada; com mais, são dois anéis cruzados.
+	func _steer(d: float, only: Orb = null) -> void:
+		var n := orbs.size()
+		var tail := 3 if n <= 1 else 0 if light else 2 if n <= 4 else 1
+		for side in [1, -1]:
+			var l := orbs.values().filter(func(o): return o.side == side)
+			var ring := Vector4(0, 9, 0, 1) if n <= 1 else Vector4(4 + n, 10, side * 0.42, 1.05 - 0.05 * n)
+			for i in l.size():
+				if only == null or l[i] == only: l[i].steer(side * _clock / 620 + i * TAU / l.size(), ring, d, tail)
+
+	func _drop(o: Orb) -> void:
+		leaving.erase(o)
+		o.queue_free()
 
 	# roda depois do mundo, com o herói já no lugar deste passo
 	func _physics_process(_d: float) -> void:
@@ -332,39 +498,20 @@ class Orb extends Node2D:
 		if _was.distance_to(_at) > 200: _was = _at # portal ou teleporte
 
 	func _process(d: float) -> void:
-		_t += d * 1000
-		if _waiting: return
-		if _to is Callable and not _to.is_valid(): # o mascote que ia nascer já foi guardado de novo
-			queue_free()
-			return
-		if fly < 1: fly = minf(1, fly + d * 1000 / (Pet.LEAVE if _to is Callable else Pet.FLY))
-		_place()
-		if _to is Callable and fly >= 1:
-			arrived.emit()
-			queue_free()
-
-	func _place() -> void:
+		_clock += d * 1000
+		if orbs.is_empty() and leaving.is_empty(): return
 		var h := _was.lerp(_at, Engine.get_physics_interpolation_fraction())
-		var beat := 1 + sin(_t / 260) * 0.08
-		var out := _to is Callable
-		var flying := fly < 1 or out
-		for i in 4:
-			var a := _t / 620 - i * 0.34
-			var at := h + Vector2(cos(a) * (26 + _size * 5), -26 + sin(a) * 9 + sin(_t / 500) * 3)
-			var front := sin(a) > 0 or flying
-			var big := 1.0
-			if flying: # cada pedaço do rastro sai um pouco depois do outro
-				var k := -(cos(PI * clampf(fly * 1.35 - i * 0.12, 0, 1)) - 1) / 2
-				at = (at.lerp(_to.call(), k) if out else (_from if _from != null else h + Vector2(0, -26)).lerp(at, k)) - Vector2(0, sin(k * PI) * 24)
-				big = 1 + 0.5 * k if out else (1.5 - 0.5 * k) * minf(1, fly * 7)
-			_parts[i].visible = flying or i <= _tail
-			_parts[i].position = at
-			_parts[i].scale = Vector2.ONE * _size * beat * big * (1.5 if i == 0 else 0.95 - 0.2 * i) * 0.25
-			_parts[i].z_index = _z + 2 if front else _z - 15
-			if i == 0:
-				_core.position = at
-				_core.scale = Vector2.ONE * _size * beat * big / 1.6
-				_core.z_index = _z + 3 if front else _z - 14
+		_steer(d)
+		for o in orbs.values(): o.place(h, _clock, d)
+		for o in leaving.duplicate():
+			o.drift(o.side * d * 1000 / 620)
+			o.place(h, _clock, d)
+			if o.done(): _drop(o)
+
+	func close() -> void:
+		if pet: pet.queue_free()
+		pet = null
+		queue_free()
 
 ## O mascote animado dentro das telas.
 class Face extends Control:

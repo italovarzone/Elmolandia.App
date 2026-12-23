@@ -105,9 +105,10 @@ class PetChip extends Control:
 	func _init() -> void:
 		size = Vector2(176, 52)
 		mouse_filter = MOUSE_FILTER_STOP
+	signal choose ## ainda não escolheu nenhum neste personagem
 	func _process(_d: float) -> void:
 		var id = State.character.get("pet")
-		visible = Pet.row_of(id) >= 0
+		visible = Pet.row_of(id) >= 0 or not State.pets.is_empty()
 		var p := State.pet_of(id)
 		var k := [id, State.character.get("petAway"), p.level, p.xp, p.hp, p.get("name")]
 		if k != _last:
@@ -116,6 +117,9 @@ class PetChip extends Control:
 	func _gui_input(e: InputEvent) -> void:
 		if not e is InputEventMouseButton or not e.pressed or _busy: return
 		Settings.buzz(12)
+		if Pet.row_of(State.character.get("pet")) < 0:
+			choose.emit()
+			return
 		if State.pet_down:
 			var r := State.revive_pet()
 			State.say(r.text, "#ff9fd0" if r.ok else "#ff9f8a")
@@ -127,7 +131,10 @@ class PetChip extends Control:
 	func _draw() -> void:
 		var id = State.character.get("pet")
 		var row := Pet.row_of(id)
-		if row < 0: return
+		if row < 0:
+			draw_style_box(HeroCard.FRAME, Rect2(Vector2.ZERO, size))
+			draw_multiline_string(Ui.bold(), Vector2(12, 22), Db.t("Escolha um pet para acompanhar"), HORIZONTAL_ALIGNMENT_LEFT, 156, 14, 2, Ui.TEXT)
+			return
 		var down := State.pet_down
 		var away: bool = State.character.get("petAway") == true or down
 		draw_style_box(HeroCard.FRAME, Rect2(Vector2.ZERO, size))
@@ -213,6 +220,9 @@ func _ready() -> void:
 	add_child(_card)
 	_card.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: open.emit("heroi"))
 	add_child(_pet)
+	_pet.choose.connect(open.emit.bind("pets"))
+	add_child(_top_btn("pets", "pets"))
+	_btns.pets.add_theme_stylebox_override("normal", Ui.box(Color("#d98f1c"), Ui.GOLD, 2, 13, 0))
 	add_child(_quest)
 	_quest.gui_input.connect(func(e):
 		if not e is InputEventMouseButton or not e.pressed or _quest.g.is_empty(): return
@@ -223,7 +233,7 @@ func _ready() -> void:
 	add_child(_log)
 	_menu = Ui.row([], 8)
 	add_child(_menu)
-	for m in [["chat", "chat"], ["diario", "presente"], ["loja", "elmoney"], ["pets", "pets"], ["amigos", "amigos"], ["missoes", "missoes"], ["mapa", "mapa"], ["inventario", "inventario"], ["opcoes", "opcoes"]]:
+	for m in [["chat", "chat"], ["diario", "presente"], ["loja", "elmoney"], ["amigos", "amigos"], ["missoes", "missoes"], ["mapa", "mapa"], ["inventario", "inventario"], ["opcoes", "opcoes"]]:
 		_menu.add_child(_top_btn(m[0], m[1]))
 	_zone = Ui.stroke(Ui.label("", 18, Ui.SKY, false, true))
 	_net = Ui.stroke(Ui.label("", 13, Color("#c8c8d0")), 4)
@@ -248,6 +258,7 @@ func _place() -> void:
 	var s := Ui.safe(self)
 	_card.position = Vector2(s.x, 8)
 	_pet.position = Vector2(s.x + 308, 52)
+	_btns.pets.position = Vector2(s.x + 490, 54)
 	_quest.position = Vector2(s.x, 104)
 	_log.position = Vector2(s.x + 4, 156 if _quest.visible else 112)
 	_log.size.x = 440
@@ -284,22 +295,26 @@ func wallet(info: Dictionary) -> void:
 func badges() -> void:
 	_btns.chat.visible = Net.online
 	_btns.loja.visible = shop_on
-	_btns.pets.visible = shop_on
+	var pets := State.pets.size() if State.character.id != "" else 0
+	_btns.pets.visible = pets > 0
 	_btns.diario.visible = daily != null and daily.on
 	var ready := 0
 	for id in State.data.quests.active: if State.quest_status(Db.quest(id)) == "pronta": ready += 1
-	for x in [["diario", daily.ready_count() if daily else 0], ["missoes", ready if ready else State.data.quests.active.size()], ["inventario", State.best_gear().size()]]:
+	for x in [["diario", daily.ready_count() if daily else 0], ["missoes", ready if ready else State.data.quests.active.size()], ["inventario", State.best_gear().size()], ["pets", pets]]:
 		var b: Button = _btns[x[0]]
 		if b.get_meta("n", -1) == x[1]: continue
 		b.set_meta("n", x[1])
 		for k in b.get_children(): k.queue_free()
 		if x[1]: b.add_child(Modal.badge(x[1]))
+		# aqui é quantos tem, não um aviso
+		if x[0] == "pets" and x[1]: b.get_child(-1).add_theme_stylebox_override("normal", Ui.box(Color("#7a3fc0"), Color.WHITE, 1, 10, 2))
 	_place()
 
 ## Um toque aqui é da interface, não do jogo?
 func covers(p: Vector2) -> bool:
 	if _card.get_global_rect().has_point(p) or _menu.get_global_rect().grow(6).has_point(p): return true
 	if _pet.visible and _pet.get_global_rect().has_point(p): return true
+	if _btns.pets.visible and _btns.pets.get_global_rect().grow(4).has_point(p): return true
 	if _quest.visible and _quest.get_global_rect().has_point(p): return true
 	for x in _toasts.get_children(): if not x.is_queued_for_deletion() and x.get_global_rect().has_point(p): return true
 	return false

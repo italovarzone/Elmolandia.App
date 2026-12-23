@@ -6,7 +6,7 @@ signal changed
 signal helmet_changed
 signal gear_changed
 signal pet_changed
-signal pet_level(level: int)
+signal pet_level(level: int, id: String, before: int)
 signal message(text: String, color: Color)
 signal quest_offer(q: Dictionary)
 signal rewarded(gold: int, xp: int, items: Array) ## recompensa de missão entregue
@@ -205,7 +205,9 @@ func load_character(id: String, helmet := "") -> Dictionary:
 			data = normalize(l, full.helmet)
 			from_local = true
 	# comprada: vale para todos os personagens, e também para uma cópia local de antes da compra
-	if full.get("perks") is Array and "mochila" in full.perks: _grow_bag()
+	perks = full.perks if full.get("perks") is Array else []
+	_bonus_frame = -1
+	if "mochila" in perks: _grow_bag()
 	if helmet != "" and helmet != data.current and helmet in data.owned:
 		data.current = helmet
 		from_local = true
@@ -232,13 +234,54 @@ func _grow_bag() -> bool:
 
 ## Vantagens da conta, como a Loja informou.
 func set_perks(owned: Array) -> void:
-	if character.id != "" and "mochila" in owned and _grow_bag():
+	if character.id == "": return
+	var before := pets
+	perks = owned
+	_bonus_frame = -1
+	if "mochila" in owned and _grow_bag():
 		save()
 		touch()
+	# mascote novo na conta: entra na roda
+	if pets != before:
+		pet_changed.emit()
+		touch()
+
+var perks := [] ## vantagens da conta (mascotes, mochila, teleporte)
+
+## Os mascotes deste jogador: os comprados na conta.
+var pets: Array:
+	get: return Pet.LIST.map(func(p): return p[0]).filter(func(id): return id == character.get("pet") or "pet_" + id in perks)
+
+## O que está acompanhando (só um por vez), de pé, ou null.
+var pet_out: Variant:
+	get: return character.pet if Pet.row_of(character.get("pet")) >= 0 and character.get("petAway") != true and not pet_down else null
+
+## Os guardados, de pé: cada um é uma essência em volta do herói.
+var pets_away: Array:
+	get:
+		var out = pet_out
+		return pets.filter(func(id): return id != out and pet_of(id).hp > 0)
+
+var _bonus := {}
+var _bonus_frame := -1 ## as contas do herói rodam muitas vezes por quadro: a soma é feita uma vez em cada
+
+## Pontos de atributo que os mascotes somam ao herói.
+var pet_bonus: Dictionary:
+	get:
+		if _peek or character.get("id", "") == "": return {}
+		if _bonus_frame == Engine.get_process_frames(): return _bonus
+		_bonus_frame = Engine.get_process_frames()
+		_bonus = {}
+		var out = pet_out
+		for id in pets_away + ([out] if out != null else []):
+			var a := Pet.attrs(id, pet_of(id).level, id != out)
+			for k in a: _bonus[k] = _bonus.get(k, 0) + a[k]
+		return _bonus
 
 func set_pet(pet: Variant, away := false) -> void:
 	character.pet = pet
 	character.petAway = away
+	_bonus_frame = -1
 	hp = minf(hp, max_hp)
 	pet_changed.emit()
 	touch()
@@ -280,15 +323,15 @@ func pet_life_of(id: Variant) -> float:
 var pet_down: bool:
 	get: return character.get("pet") != null and pet_of(character.pet).hp <= 0
 
-## Muda a vida do mascote da vez (negativo = dano). Quem desmaiou só volta com revive_pet.
-func pet_life(n: float) -> void:
-	var id = character.get("pet")
-	if id == null or pet_down: return
+## Muda a vida de um mascote (negativo = dano). Quem desmaiou só volta com revive_pet.
+func pet_life(n: float, id: Variant = character.get("pet")) -> void:
+	if id == null or pet_of(id).hp <= 0: return
 	var p := pet_of(id)
 	p.hp = clampi(p.hp + roundi(n), 0, Pet.max_hp(id, p.level))
 	data.pets[id] = p
 	if p.hp > 0: _vitals_changed()
 	else:
+		_bonus_frame = -1
 		hp = minf(hp, max_hp)
 		save()
 		pet_changed.emit()
@@ -306,7 +349,8 @@ func revive_pet(id: Variant = character.get("pet")) -> Dictionary:
 	remove_item("pocao_pet", 1)
 	Sfx.play("drink")
 	save()
-	if id == character.get("pet"): pet_changed.emit()
+	_bonus_frame = -1
+	pet_changed.emit()
 	touch()
 	return {"ok": true, "text": t("{name} voltou!", who)}
 
@@ -320,16 +364,20 @@ func pet_stat(key: String) -> float:
 		if p[0] == key: return Pet.at_level(p[3], p[4], pet_of(id).level)
 	return 0.0
 
-var _pet_crumbs := 0.0 ## fração de experiência que ainda não fechou 1 ponto
+var _pet_crumbs := {} ## fração de experiência de cada um que ainda não fechou 1 ponto
 
+## Quem acompanha aprende tudo; cada guardado, uma parte.
 func _pet_xp(n: int) -> void:
-	var id = character.get("pet")
-	if Pet.row_of(id) < 0 or pet_down: return
+	var out = pet_out
+	for id in pets_away: _teach(id, n * Pet.AWAY_XP)
+	if out != null: _teach(out, n)
+
+func _teach(id: String, n: float) -> void:
 	var p := pet_of(id)
 	if p.level >= Pet.MAX_LEVEL: return
-	_pet_crumbs += n * (Pet.AWAY_XP if character.get("petAway") else 1.0)
-	var whole := floori(_pet_crumbs + 0.000001)
-	_pet_crumbs -= whole
+	var sum: float = _pet_crumbs.get(id, 0.0) + n
+	var whole := floori(sum + 0.000001)
+	_pet_crumbs[id] = sum - whole
 	p.xp += whole
 	var before: int = p.level
 	while p.level < Pet.MAX_LEVEL and p.xp >= Db.xp_to_next(p.level):
@@ -338,7 +386,9 @@ func _pet_xp(n: int) -> void:
 	if p.level >= Pet.MAX_LEVEL: p.xp = 0
 	if p.level > before: p.hp = Pet.max_hp(id, p.level)
 	data.pets[id] = p
-	if p.level > before: pet_level.emit(p.level)
+	if p.level > before:
+		_bonus_frame = -1
+		pet_level.emit(p.level, id, before)
 
 func save() -> void:
 	if character.id == "":
@@ -468,6 +518,9 @@ var equipped: Dictionary:
 func attr(id: String) -> int:
 	return data.attributes.get(id, 0)
 
+## Pontos gastos mais os que os mascotes somam: é o que vale nas contas.
+func attr_total(id: String) -> int: return attr(id) + pet_bonus.get(id, 0)
+
 func gear_sum(k: String) -> float:
 	var s := 0.0
 	for id in equipped.values():
@@ -492,32 +545,32 @@ var full_kit: int:
 
 var max_hp: float:
 	get:
-		var b: float = helmet.baseHp + helmet.hpPerLevel * (level - 1) + attr("vida") * 12 + gear_sum("hp")
+		var b: float = helmet.baseHp + helmet.hpPerLevel * (level - 1) + attr_total("vida") * 12 + gear_sum("hp")
 		return roundf(b * (1.0 + Db.SET_HP if full_kit else 1.0) * (1.0 + pet_stat("hp") / 100))
 var max_mp: float:
-	get: return roundf(helmet.baseMp + helmet.mpPerLevel * (level - 1) + attr("mana") * 8 + gear_sum("mp"))
+	get: return roundf(helmet.baseMp + helmet.mpPerLevel * (level - 1) + attr_total("mana") * 8 + gear_sum("mp"))
 var attack: float:
 	get: return roundf(helmet.baseAtk + helmet.atkPerLevel * (level - 1) + gear_sum("atk"))
 var damage_mult: float:
-	get: return (1.0 + attr("forca") * 0.04) * (1.0 + Db.SET_DAMAGE if full_kit else 1.0)
+	get: return (1.0 + attr_total("forca") * 0.04) * (1.0 + Db.SET_DAMAGE if full_kit else 1.0)
 var move_speed: float:
-	get: return helmet.speed * (1.0 + minf(0.6, attr("velocidade") * 0.02) + passive("pes_leves", "speed") + gear_sum("speed"))
+	get: return helmet.speed * (1.0 + minf(0.6, attr_total("velocidade") * 0.02) + passive("pes_leves", "speed") + gear_sum("speed"))
 var run_speed: float:
-	get: return move_speed * (1.25 + minf(0.2, attr("velocidade") * 0.01))
+	get: return move_speed * (1.25 + minf(0.2, attr_total("velocidade") * 0.01))
 var run_cost: float:
 	get: return 5.0 + max_mp * 0.06
 var mana_regen: float:
-	get: return max_mp * (0.002 + attr("recuperacao") * 0.0015) * (1.0 + passive("mente_clara", "regen"))
+	get: return max_mp * (0.002 + attr_total("recuperacao") * 0.0015) * (1.0 + passive("mente_clara", "regen"))
 var jump_power: float:
-	get: return helmet.jump * (1.0 + minf(0.15, attr("velocidade") * 0.005))
+	get: return helmet.jump * (1.0 + minf(0.15, attr_total("velocidade") * 0.005))
 var attack_cooldown_mult: float:
-	get: return 1.0 / (1.0 + attr("agilidade") * 0.03)
+	get: return 1.0 / (1.0 + attr_total("agilidade") * 0.03)
 var crit_chance: float:
-	get: return minf(0.75, 0.1 + attr("agilidade") * 0.005 + passive("olho_aguia", "crit") + gear_sum("crit") + pet_stat("crit") / 100)
+	get: return minf(0.75, 0.1 + attr_total("agilidade") * 0.005 + passive("olho_aguia", "crit") + gear_sum("crit") + pet_stat("crit") / 100)
 var dash_cooldown_mult: float:
-	get: return maxf(0.4, 1.0 - attr("agilidade") * 0.015 - passive("pes_leves", "dash"))
+	get: return maxf(0.4, 1.0 - attr_total("agilidade") * 0.015 - passive("pes_leves", "dash"))
 var damage_taken_mult: float:
-	get: return maxf(0.35, 1.0 - passive("pele_ferro", "reduce") - gear_sum("def")) * Db.defense_mult(attr("defesa")) * (1.0 - pet_stat("shell") / 100)
+	get: return maxf(0.35, 1.0 - passive("pele_ferro", "reduce") - gear_sum("def")) * Db.defense_mult(attr_total("defesa")) * (1.0 - pet_stat("shell") / 100)
 var xp_needed: int:
 	get: return Db.xp_to_next(level)
 

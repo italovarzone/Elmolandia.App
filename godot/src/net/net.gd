@@ -181,7 +181,7 @@ func _on(m: Dictionary) -> void:
 		"mp": mob_moved.emit(m.p)
 		"fx": mob_effect.emit(m.k, int(m.i))
 		"pet":
-			var view := {"pet": m.pet, "pl": int(m.get("pl", 1)), "pg": m.get("pg") == true, "pd": m.get("pd") == true}
+			var view := {"pet": m.pet, "pl": int(m.get("pl", 1)), "pg": m.get("pg") == true, "pd": m.get("pd") == true, "po": m.get("po")}
 			if roster.has(int(m.id)): roster[int(m.id)].merge(view, true)
 			pet_changed.emit(int(m.id), view)
 		"act": acted.emit(int(m.id), m)

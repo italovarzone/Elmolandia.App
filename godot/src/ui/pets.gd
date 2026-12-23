@@ -29,8 +29,8 @@ func signature() -> int:
 		var me := State.pet_of(p[0])
 		return [me.level, me.get("name"), me.hp > 0])].hash()
 
-## null deixa em casa.
-func _choose(pet: Variant, away := false) -> void:
+## Só um acompanha: quem estava com você vira essência.
+func _choose(pet: String, away: bool) -> void:
 	if _busy: return
 	_busy = true
 	var e := await State.choose_pet(pet, away)
@@ -57,18 +57,28 @@ static func who(row: int, name_: String, on: bool) -> VBoxContainer:
 	return c
 
 ## Descrição, vida e passivas; sem o mascote (`me` vazio), mostra do primeiro ao último nível.
-static func info(row: int, me := {}) -> VBoxContainer:
+static func info(row: int, me := {}, away := false) -> VBoxContainer:
 	var p: Array = Pet.LIST[row]
 	var c := Ui.col([Ui.hint(Ui.t(p[2]), 13)], 3)
 	var life := Ui.t("{a} a {b}", {"a": Pet.max_hp(p[0], 1), "b": Db.num(Pet.max_hp(p[0], Pet.MAX_LEVEL))})
 	if me: life = "%s/%s · %s" % [Db.num(me.hp), Db.num(Pet.max_hp(p[0], me.level)), Ui.t("luta bem até monstros Nv {n}", {"n": Pet.match_level(me.level)})]
 	c.add_child(Ui.label("%s %s" % [Ui.t("Vida"), life], 14, Color("#ff9f8a") if me and me.hp <= 0 else Ui.TEXT, true))
+	c.add_child(Ui.label("%s %s" % [Ui.t("Dá a você"), _gives(p[0], me, away)], 14, Color("#ffe58a"), true))
 	for x in Pet.PASSIVES[p[0]]:
 		c.add_child(Ui.label(Ui.t(x[1]), 15, Ui.GOLD, false, true))
 		c.add_child(Ui.label(Pet.passive_text(x, me.get("level", 0)), 14, Ui.TEXT, true))
 	c.size_flags_horizontal = SIZE_EXPAND_FILL
 	c.size_flags_vertical = SIZE_EXPAND_FILL
 	return c
+
+## Os atributos que ele dá agora e no outro modo; sem o mascote, os do nível máximo.
+static func _gives(id: String, me: Dictionary, away: bool) -> String:
+	if me.is_empty(): return Ui.t("{list} no nível {n}", {"list": Pet.attr_text(Pet.attrs(id, Pet.MAX_LEVEL, false)), "n": Pet.MAX_LEVEL})
+	if me.hp <= 0: return Ui.t("nada enquanto estiver desmaiado")
+	var text := func(a: bool) -> String:
+		var l := Pet.attr_text(Pet.attrs(id, me.level, a))
+		return l if l else Ui.t("nada ainda")
+	return "%s (%s)" % [text.call(away), Ui.t("acompanhando: {list}" if away else "guardado: {list}", {"list": text.call(not away)})]
 
 static func card(left: Control, right: Control, end: Control, on: bool) -> Control:
 	var top := Ui.row([left, right], 10)
@@ -80,14 +90,13 @@ static func card(left: Control, right: Control, end: Control, on: bool) -> Contr
 func _card(row: int) -> Control:
 	var p: Array = Pet.LIST[row]
 	var id: String = p[0]
-	var out: bool = State.character.get("pet") == id
-	var away: bool = out and State.character.get("petAway") == true
+	var out: bool = State.pet_out == id
 	var me := State.pet_of(id)
 	var down: bool = me.hp <= 0
-	var mode := t("Desmaiado") if down else t("Guardado") if away else t("Com você") if out else t("Em casa")
-	var left := who(row, mode, out and not away and not down)
+	var mode := t("Desmaiado") if down else t("Acompanhando") if out else t("Guardado")
+	var left := who(row, mode, out)
 	left.add_child(Pet.Bar.new(me.level, me.xp, State.pet_life_of(id)))
-	var right := info(row, me)
+	var right := info(row, me, not out)
 	var named := Ui.label(State.pet_name(id), 19, Ui.TEXT, false, true)
 	named.size_flags_horizontal = SIZE_EXPAND_FILL
 	named.clip_text = true
@@ -98,24 +107,25 @@ func _card(row: int) -> Control:
 		var kind := Ui.hint(t(p[1]), 13)
 		right.add_child(kind)
 		right.move_child(kind, 1)
-	var k := []
-	if down: k.append(Ui.btn(t("Reanimar"), "verde", func():
+	var end: Button
+	if down: end = Ui.btn(t("Reanimar"), "verde", func():
 		var r := State.revive_pet(id)
-		say(r.text, not r.ok), 15))
-	k.append(Ui.btn(t("Acompanhar"), "ouro" if out and not away else "madeira", func(): if not out or away: _choose(id), 15))
-	k.append(Ui.btn(t("Guardar"), "ouro" if away else "madeira", func(): if not away: _choose(id, true), 15))
-	if out and not down: k.append(Ui.btn(t("Deixar em casa"), "madeira", func(): _choose(null), 15))
-	for b in k: b.size_flags_horizontal = SIZE_EXPAND_FILL
-	return card(left, right, Ui.row(k, 6), out)
+		say(r.text, not r.ok), 15)
+	elif out: end = Ui.btn(t("Guardar"), "madeira", _choose.bind(id, true), 15)
+	else: end = Ui.btn(t("Acompanhar"), "ouro", _choose.bind(id, false), 15)
+	return card(left, right, end, out)
 
 func build() -> Control:
 	if _owned == null: return Ui.hint("" if note_bad else t("Carregando..."), 16)
 	var cards := []
 	for row in Pet.LIST.size(): if "pet_" + Pet.LIST[row][0] in _owned: cards.append(_card(row))
-	var k := [Ui.hint(t("Acompanhando, ele ataca sozinho os monstros por perto, busca o que cai no chão e aprende toda a experiência. Guardado, vira uma essência em volta do herói e aprende só 20%. O nome e o nível são separados em cada personagem.") if cards.size() else t("Você ainda não tem nenhum pet. Escolha o seu na Loja: ele luta do seu lado, busca as moedas e sobe de nível com você."), 15)]
+	var k := [Ui.hint(t("Só um acompanha por vez: ele luta, busca o que cai no chão, usa as passivas e aprende toda a experiência. Cada guardado vira uma essência em volta do herói e aprende 20%. Todos dão atributos ao herói, que crescem com o nível deles: bem mais acompanhando do que guardado. O nome e o nível são separados em cada personagem.") if cards.size() else t("Você ainda não tem nenhum pet. Escolha o seu na Loja: ele luta do seu lado, busca as moedas e sobe de nível com você."), 15)]
 	if cards.size():
+		var sum := Ui.row([Ui.label(t("{n} de {max} pets", {"n": cards.size(), "max": Pet.MAX_PETS}), 16, Ui.GOLD, false, true), Ui.label("%s %s" % [t("Bônus de todos juntos:"), Pet.attr_text(State.pet_bonus)], 15, Ui.OK, true)], 14)
+		sum.get_child(1).size_flags_horizontal = SIZE_EXPAND_FILL
+		k.append(Ui.card(sum))
 		var g := Ui.grid(2, cards, 10)
 		g.size_flags_horizontal = SIZE_EXPAND_FILL
 		k.append(g)
-	if _shop_on: k.append(Ui.row([Ui.spacer(), Ui.btn(t("Ver pets na Loja"), "madeira" if cards.size() else "ouro", shop.emit, 16), Ui.spacer()]))
+	if _shop_on and cards.size() < Pet.MAX_PETS: k.append(Ui.row([Ui.spacer(), Ui.btn(t("Ver pets na Loja"), "madeira" if cards.size() else "ouro", shop.emit, 16), Ui.spacer()]))
 	return Ui.col(k, 10)

@@ -41,8 +41,13 @@ func run(_first: bool) -> void:
 		await get_tree().create_timer(1.5).timeout
 		await essencia(g, g.world)
 		return
+	if OS.get_cmdline_user_args()[1] == "g":
+		await until("loja aparece", func(): return g.hud._btns.loja.visible)
+		await oito(g)
+		return
 	if OS.get_cmdline_user_args()[1] == "p":
-		await until("botao dos pets aparece", func(): return g.hud._btns.pets.visible)
+		await until("loja aparece", func(): return g.hud._btns.loja.visible)
+		check_("sem pets nao ha botao", not g.hud._btns.pets.visible and not g.hud._pet.visible)
 		await central(g)
 		return
 	State.data.gold = 1254300
@@ -119,18 +124,18 @@ func run(_first: bool) -> void:
 	check_("voltou para perto", w.pet.position.distance_to(w.player.position) < 60)
 	Net.joined.emit({"id": 9999, "name": "Beto", "look": {}, "h": "mago", "x": w.player.px + 110, "y": w.player.py, "f": -1, "fr": "idle", "arm": -40, "g": "00000", "pet": "pedrusco"})
 	await get_tree().create_timer(1.0).timeout
-	check_("mascote do outro aparece", w._pets.has(9999))
+	check_("mascote do outro aparece", do_outro(w, 9999) != null)
 	await shot("outro")
 	Net.pet_changed.emit(9999, {"pet": "assombrinho", "pl": 1, "pg": false})
-	check_("outro trocou", w._pets[9999].id == "assombrinho")
+	check_("outro trocou", do_outro(w, 9999).id == "assombrinho")
 	Net.pet_changed.emit(9999, {"pet": "bicho_do_futuro"})
-	check_("mascote desconhecido nao quebra", not w._pets.has(9999))
+	check_("mascote desconhecido nao quebra", do_outro(w, 9999) == null)
 	Net.pet_changed.emit(9999, {"pet": "mordebau", "pl": 50, "pg": true})
-	check_("essencia do outro", w._pets[9999] is Pet.Orb and w._pets[9999]._size > 1.5)
+	check_("essencia do outro", do_outro(w, 9999) is Pet.Orb and do_outro(w, 9999)._size > 1.5)
 	await wait(5)
 	await shot("outro2")
 	Net.pet_changed.emit(9999, {"pet": "mordebau", "pl": 2, "pg": true})
-	check_("nivel novo do outro", w._pets[9999]._size < 0.6)
+	check_("nivel novo do outro", do_outro(w, 9999)._size < 0.6)
 	Net.left.emit(9999)
 	check_("saiu com o mascote", not w._pets.has(9999) and not w.remotes.has(9999))
 	await wait(10)
@@ -148,9 +153,17 @@ func run(_first: bool) -> void:
 
 	# o botão do lado do quadro do herói guarda e chama
 	await touch(g.hud._pet.get_global_rect().get_center())
-	await until("botao guarda", func(): return State.character.petAway and g.world.pet == null and g.world.pet_orb != null)
+	await until("botao guarda", func(): return State.character.petAway and g.world.pet == null and orbe(g.world) != null)
 	r = await State.load_character(State.character.id)
 	check_("nivel e modo voltam do servidor", r.ok and State.character.petAway and State.pet_of("ossudo").level == 7)
+
+## A essência do mascote da vez.
+func orbe(w: World) -> Pet.Orb: return w.crew.orbs.get(State.character.pet)
+## O mascote do outro jogador, ou a primeira essência dele.
+func do_outro(w: World, id: int) -> Node2D:
+	if not w._pets.has(id): return null
+	var c: Pet.Crew = w._pets[id]
+	return c.pet if c.pet else c.orbs.values()[0] if c.orbs.size() else null
 
 ## Botão da pergunta que está na frente de tudo.
 func touch_ok(text: String) -> void:
@@ -170,7 +183,7 @@ func no_cartao(g: Game, name_: String, text: String) -> void:
 
 ## Meus pets: a central, os nomes e o ataque sozinho.
 func central(g: Game) -> void:
-	await touch(g.hud._btns.pets.get_global_rect().get_center())
+	g.open("pets")
 	await until("central abre vazia", func(): return g._modal is PetsPanel and g._modal._owned != null and find("Ver pets na Loja") != null)
 	await shot("pets0")
 	await tap("Ver pets na Loja")
@@ -190,13 +203,13 @@ func central(g: Game) -> void:
 	State.add_item("pocao_pet", 1)
 	await wait(5)
 	g.open("pets")
-	await until("so os meus", func(): return find("Acompanhar") != null and g._modal.find_children("*", "Button", true, false).filter(func(b): return b.text == "Acompanhar").size() == 3)
+	await until("so os meus", func(): return find("Acompanhar") != null and g._modal.find_children("*", "Button", true, false).filter(func(b): return b.text == "Acompanhar").size() == 2)
 	await no_cartao(g, "Rex 2", "Acompanhar")
 	await until("acompanha", func(): return State.character.pet == "uivinho" and g.world.pet != null)
 	await wait(5)
 	await shot("pets")
 	await no_cartao(g, "Rex 2", "Guardar")
-	await until("guarda", func(): return State.character.petAway and g.world.pet_orb != null)
+	await until("guarda", func(): return State.character.petAway and orbe(g.world) != null)
 	await wait(5)
 	await no_cartao(g, "Pedrusco", "Reanimar")
 	check_("reanima quem ficou em casa, sem trocar", State.pet_of("pedrusco").hp > 0 and State.character.pet == "uivinho" and State.count_item("pocao_pet") == 0)
@@ -245,6 +258,10 @@ func leva(id: String, lv: int, away := false) -> void:
 
 ## Deixa o mascote bater sozinho por um tempo e devolve o dano.
 func bate(w: World, e: Enemy, ms: float) -> float:
+	for x in 60: # quem acabou de chegar espera antes de morder: todos largam iguais
+		w._pet_bite_at = w.now + 400
+		w.player.inv_until = w.now + 1000
+		await wait(1)
 	e.hp = 1e6
 	var end := w.now + ms
 	while w.now < end:
@@ -295,7 +312,8 @@ func luta(g: Game) -> void:
 	leva("gosmito", 50, true)
 	check_("guardado nao morde", await bate(w, e, 1500) == 0)
 	leva("oitopatas", 50)
-	check_("veneno soma", await bate(w, e, 2600) > forte * 1.1)
+	var veneno := await bate(w, e, 2600)
+	check_("veneno soma %d %d" % [forte, veneno], veneno > forte * 1.1)
 	leva("morceguim", 50)
 	State.damage(State.max_hp * 0.5)
 	var h := State.hp
@@ -305,6 +323,7 @@ func luta(g: Game) -> void:
 	var hp0 := State.max_hp
 	var cr := State.crit_chance
 	var tk := State.damage_taken_mult
+	var b0 := State.pet_bonus.duplicate()
 	leva("pedrusco", 50)
 	check_("pele de pedra", absf(State.max_hp / hp0 - 1.15) < 0.01)
 	w._pet_bites = 3
@@ -317,10 +336,10 @@ func luta(g: Game) -> void:
 	leva("pedrusco", 50, true)
 	check_("guardado nao da vida", State.max_hp == hp0)
 	leva("morceguim", 50)
-	check_("sonar", absf(State.crit_chance - cr - 0.08) < 0.001)
+	check_("sonar", absf(State.crit_chance - cr - 0.08 - (State.pet_bonus.get("agilidade", 0) - b0.get("agilidade", 0)) * 0.005) < 0.0001 and State.pet_bonus.agilidade == 6)
 	leva("besourico", 50)
-	check_("casco", absf(State.damage_taken_mult / tk - 0.88) < 0.001)
-	check_("perfil de outro nao usa o meu", absf(State.stats_of({"helmet": "guerreiro", "level": 30, "attributes": {}, "powers": {}, "equipment": {}}).taken / tk - 1) < 0.001)
+	check_("casco", absf(State.damage_taken_mult / tk - 0.88 * Db.defense_mult(State.attr_total("defesa")) / Db.defense_mult(State.attr("defesa") + b0.get("defesa", 0))) < 0.0001 and State.pet_bonus.defesa >= 6)
+	check_("perfil de outro nao usa o meu", absf(State.stats_of({"helmet": "guerreiro", "level": 30, "attributes": {}, "powers": {}, "equipment": {}}).taken - 1) < 0.0001)
 	leva("assombrinho", 50)
 	w._pet_save_at = 0
 	State.full_restore()
@@ -411,9 +430,9 @@ func vida(g: Game, w: World, e: Enemy) -> void:
 	check_("desmaiado nao aprende", State.pet_of("pedrusco").xp == 0)
 	Net.joined.emit({"id": 9998, "name": "Bia", "look": {}, "h": "mago", "x": w.player.px + 90, "y": w.player.py, "f": -1, "fr": "idle", "arm": -40, "g": "00000", "pet": "pedrusco", "pl": 3})
 	Net.pet_changed.emit(9998, {"pet": "pedrusco", "pl": 3, "pd": true})
-	check_("desmaiado do outro some", not w._pets.has(9998))
+	check_("desmaiado do outro some", do_outro(w, 9998) == null)
 	Net.pet_changed.emit(9998, {"pet": "pedrusco", "pl": 3, "pd": false})
-	check_("e volta", w._pets.has(9998))
+	check_("e volta", do_outro(w, 9998) != null)
 	Net.left.emit(9998)
 	await touch(g.hud._pet.get_global_rect().get_center())
 	check_("sem pocao nao volta", State.pet_down)
@@ -440,8 +459,7 @@ func parada(w: World) -> float:
 	var last := INF
 	for i in 40:
 		await get_tree().process_frame
-		var o := w.pet_orb
-		var x := o._was.lerp(o._at, Engine.get_physics_interpolation_fraction()).x
+		var x := w.crew._was.lerp(w.crew._at, Engine.get_physics_interpolation_fraction()).x
 		if absf(x - last) < 0.01: still += 1
 		last = x
 	return still / 40.0
@@ -460,7 +478,7 @@ func essencia(g: Game, w: World) -> void:
 	leva("uivinho", 50, true)
 	for x in w.enemies: x.alive = false
 	await get_tree().create_timer(1.2).timeout
-	check_("essencia em orbita", w.pet_orb.fly >= 1 and w.pet == null)
+	check_("essencia em orbita", orbe(w).fly >= 1 and w.pet == null)
 	# física em 15 por segundo e tela bem mais rápida: o caso das telas de 90 e 120 Hz, exagerado
 	Engine.physics_ticks_per_second = 15
 	w.set_physics_process(false)
@@ -476,26 +494,150 @@ func essencia(g: Game, w: World) -> void:
 	await wait(20)
 	await filme(g, "chama", false)
 	await get_tree().create_timer(1.2).timeout
-	check_("chamou", w.pet != null and w.pet.grow >= 1 and w.pet.visible and w.pet_orb == null and w.pet.material == null)
+	check_("chamou", w.pet != null and w.pet.grow >= 1 and w.pet.visible and orbe(w) == null and w.pet.material == null)
 	await filme(g, "guarda", true)
 	await get_tree().create_timer(1.2).timeout
-	check_("guardou", w.pet == null and w.pet_orb.fly >= 1 and w.pet_orb.visible)
-	var n := w.get_child_count()
+	check_("guardou", w.pet == null and orbe(w).fly >= 1 and orbe(w).visible)
+	var n := w.get_child_count() + w.crew.get_child_count()
 	for i in 7:
 		State.set_pet("uivinho", i % 2 == 0)
 		await get_tree().create_timer(0.12).timeout
 	State.set_pet("uivinho", true)
 	await get_tree().create_timer(2).timeout
-	check_("alternar depressa nao deixa restos %d %d" % [n, w.get_child_count()], w.get_child_count() <= n and w.pet_orb and not w.pet)
+	check_("alternar depressa nao deixa restos %d %d" % [n, w.get_child_count() + w.crew.get_child_count()], w.get_child_count() + w.crew.get_child_count() <= n and orbe(w) and not w.pet)
 	Net.joined.emit({"id": 9997, "name": "Lia", "look": {}, "h": "mago", "x": w.player.px + 90, "y": w.player.py, "f": -1, "fr": "idle", "arm": -40, "g": "00000", "pet": "pedrusco", "pl": 3})
-	check_("quem chega ja vem com ele", w._pets[9997].grow == 1)
+	check_("quem chega ja vem com ele", do_outro(w, 9997).grow == 1)
 	Net.pet_changed.emit(9997, {"pet": "pedrusco", "pl": 3, "pg": true})
-	check_("a troca do outro tambem anima", w._pets[9997].fly == 0)
+	check_("a troca do outro tambem anima", do_outro(w, 9997).fly == 0)
 	await get_tree().create_timer(1.3).timeout
-	check_("e termina", w._pets[9997].fly == 1)
+	check_("e termina", do_outro(w, 9997).fly == 1)
 	Net.pet_changed.emit(9997, {"pet": "pedrusco", "pl": 3, "pg": false})
 	Net.left.emit(9997)
 	await get_tree().create_timer(0.8).timeout
-	State.set_pet(null)
+	State.set_pet("gosmito")
 	await get_tree().create_timer(0.8).timeout
-	check_("deixou em casa", w.pet == null and w.pet_orb == null)
+	check_("trocou de mascote", w.pet.id == "gosmito" and w.crew.orbs.is_empty())
+
+## Maior deslocamento de uma essência em volta do herói entre dois quadros, em px por ms: salto apareceria aqui.
+func salto(w: World, secs: float) -> float:
+	var top := 0.0
+	var last := {}
+	var end := Time.get_ticks_msec() + secs * 1000
+	while Time.get_ticks_msec() < end:
+		await get_tree().process_frame
+		var h := w.crew._was.lerp(w.crew._at, Engine.get_physics_interpolation_fraction())
+		var ms := get_process_delta_time() * 1000
+		for id in w.crew.orbs:
+			var o: Pet.Orb = w.crew.orbs[id]
+			if o._waiting or o.fly < 1:
+				last.erase(id)
+				continue
+			var at := o.core_at() - h
+			if last.has(id): top = maxf(top, at.distance_to(last[id]) / maxf(ms, 8))
+			last[id] = at
+	return top
+
+## Oito pets: o limite, as essências, a troca, os atributos e a central.
+func oito(g: Game) -> void:
+	var w: World = g.world
+	for i in 4: await Api.request(Api.POST, "/shop/checkout", {"pack": "p50", "accepted": true})
+	var h := HTTPRequest.new()
+	add_child(h)
+	h.request(OS.get_cmdline_user_args()[5])
+	await h.request_completed
+	await get_tree().create_timer(0.5).timeout
+	await Api.request(Api.GET, "/shop")
+	var ids := ["uivinho", "gosmito", "cogumirim", "besourico", "morceguim", "oitopatas", "ossudo", "pedrusco"]
+	var fine := true
+	for id in ids: fine = (await Api.request(Api.POST, "/shop/perk", {"perk": "pet_" + id})).ok and fine
+	check_("comprou 8", fine)
+	var no := await Api.request(Api.POST, "/shop/perk", {"perk": "pet_mordebau"})
+	check_("o nono e recusado: %s" % no.error, not no.ok and "8 pets" in str(no.error))
+	var lv := [50, 3, 20, 35, 12, 28, 8, 44]
+	for i in 8: State.data.pets[ids[i]] = {"level": lv[i], "xp": 0}
+	State.set_perks((await Api.request(Api.GET, "/shop")).data.owned)
+	await get_tree().create_timer(1.0).timeout
+	check_("8 essencias", w.crew.orbs.size() == 8 and w.pet == null)
+	check_("quadro e botao aparecem", g.hud._pet.visible and g.hud._btns.pets.visible)
+	await shot("oito")
+	w.player.position = Vector2(w.player.px, w.player.py)
+	var s0 := await salto(w, 1.2)
+	State.set_pet("uivinho")
+	var s1 := await salto(w, 1.5)
+	check_("chamou: 7 e ele", w.crew.orbs.size() == 7 and w.pet.id == "uivinho" and w.crew.leaving.is_empty())
+	await shot("sete")
+	State.set_pet("pedrusco")
+	var s2 := await salto(w, 1.6)
+	check_("trocou: so um acompanha", w.crew.orbs.size() == 7 and w.pet.id == "pedrusco" and w.crew.orbs.has("uivinho"))
+	State.set_pet("pedrusco", true)
+	var s3 := await salto(w, 1.6)
+	check_("nenhuma essencia salta: %.3f %.3f %.3f %.3f" % [s0, s1, s2, s3], maxf(maxf(s0, s1), maxf(s2, s3)) < 0.3)
+	check_("guardou: 8", w.crew.orbs.size() == 8 and w.pet == null)
+	var n := w.get_child_count() + w.crew.get_child_count()
+	for i in 10:
+		State.set_pet(ids[i % 8])
+		await get_tree().create_timer(0.09).timeout
+	State.set_pet("uivinho", true)
+	await get_tree().create_timer(2).timeout
+	check_("trocar depressa nao deixa restos %d %d" % [n, w.get_child_count() + w.crew.get_child_count()], w.get_child_count() + w.crew.get_child_count() <= n and w.crew.orbs.size() == 8 and w.crew.leaving.is_empty())
+	# atributos, com os mesmos totais da web
+	var soma := func(): return State.pet_bonus.values().reduce(func(a, b): return a + b, 0)
+	for id in ids: State.data.pets[id].level = 50
+	State.set_pet("gosmito")
+	check_("8 no nivel 50: 38 pontos", soma.call() == 38)
+	var hp50 := State.max_hp
+	var free := State.attr_points
+	State.set_pet("gosmito", true)
+	check_("todos guardados: 32", soma.call() == 32 and State.max_hp < hp50 and State.attr_points == free)
+	for id in ids: State.data.pets[id].level = 1
+	State.set_pet("gosmito", true)
+	check_("no nivel 1, guardados: nada", soma.call() == 0)
+	check_("perfil dos outros nao conta os meus", State.stats_of({"helmet": "guerreiro", "level": 1, "equipment": {}, "attributes": {}, "powers": {}}).hp == 120)
+	for i in 8: State.data.pets[ids[i]] = {"level": lv[i], "xp": 0}
+	State.set_pet("gosmito")
+	State._pet_crumbs.clear()
+	State._pet_xp(10)
+	check_("todos aprendem: 100% e 20%", State.pet_of("gosmito").xp == 10 and State.pet_of("besourico").xp == 2 and State.pet_of("ossudo").xp == 2 and State.pet_of("uivinho").xp == 0)
+	State.data.pets.besourico.hp = 10
+	State.data.pets.ossudo.hp = 0
+	State.pet_changed.emit()
+	w._pet_rest_at = 0
+	await get_tree().create_timer(1.3).timeout
+	check_("guardado se recupera; desmaiado nao gira", State.pet_of("besourico").hp > 10 and State.pet_of("ossudo").hp == 0 and w.crew.orbs.size() == 6)
+	# os outros jogadores
+	Net.joined.emit({"id": 9996, "name": "Lia", "look": {}, "h": "mago", "x": w.player.px + 110, "y": w.player.py, "f": -1, "fr": "idle", "arm": -40, "g": "00000", "pet": "pedrusco", "pl": 3, "pg": true, "po": [["pedrusco", 3], ["gosmito", 50], ["bicho_do_futuro", 9]]})
+	check_("essencias do outro", w._pets[9996].orbs.size() == 2)
+	Net.pet_changed.emit(9996, {"pet": "pedrusco", "pl": 3, "pg": false, "pd": false, "po": [["gosmito", 50]]})
+	await get_tree().create_timer(1.0).timeout
+	check_("e a troca dele", w._pets[9996].pet.id == "pedrusco" and w._pets[9996].orbs.size() == 1)
+	await shot("outro8")
+	Net.left.emit(9996)
+	await touch(g.hud._btns.pets.get_global_rect().get_center())
+	await until("central pelo botao ao lado do status", func(): return g._modal is PetsPanel and g._modal._owned != null)
+	await wait(10)
+	await shot("central")
+	var conta := func(x: String): return g._modal.find_children("*", "Button", true, false).filter(func(b): return b.text == x).size()
+	check_("um Guardar, seis Acompanhar, um Reanimar", conta.call("Guardar") == 1 and conta.call("Acompanhar") == 6 and conta.call("Reanimar") == 1)
+	await no_cartao(g, "Oitopatas", "Acompanhar")
+	await until("troca pela central", func(): return State.pet_out == "oitopatas" and w.crew.orbs.has("gosmito"))
+	g.close()
+	await wait(20)
+	g.open("loja")
+	await until("loja", func(): return g._modal is ElmoneyPanel and not g._modal._i.is_empty())
+	check_("no limite nao vende mais", g._modal.find_children("*", "Label", true, false).filter(func(l): return l.text == "Limite de 8 pets").size() == 2)
+	g._modal._sc.scroll_vertical = 330
+	await wait(20)
+	await shot("limite")
+	g.close()
+	await wait(10)
+	g.open("atributos")
+	await wait(20)
+	await shot("atributos")
+	check_("tela mostra o bonus", g._modal.find_children("*", "Label", true, false).filter(func(l): return l.text.begins_with("pets +")).size() >= 4)
+	g.close()
+	await State.flush()
+	g.travel("fase_1_1", {"col": 12.0})
+	await get_tree().create_timer(1.5).timeout
+	check_("mudam de zona junto", g.world.pet.id == "oitopatas" and g.world.crew.orbs.size() == 6)
+	var r := await State.load_character(State.character.id)
+	check_("voltam do servidor", r.ok and State.pets.size() == 8 and State.pet_out == "oitopatas")
