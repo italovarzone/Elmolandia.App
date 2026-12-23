@@ -354,9 +354,23 @@ static func ask(text: String, yes := "OK", kind := "vermelho") -> bool:
 	layer.add_child(a)
 	return await a.done
 
+## Pede um texto curto. Devolve o texto, ou null se a pessoa desistir. `check` devolve o erro, ou vazio.
+static func ask_text(text: String, value: String, ph: String, max_len: int, yes: String, no: String, check: Callable) -> Variant:
+	var a := Ask.new(text, yes, "verde", field(ph, value, max_len), no, check)
+	layer.add_child(a)
+	a.field.grab_focus()
+	a.field.select_all()
+	return a.value if await a.done else null
+
 class Ask extends Control:
 	signal done(v: bool)
-	func _init(text: String, yes: String, kind: String) -> void:
+	var field: LineEdit
+	var value := ""
+	var _check: Callable
+	var _err: Label
+	func _init(text: String, yes: String, kind: String, f: LineEdit = null, no_text := "", check := Callable()) -> void:
+		field = f
+		_check = check
 		theme = Ui.theme()
 		set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		var bg := ColorRect.new()
@@ -369,10 +383,18 @@ class Ask extends Control:
 		var l := Ui.label(text, 17, Ui.TEXT, true)
 		l.custom_minimum_size.x = 420
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var no := Ui.grow(Ui.btn(Ui.t("Cancelar"), "madeira", _end.bind(false)))
+		if field:
+			_err = Ui.label("", 14, Ui.DANGER, true)
+			_err.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			field.text_submitted.connect(func(_v): _end(true))
+		var no := Ui.grow(Ui.btn(no_text if no_text else Ui.t("Cancelar"), "madeira", _end.bind(false)))
 		var ok := Ui.grow(Ui.btn(yes, kind, _end.bind(true)))
-		c.add_child(Ui.card(Ui.col([l, Ui.gap(0, 6), Ui.row([no, ok], 12)], 8), Ui.BORDER, Ui.WOOD, 20))
+		c.add_child(Ui.card(Ui.col([l, field, _err, Ui.gap(0, 6), Ui.row([no, ok], 12)], 8), Ui.BORDER, Ui.WOOD, 20))
 	func _end(v: bool) -> void:
+		if v and field:
+			value = " ".join(field.text.split(" ", false))
+			_err.text = _check.call(value)
+			if _err.text: return
 		done.emit(v)
 		queue_free()
 	func _unhandled_key_input(e: InputEvent) -> void:

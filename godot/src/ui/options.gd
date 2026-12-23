@@ -92,7 +92,7 @@ func build() -> Control:
 		l += [Ui.gap(0, 6), Ui.btn(t("Sair e voltar ao login"), "vermelho", func():
 			say(t("Salvando..."))
 			leave.emit()), Ui.hint(t("Personagem e classe ficam fixos nesta sessão. Para jogar com outro, saia e entre de novo: você volta ao ponto onde parou."))]
-	l.insert(1, _toggle(t("Ataque automático"), "auto_attack", t("Ataca sozinho quem está ao alcance. Andar, pular e usar poderes é com você.")))
+	l.insert(1, _toggle(t("Ataque automático"), "auto_attack", t("O herói ataca sozinho quem está ao alcance. Andar, pular e usar poderes é com você. O pet ataca sempre, ligado ou desligado.")))
 	l.insert(2, _toggle(t("Poção automática"), "auto_potion", t("Usa a poção de vida dos atalhos quando a vida cai abaixo de 35%.")))
 	l.append(Ui.hint(t("Versão atual: v{version}", {"version": ProjectSettings.get_setting("application/config/version")}), 13))
 	return Ui.col(l, 10)

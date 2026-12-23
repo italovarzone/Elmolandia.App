@@ -186,8 +186,17 @@ func open(what: String) -> void:
 			var p := FriendsPanel.new()
 			p.trade.connect(_ask_trade)
 			_show(p)
+		"pets":
+			var p := PetsPanel.new(hud.shop_on)
+			p.shop.connect(func():
+				p.close_it()
+				open.call_deferred("loja"))
+			_show(p)
 		"loja":
 			var p := ElmoneyPanel.new()
+			p.see_pets.connect(func():
+				p.close_it()
+				open.call_deferred("pets"))
 			p.loaded.connect(_wallet)
 			p.paying.connect(_paying)
 			_show(p, "shopOpen")

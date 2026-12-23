@@ -2,6 +2,7 @@ class_name ElmoneyPanel extends Modal
 ## Loja de elmoneys: pacotes (pagos na LivePix, no navegador) e vantagens permanentes.
 
 signal loaded(info: Dictionary)
+signal see_pets ## quer ver os mascotes que já tem
 signal paying ## abriu o pagamento no navegador
 
 var _i := {}
@@ -73,12 +74,13 @@ func _buy(id: String, name_: String, done: String) -> void:
 	# comprou, já leva: o mascote novo aparece do lado do herói
 	if r.ok and id.begins_with("pet_"): await _choose(id.trim_prefix("pet_"))
 	if is_inside_tree(): load_all()
+	if r.ok and id.begins_with("pet_"): await PetsPanel.ask_name(id.trim_prefix("pet_"), true)
 
-## Leva o mascote com este personagem; null deixa em casa.
-func _choose(pet: Variant, away := false) -> void:
+## Leva o mascote com este personagem.
+func _choose(pet: String) -> void:
 	if _busy: return
 	_busy = true
-	var e := await State.choose_pet(pet, away)
+	var e := await State.choose_pet(pet)
 	_busy = false
 	if not is_inside_tree(): return
 	if e: say(e, true)
@@ -91,40 +93,11 @@ func _perk(id: String, name_: String, text: String, owned: String, done: String)
 
 func _pet(row: int) -> Control:
 	var p: Array = Pet.LIST[row]
-	var out: bool = State.character.get("pet") == p[0]
-	var away: bool = out and State.character.get("petAway") == true
+	var name_ := t(p[1])
 	var owned: bool = "pet_" + p[0] in _i.owned
-	var me := State.pet_of(p[0])
-	var who := Ui.col([Pet.Face.new(row, 80, out and not away), Ui.label(t(p[1]), 17, Ui.GOLD if out else Ui.TEXT, false, true)], 3)
-	if owned: who.add_child(Pet.Bar.new(me.level, me.xp, State.pet_life_of(p[0])))
-	who.custom_minimum_size.x = 116
-	who.size_flags_horizontal = SIZE_FILL
-	for l in who.get_children():
-		if l is Label: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var info := Ui.col([Ui.hint(t(p[2]), 13)], 3)
-	var top_hp := Pet.max_hp(p[0], me.level)
-	info.add_child(Ui.label("%s %s/%s · %s" % [t("Vida"), Db.num(me.hp), Db.num(top_hp), t("luta bem até monstros Nv {n}", {"n": Pet.match_level(me.level)})] if owned else "%s %s" % [t("Vida"), t("{a} a {b}", {"a": Pet.max_hp(p[0], 1), "b": Db.num(Pet.max_hp(p[0], Pet.MAX_LEVEL))})], 14, Color("#ff9f8a") if owned and me.hp <= 0 else Ui.TEXT, true))
-	for x in Pet.PASSIVES[p[0]]:
-		info.add_child(Ui.label(t(x[1]), 15, Ui.GOLD, false, true))
-		info.add_child(Ui.label(Pet.passive_text(x, me.level if owned else 0), 14, Ui.TEXT, true))
-	info.size_flags_horizontal = SIZE_EXPAND_FILL
-	info.size_flags_vertical = SIZE_EXPAND_FILL
-	var end: Control
-	if owned:
-		var k := [Ui.btn(t("Acompanhar"), "ouro" if out and not away else "madeira", func(): if not out or away: _choose(p[0]), 15), Ui.btn(t("Guardar"), "ouro" if away else "madeira", func(): if not away: _choose(p[0], true), 15)]
-		if out and me.hp <= 0: k = [Ui.btn(t("Reanimar"), "verde", func():
-			var r := State.revive_pet()
-			say(r.text, not r.ok)
-			refresh(), 15)]
-		if out: k.append(Ui.btn(t("Deixar em casa"), "madeira", func(): _choose(null), 15))
-		for b in k: b.size_flags_horizontal = SIZE_EXPAND_FILL
-		end = Ui.row(k, 6)
-	else: end = _price("pet_" + p[0], t(p[1]), t("{name} agora é seu!", {"name": t(p[1])}))
-	var top := Ui.row([who, info], 10)
-	top.size_flags_vertical = SIZE_EXPAND_FILL
-	var card := Ui.card(Ui.col([top, end], 6), Ui.GOLD if out else Ui.WOOD3)
-	card.size_flags_horizontal = SIZE_EXPAND_FILL
-	return card
+	var who := PetsPanel.who(row, name_, owned)
+	var end: Control = Ui.btn(t("Ver em Meus pets"), "ouro", see_pets.emit, 15) if owned else _price("pet_" + p[0], name_, t("{name} agora é seu!", {"name": name_}))
+	return PetsPanel.card(who, PetsPanel.info(row), end, owned)
 
 func build() -> Control:
 	if _i.is_empty(): return Ui.hint(t("Carregando..."), 16)
@@ -136,8 +109,8 @@ func build() -> Control:
 	for r in Pet.LIST.size():
 		if _i.perks.has("pet_" + Pet.LIST[r][0]): pets.append(_pet(r))
 	if pets.size():
-		k.append(Ui.title(t("Mascotes")))
-		k.append(Ui.hint(t("Acompanhando, o mascote morde quem você ataca, busca o que cai no chão, usa as passivas e aprende toda a experiência que você ganha. Guardado, vira uma essência em volta do herói e aprende só 20%. O nível vai até 50, separado em cada personagem, e nada disso tira experiência de você.")))
+		k.append(Ui.row([Ui.title(t("Mascotes")), Ui.spacer(), Ui.btn(t("Meus pets"), "ouro", see_pets.emit, 15)]))
+		k.append(Ui.hint(t("Acompanhando, o mascote ataca sozinho os monstros por perto, busca o que cai no chão, usa as passivas e aprende toda a experiência que você ganha. Guardado, vira uma essência em volta do herói e aprende só 20%. O nível vai até 50, separado em cada personagem, e nada disso tira experiência de você.")))
 		k.append(Ui.hint(t("Os monstros revidam. Quase sem vida, ele recua e se recupera; se desmaiar, só volta com a Poção Pet, do Mercador Bento.")))
 		var g := Ui.grid(2, pets, 10)
 		g.size_flags_horizontal = SIZE_EXPAND_FILL

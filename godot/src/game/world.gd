@@ -55,7 +55,7 @@ var remotes := {}
 var pet: Pet
 var pet_orb: Pet.Orb ## o mascote guardado, girando em volta do herói
 const PET_REACH := Vector2(300, 140)
-const PET_PREY_MS := 4000.0 ## ele só ajuda na sua briga: ataca quem você acertou há pouco
+const PET_PREY_MS := 4000.0 ## por quanto tempo ele dá preferência a quem você acertou
 var _pet_prey := {} ## quando cada monstro levou o último golpe do herói
 var _pet_bitten := {} ## quem ele mordeu, para a Matilha
 var _pet_bite_at := 0.0
@@ -1504,7 +1504,7 @@ func _pet_color() -> Color:
 	return Pet.COLORS.get(State.character.get("pet"), Color.WHITE)
 
 func _pet_name() -> String:
-	return t(Pet.LIST[Pet.row_of(State.character.pet)][1])
+	return State.pet_name(State.character.pet)
 
 func _pet_level_up(level: int) -> void:
 	if pet_orb: pet_orb.level = level
@@ -1646,11 +1646,13 @@ func _pet_tick(delta: float) -> void:
 			best = it
 	var prey: Enemy = null
 	near = INF
-	for e in _pet_prey.keys():
-		if not is_instance_valid(e) or not e.alive or now - _pet_prey[e] > PET_PREY_MS:
-			_pet_prey.erase(e)
-			continue
-		var d: float = e.position.distance_to(pet.position)
+	# ataca sozinho quem estiver por perto, com o ataque automático ligado ou não; primeiro, quem o herói já enfrenta
+	var safe := _in_safe()
+	for e in enemies:
+		if not e.alive: continue
+		var mine: bool = now - _pet_prey.get(e, -INF) < PET_PREY_MS
+		if safe and not mine: continue
+		var d: float = e.position.distance_to(pet.position) + (0.0 if mine else 1000.0)
 		if absf(e.px - player.px) < PET_REACH.x and absf(e.position.y - player.py) < PET_REACH.y and d < near and not _pet_tired:
 			near = d
 			prey = e

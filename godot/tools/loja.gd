@@ -41,6 +41,10 @@ func run(_first: bool) -> void:
 		await get_tree().create_timer(1.5).timeout
 		await essencia(g, g.world)
 		return
+	if OS.get_cmdline_user_args()[1] == "p":
+		await until("botao dos pets aparece", func(): return g.hud._btns.pets.visible)
+		await central(g)
+		return
 	State.data.gold = 1254300
 	await until("loja e saldo aparecem", func(): return g.hud._btns.loja.visible and g.hud._card.elmoney == 0)
 	await shot("hud")
@@ -89,6 +93,14 @@ func run(_first: bool) -> void:
 	await want("Ossudo")
 	await tap("Comprar")
 	await until("mascote comprado e junto", func(): return State.character.pet == "ossudo" and g.world.pet != null and g.hud._card.elmoney == 200)
+	await until("pergunta o nome", func(): return m._ask.get_child_count() == 1)
+	await shot("nome")
+	type(m._ask.get_child(0).field, "a@b")
+	await touch_ok("Salvar")
+	check_("nome invalido avisa e nao fecha", m._ask.get_child_count() == 1 and m._ask.get_child(0)._err.text != "")
+	type(m._ask.get_child(0).field, " Rex  2 ")
+	await touch_ok("Salvar")
+	check_("gravou o nome", State.pet_name("ossudo") == "Rex 2" and m._ask.get_child_count() == 0)
 	await wait(20)
 	await shot("comvoce")
 	g.close()
@@ -140,6 +152,93 @@ func run(_first: bool) -> void:
 	r = await State.load_character(State.character.id)
 	check_("nivel e modo voltam do servidor", r.ok and State.character.petAway and State.pet_of("ossudo").level == 7)
 
+## Botão da pergunta que está na frente de tudo.
+func touch_ok(text: String) -> void:
+	var b: Button = m._ask.get_child(0).find_children("*", "Button", true, false).filter(func(x): return x.text == text)[0]
+	await touch(b.get_global_rect().get_center())
+	await wait(5)
+
+## Botão do cartão deste mascote.
+func no_cartao(g: Game, name_: String, text: String) -> void:
+	var l: Control = g._modal.find_children("*", "Label", true, false).filter(func(x): return x.text == name_)[0]
+	var card: Node = l
+	while not card is PanelContainer: card = card.get_parent()
+	g._modal._sc.ensure_control_visible(card)
+	await wait(5)
+	await touch(card.find_children("*", "Button", true, false).filter(func(x): return x.text == text)[0].get_global_rect().get_center())
+	await wait(5)
+
+## Meus pets: a central, os nomes e o ataque sozinho.
+func central(g: Game) -> void:
+	await touch(g.hud._btns.pets.get_global_rect().get_center())
+	await until("central abre vazia", func(): return g._modal is PetsPanel and g._modal._owned != null and find("Ver pets na Loja") != null)
+	await shot("pets0")
+	await tap("Ver pets na Loja")
+	await until("vai para a loja", func(): return g._modal is ElmoneyPanel and not g._modal._i.is_empty())
+	await tap("Meus pets")
+	await until("volta para a central", func(): return g._modal is PetsPanel and g._modal._owned != null)
+	for i in 2: await Api.request(Api.POST, "/shop/checkout", {"pack": "p50", "accepted": true})
+	var h := HTTPRequest.new()
+	add_child(h)
+	h.request(OS.get_cmdline_user_args()[5])
+	await h.request_completed
+	await get_tree().create_timer(0.5).timeout
+	await Api.request(Api.GET, "/shop") # é aqui que o servidor confere o pagamento
+	for id in ["uivinho", "gosmito", "pedrusco"]: check_("compra " + id, (await Api.request(Api.POST, "/shop/perk", {"perk": "pet_" + id})).ok)
+	g.close()
+	State.data.pets = {"uivinho": {"level": 23, "xp": 40, "name": "Rex 2"}, "pedrusco": {"level": 12, "xp": 50, "hp": 0}}
+	State.add_item("pocao_pet", 1)
+	await wait(5)
+	g.open("pets")
+	await until("so os meus", func(): return find("Acompanhar") != null and g._modal.find_children("*", "Button", true, false).filter(func(b): return b.text == "Acompanhar").size() == 3)
+	await no_cartao(g, "Rex 2", "Acompanhar")
+	await until("acompanha", func(): return State.character.pet == "uivinho" and g.world.pet != null)
+	await wait(5)
+	await shot("pets")
+	await no_cartao(g, "Rex 2", "Guardar")
+	await until("guarda", func(): return State.character.petAway and g.world.pet_orb != null)
+	await wait(5)
+	await no_cartao(g, "Pedrusco", "Reanimar")
+	check_("reanima quem ficou em casa, sem trocar", State.pet_of("pedrusco").hp > 0 and State.character.pet == "uivinho" and State.count_item("pocao_pet") == 0)
+	await wait(5)
+	await no_cartao(g, "Rex 2", "Mudar nome")
+	check_("mostra o nome atual", m._ask.get_child(0).field.text == "Rex 2")
+	type(m._ask.get_child(0).field, "Pão-de-Mel")
+	await touch_ok("Salvar")
+	await wait(5)
+	await no_cartao(g, "Pão-de-Mel", "Mudar nome")
+	type(m._ask.get_child(0).field, "Outro")
+	await touch_ok("Voltar")
+	check_("mudou, e voltar nao muda", State.pet_name("uivinho") == "Pão-de-Mel")
+	await no_cartao(g, "Pão-de-Mel", "Acompanhar")
+	await until("acompanha de novo", func(): return g.world.pet != null)
+	g.close()
+	await State.flush()
+	var r := await State.load_character(State.character.id)
+	check_("nome volta do servidor", r.ok and State.pet_name("uivinho") == "Pão-de-Mel")
+	State.rename_pet("uivinho", "")
+	check_("vazio volta a especie", State.pet_name("uivinho") == "Uivinho")
+	# ataque automático desligado e herói parado: o mascote ataca assim mesmo
+	Settings.auto_attack = false
+	State.data.progress[State.data.current].level = 30
+	g.travel("fase_1_2", {"col": 8.0})
+	await get_tree().create_timer(1.5).timeout
+	var w: World = g.world
+	w._shared = false
+	leva("uivinho", 50)
+	var e: Enemy = w.enemies.filter(func(x): return x.alive)[0]
+	for x in w.enemies: if x != e: x.alive = false
+	e.networked = false
+	w.player.put(e.position + Vector2(-90, -4))
+	e.hp = 1e6
+	w._pet_prey.clear()
+	for i in 180:
+		w.player.inv_until = w.now + 1000
+		await wait(1)
+	check_("ataca sozinho com o automatico desligado %d" % (1e6 - e.hp), e.hp < 1e6 and w._pet_bitten.has(e))
+	check_("e o heroi nao atacou", w._pet_prey.is_empty())
+	Settings.auto_attack = true
+
 func leva(id: String, lv: int, away := false) -> void:
 	State.data.pets[id] = {"level": lv, "xp": 0}
 	State.set_pet(id, away)
@@ -175,6 +274,7 @@ func luta(g: Game) -> void:
 	State.gain_xp(9000000)
 	check_("para no 50", State.pet_of("uivinho").level == 50 and State.pet_of("uivinho").xp == 0)
 	State.data.progress.guerreiro.level = 100
+	for x in w.enemies: if x != e: x.alive = false # ele agora ataca quem estiver por perto: aqui, só este conta
 	leva("gosmito", 1)
 	State.gain_xp(10)
 	check_("heroi no 100 ainda treina", State.pet_of("gosmito").xp == 10)

@@ -106,4 +106,5 @@ func _process(d: float) -> void:
 	if k == _shift and k == 0: return
 	_shift = k if absf(k - _shift) < 1 else lerpf(_shift, k, minf(1, d * 14))
 	_ui.offset.y = -_shift
+	_ask.offset.y = -_shift
 	if _game: _game._win_layer.offset.y = -_shift

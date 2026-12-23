@@ -175,6 +175,7 @@ func normalize(p: Variant, helmet: String) -> Dictionary:
 			if Pet.row_of(id) >= 0 and x is Dictionary:
 				d.pets[id] = {"level": clampi(_int(x.get("level"), 1), 1, Pet.MAX_LEVEL), "xp": maxi(0, _int(x.get("xp")))}
 				if x.get("hp") != null: d.pets[id].hp = maxi(0, _int(x.hp))
+				if x.get("name") is String: d.pets[id].name = x.name
 	if p.get("portals") is Array:
 		d.portals = p.portals.filter(func(x): return x is String)
 	if p.get("met") is Array:
@@ -253,7 +254,22 @@ func choose_pet(pet: Variant, away := false) -> String:
 func pet_of(id: Variant) -> Dictionary:
 	var p: Dictionary = data.pets.get(id, {"level": 1, "xp": 0})
 	var top := Pet.max_hp(id, p.level)
-	return {"level": p.level, "xp": p.xp, "hp": mini(top, p.get("hp", top))}
+	var out := p.duplicate()
+	out.hp = mini(top, p.get("hp", top))
+	return out
+
+## O nome que o jogador deu, ou o da espécie.
+func pet_name(id: Variant) -> String:
+	var own: String = data.pets.get(id, {}).get("name", "")
+	return own if own else t(Pet.LIST[Pet.row_of(id)][1]) if Pet.row_of(id) >= 0 else ""
+
+## Dá nome ao mascote; vazio volta ao da espécie.
+func rename_pet(id: String, name_: String) -> void:
+	var p := pet_of(id)
+	p.name = name_
+	data.pets[id] = p
+	save()
+	touch()
 
 ## Fração da vida do mascote.
 func pet_life_of(id: Variant) -> float:
@@ -278,13 +294,11 @@ func pet_life(n: float) -> void:
 		pet_changed.emit()
 	touch()
 
-## Usa a Poção Pet no mascote desmaiado.
-func revive_pet() -> Dictionary:
-	var id = character.get("pet")
-	var row := Pet.row_of(id)
-	if row < 0: return {"ok": false, "text": t("Nenhum mascote com você.")}
-	var who := {"name": t(Pet.LIST[row][1])}
-	if not pet_down: return {"ok": false, "text": t("{name} não está desmaiado. Guarde a poção.", who)}
+## Usa a Poção Pet no mascote desmaiado (o da vez, se não disser qual).
+func revive_pet(id: Variant = character.get("pet")) -> Dictionary:
+	if Pet.row_of(id) < 0: return {"ok": false, "text": t("Nenhum mascote com você.")}
+	var who := {"name": pet_name(id)}
+	if pet_of(id).hp > 0: return {"ok": false, "text": t("{name} não está desmaiado. Guarde a poção.", who)}
 	if count_item("pocao_pet") <= 0: return {"ok": false, "text": t("{name} desmaiou. O Mercador Bento vende a Poção Pet.", who)}
 	var p := pet_of(id)
 	p.hp = Pet.max_hp(id, p.level)
@@ -292,7 +306,7 @@ func revive_pet() -> Dictionary:
 	remove_item("pocao_pet", 1)
 	Sfx.play("drink")
 	save()
-	pet_changed.emit()
+	if id == character.get("pet"): pet_changed.emit()
 	touch()
 	return {"ok": true, "text": t("{name} voltou!", who)}
 
