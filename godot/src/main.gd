@@ -5,6 +5,8 @@ var _ui := CanvasLayer.new()
 var _ask := CanvasLayer.new()
 var _screen: Control
 var _game: Game
+var _load: LoadingScreen ## carregamento aberto
+var _load_layer := CanvasLayer.new()
 var _back := Callable()
 var _shift := 0.0
 
@@ -15,7 +17,9 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	_ui.layer = 5
 	_ask.layer = 40
+	_load_layer.layer = 35
 	add_child(_ui)
+	add_child(_load_layer)
 	add_child(_ask)
 	Ui.layer = _ask
 	Api.unauthorized.connect(_expired)
@@ -47,8 +51,8 @@ func _options() -> void:
 		_title())
 	_screen.add_child(o)
 
-func _select(msg := "") -> void:
-	var s := SelectScreen.new(msg)
+func _select(msg := "", bad := false) -> void:
+	var s := SelectScreen.new(msg, bad)
 	var out := func():
 		await Api.logout()
 		Settings.token = ""
@@ -65,15 +69,44 @@ func _create() -> void:
 	s.created.connect(func(n): _select(t("{name} está pronto para a aventura!", {"name": n})))
 	_put(s, _select)
 
-func _play() -> void:
-	if is_instance_valid(_screen): _screen.queue_free()
+func _play(c: Dictionary, helmet: String) -> void:
 	_back = Callable()
+	_load = LoadingScreen.new(c, helmet)
+	_load.theme = Ui.theme()
+	_load_layer.add_child(_load)
+	var began := Time.get_ticks_msec()
+	var r := await State.load_character(str(c.id), helmet)
+	if not r.ok:
+		_unload()
+		# sessão vencida já voltou para o login
+		if Api.token != "": _select(r.error, true)
+		return
+	Settings.last_char = str(c.id)
+	Settings.save()
+	if is_instance_valid(_screen): _screen.queue_free()
+	# a cena aparece por inteiro antes de o jogo montar o mundo
+	var left := 1100 - (Time.get_ticks_msec() - began)
+	if left > 0: await get_tree().create_timer(left / 1000.0).timeout
+	_open()
+
+func _open() -> void:
 	_game = Game.new()
+	_game.arrived.connect(_arrived, CONNECT_ONE_SHOT)
 	add_child(_game)
 	_game.exited.connect(func():
+		_unload()
 		_game.queue_free()
 		_game = null
 		_select() if Api.token != "" else _title())
+
+func _arrived() -> void:
+	if not is_instance_valid(_load): return
+	await _load.finish()
+	_load = null
+
+func _unload() -> void:
+	if is_instance_valid(_load): _load.queue_free()
+	_load = null
 
 func _expired() -> void:
 	Settings.token = ""
@@ -90,6 +123,7 @@ func _notification(w: int) -> void:
 func _go_back() -> void:
 	if _ask.get_child_count():
 		_ask.get_child(_ask.get_child_count() - 1)._end(false)
+	elif _load: return
 	elif _game: _game.back()
 	elif _back.is_valid(): _back.call()
 

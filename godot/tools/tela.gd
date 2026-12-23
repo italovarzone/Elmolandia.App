@@ -82,7 +82,7 @@ func start(cls := "guerreiro", lv := 30, zone := "fase_1_1", col := 8.0) -> void
 	State.set_quick(0, "pocao_vida")
 	State.full_restore()
 	Settings.auto_seen = true
-	m._play()
+	m._open()
 	Net.online = true # finge a conexão: sem ela o jogo para
 	await wait(40)
 func paineis() -> void:

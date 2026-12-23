@@ -2,6 +2,7 @@ class_name Game extends Node
 ## A partida: o mundo da zona atual, a interface por cima, as janelas e a passagem entre zonas.
 
 signal exited
+signal arrived ## o mundo está montado e desenhado
 
 var world: World
 var pace := Pace.new()
@@ -116,6 +117,7 @@ func _enter(id: String, o: Dictionary) -> void:
 	await get_tree().process_frame
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 0.0, 0.3)
+	arrived.emit()
 	hud.banner(Db.zone_name(world.zone.id))
 	_going = false
 	if is_instance_valid(_lost):

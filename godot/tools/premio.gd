@@ -17,7 +17,7 @@ func run(_first: bool) -> void:
 	await tap("Criar herói")
 	await until("personagem", func(): return m._screen is SelectScreen and m._screen._list and m._screen._list.size() == 1)
 	await tap("Jogar")
-	await until("mundo", func(): return m._game and is_instance_valid(m._game.world) and Net.online)
+	await until("mundo", func(): return m._load == null and m._game and is_instance_valid(m._game.world) and Net.online)
 	var g: Game = m._game
 	Settings.auto_seen = true
 	if OS.get_cmdline_user_args().size() > 5:

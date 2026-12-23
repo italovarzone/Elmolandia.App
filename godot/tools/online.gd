@@ -50,7 +50,7 @@ func run(first: bool) -> void:
 	await tap("Criar herói")
 	await until("personagem", func(): return m._screen is SelectScreen and m._screen._list and m._screen._list.size() == 1)
 	await tap("Jogar")
-	await until("mundo", func(): return m._game and is_instance_valid(m._game.world) and Net.online)
+	await until("mundo", func(): return m._load == null and m._game and is_instance_valid(m._game.world) and Net.online)
 	var g: Game = m._game
 	Net.chatted.connect(func(_i, n, s): chats.append(n + ":" + s))
 	State.data.met = ["bento", "aurelia", "joaquim", "iara", "zefa"]
@@ -143,4 +143,4 @@ func run(first: bool) -> void:
 	await tap("Sair e voltar ao login")
 	await until("saiu", func(): return m._game == null and m._screen is SelectScreen and m._screen._list)
 	await tap("Jogar")
-	await until("save voltou do servidor", func(): return m._game and is_instance_valid(m._game.world) and State.data.gold == gold and State.data.zone == "fase_1_1")
+	await until("save voltou do servidor", func(): return m._load == null and m._game and is_instance_valid(m._game.world) and State.data.gold == gold and State.data.zone == "fase_1_1")
