@@ -50,7 +50,7 @@ func build() -> Control:
 	if vendor == "acougue":
 		for id in Db.items: if Db.items[id].get("food"): rows.append(_item(id))
 	elif tab == "pocoes":
-		for id in ["pocao_vida", "pocao_mana", "pocao_grande"]: rows.append(_item(id))
+		for id in ["pocao_vida", "pocao_mana", "pocao_grande", "pocao_pet"]: rows.append(_item(id))
 	elif tab == "vender":
 		rows.append(_sell(false))
 		rows.append(_sell(true))

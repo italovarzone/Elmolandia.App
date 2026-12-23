@@ -39,7 +39,25 @@ static func at_level(a: float, b: float, level: int) -> float:
 
 ## Dano da mordida, em relação ao ataque do herói.
 static func bite(level: int) -> float:
-	return at_level(0.15, 0.6, level)
+	return at_level(0.2, 0.65, level)
+
+# ---- equilíbrio com os monstros (os mesmos números de src/pets.ts na web)
+## Vida, em relação à do nível: casca dura aguenta mais, quem voa aguenta menos.
+const HP := {"gosmito": 1.15, "cogumirim": 1.1, "besourico": 1.25, "uivinho": 1.0, "morceguim": 0.85, "oitopatas": 1.0, "ossudo": 1.05, "assombrinho": 0.85, "mordebau": 1.15, "pedrusco": 1.35}
+const COUNTER := 0.25 ## chance de o monstro revidar a mordida
+const BIG_CHANCE := 0.1 ## de vez em quando o golpe pega em cheio
+const BIG_MULT := 2.5
+const SAFE_MS := 1500.0 ## tempo sem levar outro golpe
+const TIRED := 0.2 ## abaixo disto ele recua, e só volta à briga com BACK
+const BACK := 0.5
+
+## Até que nível de monstro ele luta com a força toda: cada nível dele vale por dois.
+static func match_level(level: int) -> int: return level * 2
+## Contra monstro forte demais, a mordida perde 3% por nível de diferença (sobra ao menos 30%).
+static func power(level: int, monster: int) -> float: return maxf(0.3, 1 - 0.03 * maxi(0, monster - match_level(level)))
+static func max_hp(pet: Variant, level: int) -> int: return roundi((60 + 20 * level + 0.5 * level * level) * HP.get(pet, 1.0))
+## Parte do dano do monstro que ele leva: aprende a se defender.
+static func taken(level: int) -> float: return at_level(0.6, 0.3, level)
 
 static func _short(n: float) -> String:
 	var s := str(roundi(n)) if n >= 10 else str(snappedf(n, 0.1)).trim_suffix(".0")
@@ -112,6 +130,28 @@ func tick(now: float, delta: float, hero: Vector2, facing: int, floor_at: Callab
 		queue_redraw()
 
 var _hop := 0.0
+var life := 1.0: ## fração da vida: a barrinha só aparece com ele machucado
+	set(v):
+		if is_equal_approx(v, life): return
+		life = v
+		queue_redraw()
+
+## Levou um golpe: pisca.
+func hurt() -> void:
+	modulate = Color(1, 0.45, 0.45)
+	create_tween().tween_property(self, "modulate", Color.WHITE, 0.2)
+
+## Desmaiou: tomba, some e se apaga sozinho.
+func faint() -> void:
+	life = 1
+	z_index -= 1
+	modulate = Color(0.6, 0.6, 0.68)
+	var t := create_tween()
+	t.tween_property(self, "rotation_degrees", -90.0 * _face, 0.26)
+	t.tween_interval(0.8)
+	t.tween_property(self, "modulate:a", 0.0, 0.9)
+	t.parallel().tween_property(self, "position:y", position.y - 48, 0.9)
+	t.tween_callback(queue_free)
 
 ## Apanhou algo: dá um pulinho.
 func cheer(now: float) -> void:
@@ -119,6 +159,13 @@ func cheer(now: float) -> void:
 
 func _draw() -> void:
 	draw_texture_rect_region(sheet, Rect2(-20, -40 - _hop, 40, 40), cell(_row, _frame))
+	if life >= 1: return
+	draw_rect(Rect2(-16, -49, 32, 5), Color("#1b1b2ad9"))
+	var w := 30 * maxf(0, life)
+	draw_rect(Rect2(-15 if _face > 0 else 15 - w, -48, w, 3), life_color(life))
+
+static func life_color(k: float) -> Color:
+	return Color("#7fdc68") if k > 0.5 else Color("#ffcf5a") if k > TIRED else Color("#e0414f")
 
 ## Mascote guardado: a essência dele, na cor dele, gira em volta do herói e cresce com o nível.
 class Orb extends Node2D:
@@ -199,18 +246,26 @@ class Face extends Control:
 	func _draw() -> void:
 		draw_texture_rect_region(Pet.sheet, Rect2(Vector2.ZERO, size), Pet.cell(row, maxi(0, _f)))
 
-## Nível com a barra do que falta para o próximo.
+## Vida e nível, com a barra do que falta para o próximo.
 class Bar extends Control:
 	var level := 1
 	var xp := 0
+	var life := 1.0
 
-	func _init(l: int, x: int) -> void:
+	func _init(l: int, x: int, k: float) -> void:
 		level = l
 		xp = x
-		custom_minimum_size = Vector2(110, 18)
+		life = k
+		custom_minimum_size = Vector2(110, 28)
 		mouse_filter = MOUSE_FILTER_IGNORE
 
-	func _draw() -> void: Pet.draw_level(self, Rect2(Vector2.ZERO, size), level, xp)
+	func _draw() -> void:
+		Pet.draw_life(self, Rect2(0, 0, size.x, 8), life)
+		Pet.draw_level(self, Rect2(0, 10, size.x, 18), level, xp)
+
+static func draw_life(c: CanvasItem, r: Rect2, k: float) -> void:
+	Sheet.pill(c, r, Color(0.05, 0.03, 0.03, 0.95))
+	if k > 0.01: Sheet.pill(c, Rect2(r.position + Vector2.ONE, Vector2(maxf(r.size.y - 2, (r.size.x - 2) * k), r.size.y - 2)), Color("#e0414f") if k > 0.5 else life_color(k))
 
 static func draw_level(c: CanvasItem, r: Rect2, level: int, xp: int) -> void:
 	var top := level >= MAX_LEVEL

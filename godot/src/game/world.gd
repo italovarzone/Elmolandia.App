@@ -63,6 +63,11 @@ var _pet_bites := 0
 var _pet_kills := 0
 var _pet_heal_at := 0.0
 var _pet_save_at := 0.0
+var _pet_safe := 0.0 ## até quando ele não leva outro golpe
+var _pet_hurt_at := 0.0
+var _pet_rest_at := 0.0
+var _pet_tired := false ## quase desmaiando: fica perto do herói até se recuperar
+var _pet_warned := false
 var _pet_y := 0.0 ## último chão pisado: o mascote não pula junto
 var _pets := {} ## mascotes dos outros jogadores
 var input := {"left": false, "right": false, "up": false, "down": false, "jump": false, "attack": false}
@@ -1379,7 +1384,7 @@ func _quick(i: int) -> void:
 		State.say(r.text, "#cccccc")
 		return
 	next_item = now + 800
-	var c := Color("#7db8ff") if id == "pocao_mana" else Color("#7dff8a")
+	var c := Color("#7db8ff") if id == "pocao_mana" else Color("#ff9fd0") if id == "pocao_pet" else Color("#7dff8a")
 	fx.say(player.position + Vector2(0, -50), r.text, c, 15)
 	fx.burst(player.position + Vector2(0, -24), c, 10, 26)
 	fx.light(player.position + Vector2(0, -24), c, 120, 350)
@@ -1419,7 +1424,10 @@ func _show_pet() -> void:
 	pet = null
 	pet_orb = null
 	_pet_y = player.py
+	_pet_tired = false
+	_pet_safe = now + 2500 # acabou de chegar ou de voltar: tempo de se ajeitar
 	var id = State.character.get("pet")
+	if State.pet_down: return
 	if State.character.get("petAway"):
 		pet_orb = Pet.Orb.make(id, State.pet_of(id).level, 96)
 		if pet_orb: add_child(pet_orb)
@@ -1433,12 +1441,12 @@ func _show_other_pet(id: int, view: Dictionary) -> void:
 	var lv := int(view.get("pl", 1))
 	if _pets.has(id):
 		var old: Node2D = _pets[id]
-		if old.id == view.get("pet") and (old is Pet.Orb) == away:
+		if old.id == view.get("pet") and view.get("pd") != true and (old is Pet.Orb) == away:
 			if away: old.level = lv
 			return
 		old.queue_free()
 		_pets.erase(id)
-	if view.get("pet") == null or not remotes.has(id): return
+	if view.get("pet") == null or view.get("pd") == true or not remotes.has(id): return
 	var r: Remote = remotes[id]
 	var p: Node2D = Pet.Orb.make(view.pet, lv, 86) if away else Pet.make(view.pet, r.position, r.facing, 85)
 	if p:
@@ -1473,7 +1481,12 @@ func _pet_hit(e: Enemy, damage: float, slow_ms := 0.0) -> void:
 
 ## Mordida, com o que cada espécie acrescenta.
 func _pet_attack(e: Enemy) -> void:
-	var base := State.attack * State.damage_mult * Pet.bite(State.pet_of(State.character.pet).level) * randf_range(0.85, 1.15)
+	var lv: int = State.pet_of(State.character.pet).level
+	var power := Pet.power(lv, int(e.def.level))
+	if power < 1 and not _pet_warned:
+		_pet_warned = true
+		State.say(t("{name} ainda é pequeno para estes monstros: luta bem até o Nv {n}.", {"name": _pet_name(), "n": Pet.match_level(lv)}), "#ffcf5a")
+	var base := State.attack * State.damage_mult * Pet.bite(lv) * power * randf_range(0.85, 1.15)
 	_pet_bite_at = now + Pet.BITE_MS
 	_pet_bitten[e] = now
 	pet.cheer(now)
@@ -1484,6 +1497,13 @@ func _pet_attack(e: Enemy) -> void:
 	var poison := State.pet_stat("poison")
 	if poison > 0:
 		for i in 3: later((i + 1) * 1000, func(): if is_instance_valid(e) and e.alive: _pet_hit(e, base * poison / 300))
+	_pet_quake(e, base)
+	# o monstro revida; o chefe já machuca só de encostar
+	if e.alive and not e.def.boss and now >= _pet_safe and randf() < Pet.COUNTER:
+		e.lunge(pet.position.x)
+		_pet_hurt(e)
+
+func _pet_quake(e: Enemy, base: float) -> void:
 	var quake := State.pet_stat("quake")
 	if quake <= 0: return
 	_pet_bites += 1
@@ -1493,6 +1513,42 @@ func _pet_attack(e: Enemy) -> void:
 	var at := e.position
 	for x in enemies.duplicate():
 		if x.alive and absf(x.position.x - at.x) < 130 and absf(x.position.y - at.y) < 70: _pet_hit(x, base * quake / 100)
+
+func _pet_hurt(e: Enemy) -> void:
+	var p := pet
+	if not p: return
+	var big := randf() < Pet.BIG_CHANCE
+	var n := maxi(1, roundi(e.def.damage * Pet.taken(State.pet_of(p.id).level) * randf_range(0.8, 1.2) * (Pet.BIG_MULT if big else 1.0)))
+	_pet_safe = now + Pet.SAFE_MS
+	_pet_hurt_at = now
+	fx.say(p.position + Vector2(0, -48), "-%d" % n, Color("#ff6b6b") if big else Color("#ff9f8a"), 17 if big else 13)
+	Sfx.play("hurt", {"pitch": 1.6, "x": p.position.x})
+	p.hurt()
+	if n >= State.pet_of(p.id).hp: pet = null # o _show_pet não apaga: ele tomba e some sozinho
+	State.pet_life(-n)
+	if pet: return
+	p.faint()
+	fx.burst(p.position + Vector2(0, -20), _pet_color(), 18, 50)
+	State.say(t("{name} desmaiou! Use uma Poção Pet, do Mercador Bento, para ele voltar.", {"name": _pet_name()}), "#ff9f8a")
+
+## O bote de um monstro também pega o mascote que estiver no caminho.
+func _pet_danger() -> void:
+	if not pet or now < _pet_safe or State.hp <= 0 or _in_safe(): return
+	var box := Rect2(pet.position + Vector2(-12, -28), Vector2(24, 28))
+	for e in enemies:
+		if e.alive and e.can_hit() and e.b.rect().grow_individual(16, 10, 16, 10).intersects(box):
+			_pet_hurt(e)
+			return
+
+## Longe da briga ele se recupera: devagar no campo, mais rápido guardado e na vila.
+func _pet_rest() -> void:
+	var id = State.character.get("pet")
+	if Pet.row_of(id) < 0 or now < _pet_rest_at or State.pet_down: return
+	_pet_rest_at = now + 1000
+	var k := State.pet_life_of(id)
+	if k < 1 and now - _pet_hurt_at > 4000:
+		State.pet_life(maxf(1, Pet.max_hp(id, State.pet_of(id).level) * (0.1 if _in_safe() else 0.06 if State.character.get("petAway") else 0.04)))
+	if k >= Pet.BACK: _pet_tired = false
 
 ## O que o mascote faz quando você derruba um monstro.
 func _pet_kill(e: Enemy) -> void:
@@ -1521,7 +1577,11 @@ func _pet_tick(delta: float) -> void:
 		if not r.frame in ["jump", "fall"]: o.set_meta("chao", r.position.y)
 		o.tick(now, delta, Vector2(r.position.x, o.get_meta("chao")), r.facing, _pet_floor)
 	if pet_orb: pet_orb.tick(now, player.position)
+	_pet_rest()
+	_pet_danger()
 	if not pet: return
+	pet.life = State.pet_life_of(pet.id)
+	if pet.life < Pet.TIRED: _pet_tired = true
 	if player.b.down: _pet_y = player.py
 	var heal := State.pet_stat("heal")
 	if heal > 0 and now >= _pet_heal_at and State.hp > 0 and State.hp < State.max_hp:
@@ -1548,7 +1608,7 @@ func _pet_tick(delta: float) -> void:
 			_pet_prey.erase(e)
 			continue
 		var d: float = e.position.distance_to(pet.position)
-		if absf(e.px - player.px) < PET_REACH.x and absf(e.position.y - player.py) < PET_REACH.y and d < near:
+		if absf(e.px - player.px) < PET_REACH.x and absf(e.position.y - player.py) < PET_REACH.y and d < near and not _pet_tired:
 			near = d
 			prey = e
 	var hero := Vector2(player.px, _pet_y)

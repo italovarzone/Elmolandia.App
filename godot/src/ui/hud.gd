@@ -103,19 +103,23 @@ class PetChip extends Control:
 	var _last := []
 	var _busy := false
 	func _init() -> void:
-		size = Vector2(176, 44)
+		size = Vector2(176, 52)
 		mouse_filter = MOUSE_FILTER_STOP
 	func _process(_d: float) -> void:
 		var id = State.character.get("pet")
 		visible = Pet.row_of(id) >= 0
 		var p := State.pet_of(id)
-		var k := [id, State.character.get("petAway"), p.level, p.xp]
+		var k := [id, State.character.get("petAway"), p.level, p.xp, p.hp]
 		if k != _last:
 			_last = k
 			queue_redraw()
 	func _gui_input(e: InputEvent) -> void:
 		if not e is InputEventMouseButton or not e.pressed or _busy: return
 		Settings.buzz(12)
+		if State.pet_down:
+			var r := State.revive_pet()
+			State.say(r.text, "#ff9fd0" if r.ok else "#ff9f8a")
+			return
 		_busy = true
 		var err := await State.choose_pet(State.character.pet, not State.character.get("petAway"))
 		_busy = false
@@ -124,16 +128,18 @@ class PetChip extends Control:
 		var id = State.character.get("pet")
 		var row := Pet.row_of(id)
 		if row < 0: return
-		var away: bool = State.character.get("petAway") == true
+		var down := State.pet_down
+		var away: bool = State.character.get("petAway") == true or down
 		draw_style_box(HeroCard.FRAME, Rect2(Vector2.ZERO, size))
-		draw_texture_rect_region(Pet.sheet, Rect2(3, 2, 40, 40), Pet.cell(row, 0), Color(1, 1, 1, 0.45 if away else 1.0))
+		draw_texture_rect_region(Pet.sheet, Rect2(3, 6, 40, 40), Pet.cell(row, 2 if down else 0), Color(1, 1, 1, 0.45 if away else 1.0))
 		var f := Ui.bold()
 		var at := Vector2(47, 18)
-		var text := Db.t("Guardado") if away else Db.t("Com você")
+		var text := Db.t("Desmaiado") if down else Db.t("Guardado") if away else Db.t("Com você")
 		draw_string_outline(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, 122, 14, 4, Color(0, 0, 0, 0.75))
-		draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, 122, 14, Color("#c8c8d0") if away else Color("#a6f08a"))
+		draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, 122, 14, Color("#ff9f8a") if down else Color("#c8c8d0") if away else Color("#a6f08a"))
 		var p := State.pet_of(id)
-		Pet.draw_level(self, Rect2(47, 22, 120, 18), p.level, p.xp)
+		Pet.draw_life(self, Rect2(47, 23, 120, 8), State.pet_life_of(id))
+		Pet.draw_level(self, Rect2(47, 31, 120, 18), p.level, p.xp)
 
 ## A missão da vez, com progresso e a direção. Pronta, um toque aqui recebe a recompensa.
 class QuestCard extends Control:

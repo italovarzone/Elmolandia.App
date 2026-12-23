@@ -244,6 +244,7 @@ func luta(g: Game) -> void:
 	h = State.hp
 	await wait(4)
 	check_("esporos", State.hp - h >= State.max_hp * 0.029)
+	await vida(g, w, e)
 	w._shared = shared
 	Settings.auto_attack = true
 	# volta ao que o servidor conhece
@@ -260,3 +261,70 @@ func luta(g: Game) -> void:
 	await wait(10)
 	await shot("cartoes2")
 	g.close()
+
+## Vida, desmaio e Poção Pet.
+func vida(g: Game, w: World, e: Enemy) -> void:
+	var def: Dictionary = e.def
+	leva("uivinho", 1)
+	check_("vida no nivel 1", State.pet_of("uivinho").hp == 81)
+	leva("pedrusco", 50)
+	check_("vida da pedra no 50", State.pet_of("pedrusco").hp == 3119)
+	e.def = def.duplicate()
+	e.def.damage = 1
+	leva("uivinho", 10)
+	e.def.level = 20
+	var igual := await bate(w, e, 3700)
+	e.def.level = 60
+	var acima := await bate(w, e, 3700)
+	check_("forte demais: mordida fraca %d %d" % [igual, acima], acima < igual * 0.6)
+	e.def.damage = 20
+	leva("uivinho", 10)
+	for i in 12:
+		if State.pet_of("uivinho").hp < 310: break
+		await bate(w, e, 1300)
+	check_("o monstro revida", State.pet_of("uivinho").hp < 310)
+	await shot("ferido")
+	State.data.pets.uivinho = {"level": 10, "xp": 0, "hp": 40}
+	w._pet_hurt_at = w.now
+	await wait(3)
+	check_("quase sem vida recua", await bate(w, e, 1500) == 0)
+	w._pet_hurt_at = -1e9
+	w._pet_safe = INF # nenhum outro monstro atrapalha
+	State.data.pets.uivinho.hp = 40
+	await get_tree().create_timer(2.2).timeout
+	check_("recupera sozinho %d" % State.pet_of("uivinho").hp, State.pet_of("uivinho").hp >= 60)
+	w._pet_safe = 0
+	leva("pedrusco", 50)
+	State.full_restore()
+	e.def.damage = 1e6
+	w._pet_hurt(e)
+	e.def = def
+	check_("desmaiou", State.pet_down and w.pet == null and State.pet_stat("hp") == 0 and State.hp <= State.max_hp)
+	await get_tree().create_timer(0.35).timeout
+	await shot("desmaio")
+	State.gain_xp(10)
+	check_("desmaiado nao aprende", State.pet_of("pedrusco").xp == 0)
+	Net.joined.emit({"id": 9998, "name": "Bia", "look": {}, "h": "mago", "x": w.player.px + 90, "y": w.player.py, "f": -1, "fr": "idle", "arm": -40, "g": "00000", "pet": "pedrusco", "pl": 3})
+	Net.pet_changed.emit(9998, {"pet": "pedrusco", "pl": 3, "pd": true})
+	check_("desmaiado do outro some", not w._pets.has(9998))
+	Net.pet_changed.emit(9998, {"pet": "pedrusco", "pl": 3, "pd": false})
+	check_("e volta", w._pets.has(9998))
+	Net.left.emit(9998)
+	await touch(g.hud._pet.get_global_rect().get_center())
+	check_("sem pocao nao volta", State.pet_down)
+	State.data.gold = 1500
+	g._show(ShopPanel.new("bento", 21), "shopOpen")
+	await wait(10)
+	g._modal.tab = "pocoes"
+	g._modal.refresh()
+	await wait(10)
+	await shot("bento")
+	check_("1000 em qualquer fase", Db.shop_price("pocao_pet", 1) == 1000 and Db.shop_price("pocao_pet", 21) == 1000)
+	await want(Db.t("{name} (tem {n})", {"name": "Poção Pet", "n": 0}))
+	check_("comprou por 1000", State.data.gold == 500 and State.count_item("pocao_pet") == 1)
+	g.close()
+	await wait(10)
+	await touch(g.hud._pet.get_global_rect().get_center())
+	check_("reanimou cheio", not State.pet_down and w.pet != null and State.pet_of("pedrusco").hp == 3119 and State.count_item("pocao_pet") == 0)
+	State.add_item("pocao_pet", 1)
+	check_("nao gasta a toa", not State.use_item("pocao_pet").ok and State.count_item("pocao_pet") == 1)

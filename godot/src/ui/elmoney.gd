@@ -96,12 +96,14 @@ func _pet(row: int) -> Control:
 	var owned: bool = "pet_" + p[0] in _i.owned
 	var me := State.pet_of(p[0])
 	var who := Ui.col([Pet.Face.new(row, 80, out and not away), Ui.label(t(p[1]), 17, Ui.GOLD if out else Ui.TEXT, false, true)], 3)
-	if owned: who.add_child(Pet.Bar.new(me.level, me.xp))
+	if owned: who.add_child(Pet.Bar.new(me.level, me.xp, State.pet_life_of(p[0])))
 	who.custom_minimum_size.x = 116
 	who.size_flags_horizontal = SIZE_FILL
 	for l in who.get_children():
 		if l is Label: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var info := Ui.col([Ui.hint(t(p[2]), 13)], 3)
+	var top_hp := Pet.max_hp(p[0], me.level)
+	info.add_child(Ui.label("%s %s/%s · %s" % [t("Vida"), Db.num(me.hp), Db.num(top_hp), t("luta bem até monstros Nv {n}", {"n": Pet.match_level(me.level)})] if owned else "%s %s" % [t("Vida"), t("{a} a {b}", {"a": Pet.max_hp(p[0], 1), "b": Db.num(Pet.max_hp(p[0], Pet.MAX_LEVEL))})], 14, Color("#ff9f8a") if owned and me.hp <= 0 else Ui.TEXT, true))
 	for x in Pet.PASSIVES[p[0]]:
 		info.add_child(Ui.label(t(x[1]), 15, Ui.GOLD, false, true))
 		info.add_child(Ui.label(Pet.passive_text(x, me.level if owned else 0), 14, Ui.TEXT, true))
@@ -110,6 +112,10 @@ func _pet(row: int) -> Control:
 	var end: Control
 	if owned:
 		var k := [Ui.btn(t("Acompanhar"), "ouro" if out and not away else "madeira", func(): if not out or away: _choose(p[0]), 15), Ui.btn(t("Guardar"), "ouro" if away else "madeira", func(): if not away: _choose(p[0], true), 15)]
+		if out and me.hp <= 0: k = [Ui.btn(t("Reanimar"), "verde", func():
+			var r := State.revive_pet()
+			say(r.text, not r.ok)
+			refresh(), 15)]
 		if out: k.append(Ui.btn(t("Deixar em casa"), "madeira", func(): _choose(null), 15))
 		for b in k: b.size_flags_horizontal = SIZE_EXPAND_FILL
 		end = Ui.row(k, 6)
@@ -132,6 +138,7 @@ func build() -> Control:
 	if pets.size():
 		k.append(Ui.title(t("Mascotes")))
 		k.append(Ui.hint(t("Acompanhando, o mascote morde quem você ataca, busca o que cai no chão, usa as passivas e aprende toda a experiência que você ganha. Guardado, vira uma essência em volta do herói e aprende só 20%. O nível vai até 50, separado em cada personagem, e nada disso tira experiência de você.")))
+		k.append(Ui.hint(t("Os monstros revidam. Quase sem vida, ele recua e se recupera; se desmaiar, só volta com a Poção Pet, do Mercador Bento.")))
 		var g := Ui.grid(2, pets, 10)
 		g.size_flags_horizontal = SIZE_EXPAND_FILL
 		k.append(g)

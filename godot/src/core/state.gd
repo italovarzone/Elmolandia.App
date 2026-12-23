@@ -174,6 +174,7 @@ func normalize(p: Variant, helmet: String) -> Dictionary:
 			var x = p.pets[id]
 			if Pet.row_of(id) >= 0 and x is Dictionary:
 				d.pets[id] = {"level": clampi(_int(x.get("level"), 1), 1, Pet.MAX_LEVEL), "xp": maxi(0, _int(x.get("xp")))}
+				if x.get("hp") != null: d.pets[id].hp = maxi(0, _int(x.hp))
 	if p.get("portals") is Array:
 		d.portals = p.portals.filter(func(x): return x is String)
 	if p.get("met") is Array:
@@ -250,14 +251,57 @@ func choose_pet(pet: Variant, away := false) -> String:
 	return ""
 
 func pet_of(id: Variant) -> Dictionary:
-	return data.pets.get(id, {"level": 1, "xp": 0})
+	var p: Dictionary = data.pets.get(id, {"level": 1, "xp": 0})
+	var top := Pet.max_hp(id, p.level)
+	return {"level": p.level, "xp": p.xp, "hp": mini(top, p.get("hp", top))}
+
+## Fração da vida do mascote.
+func pet_life_of(id: Variant) -> float:
+	var p := pet_of(id)
+	return float(p.hp) / Pet.max_hp(id, p.level)
+
+## O mascote da vez está desmaiado: não aparece, não ajuda e não aprende até a Poção Pet.
+var pet_down: bool:
+	get: return character.get("pet") != null and pet_of(character.pet).hp <= 0
+
+## Muda a vida do mascote da vez (negativo = dano). Quem desmaiou só volta com revive_pet.
+func pet_life(n: float) -> void:
+	var id = character.get("pet")
+	if id == null or pet_down: return
+	var p := pet_of(id)
+	p.hp = clampi(p.hp + roundi(n), 0, Pet.max_hp(id, p.level))
+	data.pets[id] = p
+	if p.hp > 0: _vitals_changed()
+	else:
+		hp = minf(hp, max_hp)
+		save()
+		pet_changed.emit()
+	touch()
+
+## Usa a Poção Pet no mascote desmaiado.
+func revive_pet() -> Dictionary:
+	var id = character.get("pet")
+	var row := Pet.row_of(id)
+	if row < 0: return {"ok": false, "text": t("Nenhum mascote com você.")}
+	var who := {"name": t(Pet.LIST[row][1])}
+	if not pet_down: return {"ok": false, "text": t("{name} não está desmaiado. Guarde a poção.", who)}
+	if count_item("pocao_pet") <= 0: return {"ok": false, "text": t("{name} desmaiou. O Mercador Bento vende a Poção Pet.", who)}
+	var p := pet_of(id)
+	p.hp = Pet.max_hp(id, p.level)
+	data.pets[id] = p
+	remove_item("pocao_pet", 1)
+	Sfx.play("drink")
+	save()
+	pet_changed.emit()
+	touch()
+	return {"ok": true, "text": t("{name} voltou!", who)}
 
 var _peek := false ## calculando os números de outro jogador: o meu mascote não entra
 
 ## Força de uma passiva do mascote que está acompanhando (0 se ele não tem essa, ou está guardado).
 func pet_stat(key: String) -> float:
 	var id = character.get("pet")
-	if id == null or _peek or character.get("petAway"): return 0.0
+	if id == null or _peek or character.get("petAway") or pet_down: return 0.0
 	for p in Pet.PASSIVES.get(id, []):
 		if p[0] == key: return Pet.at_level(p[3], p[4], pet_of(id).level)
 	return 0.0
@@ -266,8 +310,8 @@ var _pet_crumbs := 0.0 ## fração de experiência que ainda não fechou 1 ponto
 
 func _pet_xp(n: int) -> void:
 	var id = character.get("pet")
-	if Pet.row_of(id) < 0: return
-	var p := pet_of(id).duplicate()
+	if Pet.row_of(id) < 0 or pet_down: return
+	var p := pet_of(id)
 	if p.level >= Pet.MAX_LEVEL: return
 	_pet_crumbs += n * (Pet.AWAY_XP if character.get("petAway") else 1.0)
 	var whole := floori(_pet_crumbs + 0.000001)
@@ -278,6 +322,7 @@ func _pet_xp(n: int) -> void:
 		p.xp -= Db.xp_to_next(p.level)
 		p.level += 1
 	if p.level >= Pet.MAX_LEVEL: p.xp = 0
+	if p.level > before: p.hp = Pet.max_hp(id, p.level)
 	data.pets[id] = p
 	if p.level > before: pet_level.emit(p.level)
 
@@ -873,6 +918,7 @@ func use_item(id: String) -> Dictionary:
 	var d: Dictionary = Db.items[id]
 	if d.kind != "consumivel": return {"ok": false, "text": t("{name} não pode ser usado.", {"name": d.name})}
 	if count_item(id) <= 0: return {"ok": false, "text": t("Sem {name}.", {"name": d.name})}
+	if id == "pocao_pet": return revive_pet()
 	var h := float(d.get("heal", 0)) + roundf(float(d.get("healPct", 0)) * max_hp)
 	var m := float(d.get("mana", 0)) + roundf(float(d.get("manaPct", 0)) * max_mp)
 	if not (h > 0 and hp < max_hp) and not (m > 0 and mp < max_mp):
