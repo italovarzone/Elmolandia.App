@@ -1418,41 +1418,87 @@ func _pet_floor(x: float, y: float) -> float:
 	var g := phys.ground_below(x, y + 14, y)
 	return g if g - y < 150 else y
 
-func _show_pet() -> void:
-	if pet: pet.queue_free()
-	if pet_orb: pet_orb.queue_free()
+## O instante em que um vira o outro: clarão, anel e faíscas.
+func _pet_pop(at: Vector2, c: Color) -> void:
+	fx.flash(at, Color.WHITE, 1.6)
+	fx.ring(at, c, 0.15, 0.8, 420)
+	fx.burst(at, c, 14, 44)
+
+## Anima a troca do que está na tela pelo que vem no lugar: mascote vira essência, essência vira mascote, um aparece ou some.
+func _swap_pet(old: Node2D, next: Node2D) -> void:
+	var same: bool = old != null and next != null and old.id == next.id
+	if old is Pet.Orb and next is Pet and same:
+		old.leave(next.center)
+	elif old is Pet:
+		var c: Color = Pet.COLORS[old.id]
+		var at: Vector2 = old.center()
+		var orb: WeakRef = weakref(next) if next is Pet.Orb and same else null # pode ser trocada de novo no meio
+		if orb: next.arrive(at, true)
+		if old.grow >= 0.3: fx.gather(func(): return at, c, Pet.CONDENSE)
+		old.condense(func():
+			_pet_pop(at, c)
+			if orb and orb.get_ref(): orb.get_ref().go())
+	elif old:
+		_pet_pop(old.core_at(), Pet.COLORS[old.id])
+		old.queue_free()
+	if next is Pet:
+		next.emerge(Pet.LEAVE)
+		next.born.connect(func(): _pet_pop(next.center(), Pet.COLORS[next.id]))
+		if not same: fx.gather(next.center, Pet.COLORS[next.id], Pet.LEAVE)
+	elif next and not same: next.arrive(null)
+
+func _show_pet(first := false) -> void:
+	var old: Node2D = pet if pet else pet_orb
 	pet = null
 	pet_orb = null
 	_pet_y = player.py
 	_pet_tired = false
 	_pet_safe = now + 2500 # acabou de chegar ou de voltar: tempo de se ajeitar
 	var id = State.character.get("pet")
-	if State.pet_down: return
+	if State.pet_down:
+		if old: old.queue_free() # quem desmaia tomba no _pet_hurt
+		return
 	if State.character.get("petAway"):
-		pet_orb = Pet.Orb.make(id, State.pet_of(id).level, 96)
+		pet_orb = Pet.Orb.make(id, State.pet_of(id).level, player)
 		if pet_orb: add_child(pet_orb)
 	else:
 		pet = Pet.make(id, player.position, player.facing, 95)
 		if pet: add_child(pet)
+	if first: # ao entrar na área ele já está ali
+		if old: old.queue_free()
+		return
+	_swap_pet(old, pet if pet else pet_orb)
+	_pet_bite_at = now + 900
+	if old or pet or pet_orb: Sfx.play("learn", {"pitch": 1.3 if pet else 0.85})
 
 ## `view`: qual é, o nível (pl) e se está guardado (pg).
 func _show_other_pet(id: int, view: Dictionary) -> void:
 	var away: bool = view.get("pg") == true
 	var lv := int(view.get("pl", 1))
+	var before: Node2D = null
+	var known: bool = remotes.has(id) and remotes[id].has_meta("mascote") # quem acaba de chegar já vem com ele
+	if remotes.has(id): remotes[id].set_meta("mascote", true)
 	if _pets.has(id):
 		var old: Node2D = _pets[id]
 		if old.id == view.get("pet") and view.get("pd") != true and (old is Pet.Orb) == away:
 			if away: old.level = lv
 			return
-		old.queue_free()
+		before = old
 		_pets.erase(id)
-	if view.get("pet") == null or view.get("pd") == true or not remotes.has(id): return
+	if view.get("pet") == null or view.get("pd") == true or not remotes.has(id):
+		if before:
+			if remotes.has(id) and view.get("pd") != true: _swap_pet(before, null)
+			else: before.queue_free()
+		return
 	var r: Remote = remotes[id]
-	var p: Node2D = Pet.Orb.make(view.pet, lv, 86) if away else Pet.make(view.pet, r.position, r.facing, 85)
+	var p: Node2D = Pet.Orb.make(view.pet, lv, r) if away else Pet.make(view.pet, r.position, r.facing, 85)
 	if p:
 		p.set_meta("chao", r.position.y)
 		add_child(p)
 		_pets[id] = p
+		if known: _swap_pet(before, p)
+		elif before: before.queue_free()
+	elif before: before.queue_free()
 
 func _pet_color() -> Color:
 	return Pet.COLORS.get(State.character.get("pet"), Color.WHITE)
@@ -1571,12 +1617,9 @@ func _pet_tick(delta: float) -> void:
 	for id in _pets:
 		var r: Remote = remotes[id]
 		var o: Node2D = _pets[id]
-		if o is Pet.Orb:
-			o.tick(now, r.position)
-			continue
+		if o is Pet.Orb: continue # segue sozinha
 		if not r.frame in ["jump", "fall"]: o.set_meta("chao", r.position.y)
 		o.tick(now, delta, Vector2(r.position.x, o.get_meta("chao")), r.facing, _pet_floor)
-	if pet_orb: pet_orb.tick(now, player.position)
 	_pet_rest()
 	_pet_danger()
 	if not pet: return
@@ -1734,7 +1777,7 @@ func _net() -> void:
 	Net.pet_changed.connect(_show_other_pet)
 	State.pet_changed.connect(_show_pet)
 	State.pet_level.connect(_pet_level_up)
-	_show_pet()
+	_show_pet(true)
 	Net.ground_changed.connect(_sync_ground)
 	Net.got.connect(_got)
 	Net.drop_refused.connect(_drop_back)

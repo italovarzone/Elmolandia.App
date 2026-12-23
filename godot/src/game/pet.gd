@@ -67,6 +67,11 @@ static func _short(n: float) -> String:
 static func passive_text(p: Array, level: int) -> String:
 	return Db.t(p[2], {"n": _short(at_level(p[3], p[4], level)) if level else Db.t("{a} a {b}", {"a": _short(p[3]), "b": _short(p[4])})})
 const HAPPY := 420.0
+## Guardar: ele se desfaz em luz (CONDENSE) e a essência voa até o herói (FLY). Chamar: ela volta (LEAVE) e ele cresce (GROW).
+const CONDENSE := 420.0
+const FLY := 560.0
+const LEAVE := 380.0
+const GROW := 460.0
 static var sheet: Texture2D = load("res://art/mascotes.png")
 
 var id := ""
@@ -96,15 +101,18 @@ static func make(pet: Variant, at: Vector2, facing: int, z: int) -> Pet:
 	p._face = facing
 	p.z_index = z
 	p.position = at - Vector2(facing * 40, 0)
+	p._prev = p.position
 	return p
 
 ## `floor_at`: altura do chão naquele ponto, a partir da altura do herói. `target`: onde caiu algo, ou null.
 func tick(now: float, delta: float, hero: Vector2, facing: int, floor_at: Callable, target: Variant = null) -> void:
+	_prev = position
 	var t := now + _seed
 	var goal_x: float = target.x if target != null else hero.x - facing * 40
 	# longe demais (portal, teleporte, queda): aparece direto do lado do herói
 	if position.distance_to(hero) > 760:
 		position = Vector2(goal_x, hero.y)
+		_prev = position
 		reset_physics_interpolation()
 	var dx := goal_x - position.x
 	var moving := absf(dx) > (1.0 if target != null else 7.0)
@@ -123,13 +131,76 @@ func tick(now: float, delta: float, hero: Vector2, facing: int, floor_at: Callab
 	elif moving and absf(dx) > 12: f = 3 + int(t / 95) % 4
 	elif fmod(t, 3400) < 140: f = 2
 	else: f = int(t / (170.0 if _fly else 460.0)) % 2
-	if f != _frame or now < _happy + 40 or scale.x != _face:
+	if f != _frame:
 		_frame = f
-		scale.x = _face
-		_hop = sin((_happy - now) / HAPPY * PI) * 9 if now < _happy else 0.0
+		queue_redraw()
+	if _turn != _face:
+		_turn = _face
 		queue_redraw()
 
 var _hop := 0.0
+var _hop_t := 0.0
+var _turn := 1 ## para que lado o desenho está virado: na escala do nó, a suavização o espremeria na virada
+var _prev := Vector2.ZERO
+var _wait := 0.0
+var grow := 1.0 ## o quanto já cresceu ao ser chamado (1 = pronto)
+signal born
+
+## O meio do corpo na posição suavizada deste quadro: de onde a essência sai e para onde ela volta.
+func center() -> Vector2:
+	return _prev.lerp(position, Engine.get_physics_interpolation_fraction()) + Vector2(0, -18)
+
+## Nasce da luz depois de `wait` ms.
+func emerge(wait: float) -> void:
+	_wait = wait
+	grow = 0
+	visible = false
+
+## Pulo e crescimento andam no ritmo da tela, não no da física: lisos em 90 e 120 Hz.
+func _process(d: float) -> void:
+	if _hop_t > 0:
+		_hop_t = maxf(0, _hop_t - d * 1000)
+		_hop = sin(_hop_t / HAPPY * PI) * 9
+		queue_redraw()
+	if grow >= 1: return
+	if _wait > 0:
+		_wait -= d * 1000
+		if _wait > 0: return
+		visible = true
+		born.emit()
+	grow = minf(1, grow + d * 1000 / GROW)
+	material = Art.fill_mat if grow < 0.4 else null
+	modulate = Color.WHITE if grow < 0.2 or grow >= 0.4 else COLORS[id]
+	queue_redraw()
+
+## Vira essência: achata, estica já em luz e encolhe até um ponto; aí chama `done` e se apaga sozinho.
+func condense(done: Callable) -> void:
+	set_process(false)
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if grow < 0.3: # ainda nem tinha aparecido
+		done.call()
+		queue_free()
+		return
+	position = center() + Vector2(0, 18)
+	grow = 1
+	life = 1
+	_hop = 0
+	queue_redraw()
+	var y := position.y
+	var t := create_tween()
+	var step := func(to: Vector2, k: float, trans: int, e: int):
+		t.tween_property(self, "scale", to, CONDENSE * k / 1000).set_trans(trans).set_ease(e)
+		t.parallel().tween_property(self, "position:y", y - 20 * (1 - to.y), CONDENSE * k / 1000).set_trans(trans).set_ease(e)
+	step.call(Vector2(1.3, 0.72), 0.28, Tween.TRANS_SINE, Tween.EASE_OUT)
+	t.tween_callback(func():
+		material = Art.fill_mat
+		modulate = Color.WHITE)
+	step.call(Vector2(0.66, 1.3), 0.3, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+	t.tween_callback(func(): modulate = COLORS[id])
+	step.call(Vector2.ONE * 0.01, 0.42, Tween.TRANS_BACK, Tween.EASE_IN)
+	t.tween_callback(func():
+		done.call()
+		queue_free())
 var life := 1.0: ## fração da vida: a barrinha só aparece com ele machucado
 	set(v):
 		if is_equal_approx(v, life): return
@@ -144,6 +215,10 @@ func hurt() -> void:
 ## Desmaiou: tomba, some e se apaga sozinho.
 func faint() -> void:
 	life = 1
+	grow = 1
+	material = null
+	set_process(false)
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	z_index -= 1
 	modulate = Color(0.6, 0.6, 0.68)
 	var t := create_tween()
@@ -156,13 +231,22 @@ func faint() -> void:
 ## Apanhou algo: dá um pulinho.
 func cheer(now: float) -> void:
 	_happy = now + HAPPY
+	_hop_t = HAPPY
 
 func _draw() -> void:
+	var k := Vector2.ONE
+	if grow < 1: # estica, passa um pouco do tamanho e assenta
+		var u := grow - 1
+		var top := 1 + 3 * u * u * u + 2 * u * u
+		var w := sin(grow * TAU) * 0.28 * (1 - grow)
+		k = Vector2(top * (1 - w), top * (1 + w))
+	draw_set_transform(Vector2.ZERO, 0, Vector2(k.x * _turn, k.y))
 	draw_texture_rect_region(sheet, Rect2(-20, -40 - _hop, 40, 40), cell(_row, _frame))
-	if life >= 1: return
+	draw_set_transform(Vector2.ZERO)
+	if life >= 1 or grow < 1: return
 	draw_rect(Rect2(-16, -49, 32, 5), Color("#1b1b2ad9"))
 	var w := 30 * maxf(0, life)
-	draw_rect(Rect2(-15 if _face > 0 else 15 - w, -48, w, 3), life_color(life))
+	draw_rect(Rect2(-15, -48, w, 3), life_color(life))
 
 static func life_color(k: float) -> Color:
 	return Color("#7fdc68") if k > 0.5 else Color("#ffcf5a") if k > TIRED else Color("#e0414f")
@@ -178,11 +262,25 @@ class Orb extends Node2D:
 	var _parts: Array[Sprite2D] = []
 	var _core: Node2D
 
-	static func make(pet: Variant, lv: int, z: int) -> Orb:
+	## Fica no mundo, mas segue o herói quadro a quadro: `hero` anda na física (60 por segundo) e aqui
+	## a posição é suavizada como a do desenho dele. Seguindo a física direto, tremia em telas de 90 e 120 Hz.
+	var hero: Node2D
+	var _was := Vector2.ZERO
+	var _at := Vector2.ZERO
+	var _waiting := false
+	var fly := 1.0 ## 0 a 1. Chegando, vai de _from à órbita; saindo, da órbita a _to
+	var _from: Variant = null
+	var _to: Variant = null
+	signal arrived
+
+	static func make(pet: Variant, lv: int, who: Node2D) -> Orb:
 		if Pet.row_of(pet) < 0: return null
 		var o := Orb.new()
 		o.id = pet
-		o._z = z
+		o.hero = who
+		o._was = who.position
+		o._at = who.position
+		o._z = who.z_index
 		o.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		for i in 4:
 			var s := Sprite2D.new()
@@ -198,6 +296,7 @@ class Orb extends Node2D:
 			Sheet.put(o._core, Sheet.DISC, Vector2(-3, -3), 3.2, Color(1, 1, 1, 0.85)))
 		o.add_child(o._core)
 		o.level = lv
+		o._place()
 		return o
 
 	func _set_level(v: int) -> void:
@@ -206,21 +305,65 @@ class Orb extends Node2D:
 		_size = 0.5 + 1.1 * k
 		_tail = 1 + roundi(2 * k)
 
-	## `hero`: os pés do herói.
-	func tick(now: float, hero: Vector2) -> void:
-		position = hero
-		var beat := 1 + sin(now / 260) * 0.08
+	## Sai de um ponto (null = do próprio herói) e entra em órbita; com `waiting`, só depois do go().
+	func arrive(from: Variant, waiting := false) -> void:
+		_from = from
+		fly = 0
+		_waiting = waiting
+		visible = not waiting
+
+	func go() -> void:
+		_waiting = false
+		visible = true
+
+	## Deixa a órbita, voa até o ponto que `to` devolve e se apaga.
+	func leave(to: Callable) -> void:
+		_to = to
+		fly = 0
+		go()
+
+	func core_at() -> Vector2: return _core.position
+
+	# roda depois do mundo, com o herói já no lugar deste passo
+	func _physics_process(_d: float) -> void:
+		if not is_instance_valid(hero): return
+		_was = _at
+		_at = hero.position
+		if _was.distance_to(_at) > 200: _was = _at # portal ou teleporte
+
+	func _process(d: float) -> void:
+		_t += d * 1000
+		if _waiting: return
+		if _to is Callable and not _to.is_valid(): # o mascote que ia nascer já foi guardado de novo
+			queue_free()
+			return
+		if fly < 1: fly = minf(1, fly + d * 1000 / (Pet.LEAVE if _to is Callable else Pet.FLY))
+		_place()
+		if _to is Callable and fly >= 1:
+			arrived.emit()
+			queue_free()
+
+	func _place() -> void:
+		var h := _was.lerp(_at, Engine.get_physics_interpolation_fraction())
+		var beat := 1 + sin(_t / 260) * 0.08
+		var out := _to is Callable
+		var flying := fly < 1 or out
 		for i in 4:
-			var a := (now + _t) / 620 - i * 0.34
-			var at := Vector2(cos(a) * (26 + _size * 5), -26 + sin(a) * 9 + sin((now + _t) / 500) * 3)
-			var front := sin(a) > 0
-			_parts[i].visible = i <= _tail
+			var a := _t / 620 - i * 0.34
+			var at := h + Vector2(cos(a) * (26 + _size * 5), -26 + sin(a) * 9 + sin(_t / 500) * 3)
+			var front := sin(a) > 0 or flying
+			var big := 1.0
+			if flying: # cada pedaço do rastro sai um pouco depois do outro
+				var k := -(cos(PI * clampf(fly * 1.35 - i * 0.12, 0, 1)) - 1) / 2
+				at = (at.lerp(_to.call(), k) if out else (_from if _from != null else h + Vector2(0, -26)).lerp(at, k)) - Vector2(0, sin(k * PI) * 24)
+				big = 1 + 0.5 * k if out else (1.5 - 0.5 * k) * minf(1, fly * 7)
+			_parts[i].visible = flying or i <= _tail
 			_parts[i].position = at
-			_parts[i].scale = Vector2.ONE * _size * beat * (1.5 if i == 0 else 0.95 - 0.2 * i) * 0.25
+			_parts[i].scale = Vector2.ONE * _size * beat * big * (1.5 if i == 0 else 0.95 - 0.2 * i) * 0.25
 			_parts[i].z_index = _z + 2 if front else _z - 15
 			if i == 0:
 				_core.position = at
-				_core.scale = Vector2.ONE * _size * beat / 1.6
+				_core.scale = Vector2.ONE * _size * beat * big / 1.6
 				_core.z_index = _z + 3 if front else _z - 14
 
 ## O mascote animado dentro das telas.

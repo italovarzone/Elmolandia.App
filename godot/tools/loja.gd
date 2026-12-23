@@ -36,6 +36,11 @@ func run(_first: bool) -> void:
 	await tap("Jogar")
 	await until("mundo", func(): return m._game and is_instance_valid(m._game.world) and Net.online)
 	var g: Game = m._game
+	if OS.get_cmdline_user_args()[1] == "e": # só a essência, num processo à parte
+		g.travel("fase_1_1", {"col": 12.0})
+		await get_tree().create_timer(1.5).timeout
+		await essencia(g, g.world)
+		return
 	State.data.gold = 1254300
 	await until("loja e saldo aparecem", func(): return g.hud._btns.loja.visible and g.hud._card.elmoney == 0)
 	await shot("hud")
@@ -328,3 +333,69 @@ func vida(g: Game, w: World, e: Enemy) -> void:
 	check_("reanimou cheio", not State.pet_down and w.pet != null and State.pet_of("pedrusco").hp == 3119 and State.count_item("pocao_pet") == 0)
 	State.add_item("pocao_pet", 1)
 	check_("nao gasta a toa", not State.use_item("pocao_pet").ok and State.count_item("pocao_pet") == 1)
+
+## Fração dos quadros desenhados em que a essência ficou parada com o herói andando.
+func parada(w: World) -> float:
+	var still := 0
+	var last := INF
+	for i in 40:
+		await get_tree().process_frame
+		var o := w.pet_orb
+		var x := o._was.lerp(o._at, Engine.get_physics_interpolation_fraction()).x
+		if absf(x - last) < 0.01: still += 1
+		last = x
+	return still / 40.0
+
+func filme(g: Game, nome: String, away: bool) -> void:
+	Engine.time_scale = 0.12
+	State.set_pet("uivinho", away)
+	for i in 8:
+		await get_tree().create_timer(0.14, true, false, false).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s_f%s%d.png" % [OS.get_cmdline_user_args()[0], nome, i])
+	Engine.time_scale = 1
+
+## Essência lisa e animação de guardar e chamar.
+func essencia(g: Game, w: World) -> void:
+	leva("uivinho", 50, true)
+	for x in w.enemies: x.alive = false
+	await get_tree().create_timer(1.2).timeout
+	check_("essencia em orbita", w.pet_orb.fly >= 1 and w.pet == null)
+	# física em 15 por segundo e tela bem mais rápida: o caso das telas de 90 e 120 Hz, exagerado
+	Engine.physics_ticks_per_second = 15
+	w.set_physics_process(false)
+	var andar := func(): w.player.position.x += 9
+	get_tree().physics_frame.connect(andar)
+	await wait(3)
+	var p := await parada(w)
+	check_("anda lisa entre os passos da fisica (%d%% parada)" % roundi(p * 100), p < 0.05)
+	get_tree().physics_frame.disconnect(andar)
+	Engine.physics_ticks_per_second = 60
+	w.set_physics_process(true)
+	w.player.position = Vector2(w.player.px, w.player.py)
+	await wait(20)
+	await filme(g, "chama", false)
+	await get_tree().create_timer(1.2).timeout
+	check_("chamou", w.pet != null and w.pet.grow >= 1 and w.pet.visible and w.pet_orb == null and w.pet.material == null)
+	await filme(g, "guarda", true)
+	await get_tree().create_timer(1.2).timeout
+	check_("guardou", w.pet == null and w.pet_orb.fly >= 1 and w.pet_orb.visible)
+	var n := w.get_child_count()
+	for i in 7:
+		State.set_pet("uivinho", i % 2 == 0)
+		await get_tree().create_timer(0.12).timeout
+	State.set_pet("uivinho", true)
+	await get_tree().create_timer(2).timeout
+	check_("alternar depressa nao deixa restos %d %d" % [n, w.get_child_count()], w.get_child_count() <= n and w.pet_orb and not w.pet)
+	Net.joined.emit({"id": 9997, "name": "Lia", "look": {}, "h": "mago", "x": w.player.px + 90, "y": w.player.py, "f": -1, "fr": "idle", "arm": -40, "g": "00000", "pet": "pedrusco", "pl": 3})
+	check_("quem chega ja vem com ele", w._pets[9997].grow == 1)
+	Net.pet_changed.emit(9997, {"pet": "pedrusco", "pl": 3, "pg": true})
+	check_("a troca do outro tambem anima", w._pets[9997].fly == 0)
+	await get_tree().create_timer(1.3).timeout
+	check_("e termina", w._pets[9997].fly == 1)
+	Net.pet_changed.emit(9997, {"pet": "pedrusco", "pl": 3, "pg": false})
+	Net.left.emit(9997)
+	await get_tree().create_timer(0.8).timeout
+	State.set_pet(null)
+	await get_tree().create_timer(0.8).timeout
+	check_("deixou em casa", w.pet == null and w.pet_orb == null)

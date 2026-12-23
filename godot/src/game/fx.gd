@@ -70,6 +70,20 @@ static func _fade() -> Gradient:
 		_ramp.offsets = PackedFloat32Array([0.4, 1])
 	return _ramp
 
+## Faíscas que espiralam para dentro de um ponto, que pode estar andando.
+func gather(center: Callable, c: Color, ms: float) -> void:
+	var n := Settings.count(16)
+	for i in n:
+		var a := TAU * i / n + randf() * 0.4
+		var far := randf_range(30, 48)
+		var s := img("px", Vector2.ZERO, 130, {"tint": Color(c if i % 3 else Color.WHITE, 0.0)})
+		var t := s.create_tween()
+		t.tween_method(func(k: float):
+			if not center.is_valid(): return
+			s.position = center.call() + Vector2.from_angle(a + k * 2.6) * far * (1 - k)
+			s.modulate.a = minf(1, k * 5), 0.0, 1.0, ms * 0.0007).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(randf() * ms * 0.0003)
+		t.tween_callback(s.queue_free)
+
 func dust(at: Vector2, n: int, dir: int) -> void:
 	for i in Settings.count(n):
 		var s := randf_range(0.4, 0.9)
