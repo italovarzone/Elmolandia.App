@@ -116,6 +116,31 @@ func _look() -> void:
 		_seen = now
 		_redraw()
 
+## Tutorial: só estes botões ficam na tela; vazio volta a mostrar todos. Quem aparece agora cresce até o tamanho certo.
+func only(ids: Array, pop := true) -> void:
+	for b in _btns:
+		if b == _hint: continue
+		var was := b.visible
+		b.visible = ids.is_empty() or b.id in ids
+		if b.visible and not was and pop:
+			var r: float = b.r
+			create_tween().tween_method(func(k):
+				b.r = r * k
+				_redraw(), 0.2, 1.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_redraw()
+
+## Centro de um botão, para o tutorial apontar.
+func spot(id: String) -> Vector2:
+	for b in _btns:
+		if b.id == id: return b.position - Vector2(b.size.x / 2, 0) if b == _hint else b.position
+	return Vector2.ZERO
+
+func home() -> Vector2:
+	return _home
+
+func hinting() -> bool:
+	return _hint.visible
+
 func set_hint(s: String) -> void:
 	_hint.visible = s != ""
 	if s != "":
@@ -252,25 +277,25 @@ func _draw_discs(l: Control) -> void:
 	Sheet.put(l, Sheet.BASE, at, R + 8, Color(1, 1, 1, a))
 	Sheet.put(l, Sheet.KNOB, at + _knob * R * 0.8, 27, Color(1, 1, 1, a))
 	for b in _btns:
-		if b == _hint: continue
+		if b == _hint or not b.visible: continue
 		Sheet.put(l, Sheet.BUTTON, b.at(), b.r, Color(b.color.darkened(0.2) if b.down else b.color.lightened(0.12), 0.45 if b.locked else 0.9))
 	for b in _btns:
-		if b.glyph == "": continue
+		if b.glyph == "" or not b.visible: continue
 		Sheet.put(l, Sheet.UP if b.glyph == "pulo" else Sheet.SIDE, b.at(), b.r * 0.55, Color(1, 1, 1, 0.5 if b.left > 0 else 1.0))
 
 func _draw_icons(l: Control) -> void:
 	for b in _btns:
-		if b.icon == null: continue
+		if b.icon == null or not b.visible: continue
 		var s := b.r * 1.15
 		l.draw_texture_rect(b.icon, Rect2(b.at() - Vector2(s, s) / 2, Vector2(s, s)), false, Color(1, 1, 1, 0.5 if b.locked or b.left > 0 or b.count == 0 else 1.0))
 
 func _draw_over(l: Control) -> void:
 	for b in _btns:
-		if b == _hint: continue
+		if b == _hint or not b.visible: continue
 		if b.locked: Sheet.put(l, Sheet.LOCK, b.at() + Vector2(b.r, b.r) * 0.62, 12)
 		if b.flash > 0: Sheet.put(l, Sheet.HALO, b.at(), b.r + 3 + (1 - b.flash) * 9, Color(1, 1, 0.8, b.flash))
 	for b in _btns:
-		if b.left <= 0.01: continue
+		if b.left <= 0.01 or not b.visible: continue
 		var pts := PackedVector2Array([b.at()])
 		var n := maxi(2, int(30 * b.left))
 		for i in n + 1: pts.append(b.at() + Vector2.from_angle(-PI / 2 - TAU * b.left * i / n) * (b.r - 2))
@@ -283,7 +308,7 @@ func _draw_words(l: Control) -> void:
 	var f := Ui.bold()
 	var list := []
 	for b in _btns:
-		if b == _hint: continue
+		if b == _hint or not b.visible: continue
 		if b.left > 0: list.append([b.secs, b.at() + Vector2(0, 7)])
 		if b.count >= 0: list.append([str(b.count), b.position + Vector2(b.r * 0.6, b.r * 0.8)])
 	if _hint.visible: list.append([_hint.text, _hint.position + Vector2(-_hint.size.x / 2, 7)])

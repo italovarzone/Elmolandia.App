@@ -66,8 +66,9 @@ func _select(msg := "", bad := false) -> void:
 func _create() -> void:
 	var s := CreateScreen.new()
 	s.back.connect(_select)
-	s.created.connect(func(n): _select(t("{name} está pronto para a aventura!", {"name": n})))
-	_put(s, _select)
+	# herói novo entra direto no jogo
+	s.created.connect(func(c): _play(c, c.helmet))
+	_put(s, s.go_back)
 
 func _play(c: Dictionary, helmet: String) -> void:
 	_back = Callable()

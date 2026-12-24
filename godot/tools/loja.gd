@@ -30,10 +30,9 @@ func run(_first: bool) -> void:
 	await until("conta", func(): return m._screen is SelectScreen and m._screen._list != null)
 	await tap("+ Criar personagem")
 	await tap("Guerreiro")
+	await tap("Continuar")
 	type(fields(m._screen)[0], me)
-	await tap("Criar herói")
-	await until("personagem", func(): return m._screen is SelectScreen and m._screen._list and m._screen._list.size() == 1)
-	await tap("Jogar")
+	await tap("Criar e jogar")
 	await until("mundo", func(): return m._load == null and m._game and is_instance_valid(m._game.world) and Net.online)
 	var g: Game = m._game
 	if OS.get_cmdline_user_args()[1] == "e": # só a essência, num processo à parte

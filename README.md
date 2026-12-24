@@ -36,6 +36,7 @@ Com janela (precisam de vídeo):
 | `tools/tela.tscn` | telas e controles, com toques simulados |
 | `tools/ajudas.tscn` | mira, ataque e poção automáticos, pontos, equipamento e cartão da missão |
 | `tools/novas.tscn` | telas do herói, das missões e do mapa, e "Vender sobras" |
+| `tools/comeco.tscn` | o começo de quem nunca jogou: conta, classe, visual, tutorial inteiro e chegada ao acampamento |
 | `tools/mapa.py` | monta as paisagens do mapa (`art/mapa_*.webp`) com as camadas do cenário |
 | `tools/premio.tscn` | prêmio diário, missões rápidas e festas, num servidor de verdade |
 | `tools/bau.py` | desenha o baú das recompensas |

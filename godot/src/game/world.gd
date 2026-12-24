@@ -74,6 +74,7 @@ var _pets := {} ## mascotes dos outros jogadores
 var input := {"left": false, "right": false, "up": false, "down": false, "jump": false, "attack": false}
 var taps := {}
 var ui_open := false
+var manual := false ## tutorial: sem ataque automático até a pessoa aprender a atacar
 var leaving := false
 var cd_until := {}
 var cd_total := {}
@@ -434,6 +435,7 @@ func _portal_label(i: int) -> String:
 func _signs() -> void:
 	var texts: Array = SIGNS if zone.id == "tutorial" else Db.names[zone.id].signs
 	for i in zone.get("signs", []).size():
+		if texts == SIGNS and texts[i] == "": continue
 		var s: Dictionary = zone.signs[i]
 		var n := SignBoard.new()
 		n.text = t(texts[i]) if i < texts.size() else t(s.text)
@@ -441,17 +443,12 @@ func _signs() -> void:
 		n.z_index = 30
 		fx.add_child(n)
 
-# no celular os comandos são botões: as placas da trilha explicam esses botões
+# o tutorial (Coach) ensina o resto na prática: ficam só as placas do que é opcional
 const SIGNS := [
-	"Bem-vindo, aventureiro!\nAnde com o direcional da esquerda",
-	"Botão ▲: pular\nSegure para pular mais alto",
-	"Buraco à frente!\nAnde e pule na beira",
+	"", "", "",
 	"Tábuas: suba pulando\nPara descer: direcional para baixo + ▲",
 	"Correr: toque duas vezes para o lado\nCorrer gasta mana",
-	"Esquiva: botão da seta dupla\nPor um instante, nada te acerta",
-	"Atacar: segure o botão da arma\nA mira busca o monstro à frente",
-	"Poderes: os três botões em volta da arma\nCada um tem seu tempo de recarga",
-	"Os frascos são as poções\nPerto do portal, toque em Usar portal",
+	"", "", "", "",
 ]
 
 const NPC_OFF := {"barraca": 0.0, "banco": -64.0, "acougue": 74.0, "quadro": 56.0}
@@ -735,7 +732,7 @@ const AUTO_REST := 20000.0
 
 ## Ataque automático: só com a pessoa jogando (para depois de 20 s sem toque), e só em quem dá para acertar.
 func _auto_attack() -> void:
-	if not Settings.auto_attack or now - _touched > AUTO_REST or _in_safe(): return
+	if manual or not Settings.auto_attack or now - _touched > AUTO_REST or _in_safe(): return
 	if now < _next_attack or player.dashing or now < player.locked_until: return
 	var side := int(input.right) - int(input.left)
 	if State.data.current == "guerreiro":

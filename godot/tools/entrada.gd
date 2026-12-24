@@ -16,8 +16,11 @@ func run(_first: bool) -> void:
 	await tap("+ Criar personagem")
 	await tap("Guerreiro")
 	await shot("criar")
+	await tap("Continuar")
 	type(fields(m._screen)[0], me)
-	await tap("Criar herói")
+	await tap("Criar e jogar")
+	await until("mundo novo", func(): return m._load == null and m._game and is_instance_valid(m._game.world) and Net.online)
+	await m._game.leave()
 	await until("personagem", func(): return m._screen is SelectScreen and m._screen._list and m._screen._list.size() == 1)
 	await shot("um")
 	var s: SelectScreen = m._screen

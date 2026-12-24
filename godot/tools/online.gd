@@ -10,6 +10,8 @@ func _ready() -> void:
 	other = "Beto" + a[4] if a[1] == "a" else "Ana" + a[4]
 	Settings.lang = a[2]
 	Settings.token = ""
+	Settings.user = ""
+	Coach.enabled = false
 	OS.set_environment("ELMO_SERVIDOR", a[3])
 	Db.load_lang()
 	m = load("res://main.tscn").instantiate()
@@ -46,10 +48,9 @@ func run(first: bool) -> void:
 	await until("conta e lista", func(): return m._screen is SelectScreen and m._screen._list != null)
 	await tap("+ Criar personagem")
 	await tap("Guerreiro" if first else "Arqueiro")
+	await tap("Continuar")
 	type(fields(m._screen)[0], me)
-	await tap("Criar herói")
-	await until("personagem", func(): return m._screen is SelectScreen and m._screen._list and m._screen._list.size() == 1)
-	await tap("Jogar")
+	await tap("Criar e jogar")
 	await until("mundo", func(): return m._load == null and m._game and is_instance_valid(m._game.world) and Net.online)
 	var g: Game = m._game
 	Net.chatted.connect(func(_i, n, s): chats.append(n + ":" + s))

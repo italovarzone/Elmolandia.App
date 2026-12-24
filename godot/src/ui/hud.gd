@@ -20,6 +20,8 @@ var _banner: Label
 var _toasts: VBoxContainer
 var _lines := []
 var shop_on := false
+var learning := false ## no tutorial o topo só tem as opções
+var coach: Coach
 var daily: Daily
 var _btns := {}
 var _tick := 0.0
@@ -308,10 +310,24 @@ func badges() -> void:
 		if x[1]: b.add_child(Modal.badge(x[1]))
 		# aqui é quantos tem, não um aviso
 		if x[0] == "pets" and x[1]: b.get_child(-1).add_theme_stylebox_override("normal", Ui.box(Color("#7a3fc0"), Color.WHITE, 1, 10, 2))
+	if learning: for b in _menu.get_children(): b.visible = b == _btns.opcoes
+	else: for id in ["amigos", "missoes", "mapa", "inventario"]: _btns[id].visible = true
 	_place()
+
+## Começa ou termina o tutorial, conforme o lugar.
+func teach(on: bool) -> void:
+	learning = on
+	if is_instance_valid(coach): coach.queue_free()
+	coach = null
+	if on:
+		coach = Coach.new(self)
+		add_child(coach)
+	else: touch.only([])
+	badges()
 
 ## Um toque aqui é da interface, não do jogo?
 func covers(p: Vector2) -> bool:
+	if is_instance_valid(coach) and coach.covers(p): return true
 	if _card.get_global_rect().has_point(p) or _menu.get_global_rect().grow(6).has_point(p): return true
 	if _pet.visible and _pet.get_global_rect().has_point(p): return true
 	if _btns.pets.visible and _btns.pets.get_global_rect().grow(4).has_point(p): return true

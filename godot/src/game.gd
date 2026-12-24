@@ -85,10 +85,25 @@ func _ready() -> void:
 	add_child(_shop_timer)
 	_check_shop()
 	add_child(daily)
-	if not Settings.auto_seen:
+	if not Settings.auto_seen and not _learning():
 		hud.toast(t("Seu herói agora ataca quem está perto e usa a poção do atalho quando a vida baixa. Você pode desligar em Opções."), t("Ajuda automática"), [[t("Entendi"), "verde", _auto_ok], [t("Opções"), "madeira", func():
 			_auto_ok()
 			open("opcoes")]], 0)
+
+func _learning() -> bool:
+	return Coach.enabled and State.data.zone == "tutorial"
+
+## Fim do tutorial: um aviso só, e o prêmio do dia vem depois dele.
+func _taught() -> void:
+	Sfx.play("questDone")
+	var end := func():
+		_auto_ok()
+		_wait_gift = false
+		_daily()
+	_wait_gift = true
+	hud.toast(t("Procure a Capitã Iara, aqui no acampamento, para pegar missões. Seu herói também ataca sozinho quem estiver perto; dá para desligar em Opções."), t("Tutorial completo!"), [[t("Entendi"), "verde", end], [t("Opções"), "madeira", func():
+		end.call()
+		open("opcoes")]], 0)
 
 func _auto_ok() -> void:
 	Settings.auto_seen = true
@@ -119,6 +134,11 @@ func _enter(id: String, o: Dictionary) -> void:
 	tw.tween_property(_fade, "color:a", 0.0, 0.3)
 	arrived.emit()
 	hud.banner(Db.zone_name(world.zone.id))
+	var was := hud.learning
+	hud.teach(world.zone.id == "tutorial" and Coach.enabled)
+	if hud.learning:
+		hud.coach.skip.connect(func(): if not _going: travel("fase_1_1", {"portal": -1}))
+	elif was: _taught()
 	_going = false
 	if is_instance_valid(_lost):
 		world.ui_open = true
@@ -360,9 +380,10 @@ func _quests() -> void:
 # ---------- prêmio diário ----------
 
 var _gift_day := -1
+var _wait_gift := false
 func _daily() -> void:
 	hud.badges()
-	if not daily.on: return
+	if not daily.on or _wait_gift or _learning(): return
 	for i in _quick.keys():
 		if not daily.done(i):
 			hud.dismiss(_quick[i])
