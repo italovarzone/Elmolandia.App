@@ -18,9 +18,19 @@ var _hero := {}
 var _glow: GradientTexture2D
 var _icons := {}
 var A: Dictionary
+var mobs: Dictionary ## folhas de quadros dos monstros (data/folhas.json)
+var _acts: Dictionary
+var _mob_pages := {}
+var _mob_frames := {}
 
 func _ready() -> void:
 	A = Db.art.hero
+	var f: Dictionary = Db.read_json("res://data/folhas.json")
+	mobs = f.mobs
+	_acts = f.acts
+	var faces: Texture2D = load("res://art/mob/retratos.webp")
+	for id in mobs: _tex[id + "_0"] = _cut(faces, mobs[id].face)
+	for n in f.ondas: _tex["onda_" + n] = _cut(faces, f.ondas[n])
 	fill_mat = ShaderMaterial.new()
 	fill_mat.shader = load("res://shaders/cor.gdshader")
 	add_mat = CanvasItemMaterial.new()
@@ -30,6 +40,35 @@ func _page(p: String) -> Texture2D:
 	if not _pages.has(p):
 		_pages[p] = load("res://art/%s.png" % p)
 	return _pages[p]
+
+func _cut(page: Texture2D, r: Array) -> AtlasTexture:
+	var a := AtlasTexture.new()
+	a.atlas = page
+	a.region = Rect2(r[0], r[1], r[2], r[3])
+	a.filter_clip = true
+	return a
+
+## Quadro de um monstro numa ação; `k` de 0 a 1 é o quanto dela já passou (nas que repetem, dá a volta).
+func mob(id: String, act: String, k: float) -> Texture2D:
+	var a: Array = _acts[act]
+	k = fposmod(k, 1.0) if act == "idle" or act == "walk" else clampf(k, 0, 0.999)
+	var i := int(a[0]) + mini(int(a[1]) - 1, int(k * a[1]))
+	var all: Dictionary = _mob_frames.get_or_add(id, {})
+	if not all.has(i):
+		var s: Dictionary = mobs[id]
+		if not _mob_pages.has(s.page): _mob_pages[s.page] = load("res://art/mob/%s.webp" % s.page)
+		var c := int(s.cols)
+		all[i] = _cut(_mob_pages[s.page], [(i % c) * s.w, s.y + floori(i / float(c)) * s.h, s.w, s.h])
+	return all[i]
+
+## Solta as folhas dos monstros que não aparecem mais.
+func drop_mobs(keep: Array) -> void:
+	var pages := {}
+	for id in keep: pages[mobs[id].page] = true
+	for id in _mob_frames.keys():
+		if not pages.has(mobs[id].page): _mob_frames.erase(id)
+	for p in _mob_pages.keys():
+		if not pages.has(p): _mob_pages.erase(p)
 
 func has(key: String) -> bool:
 	return Db.atlas.has(key) or _tex.has(key)

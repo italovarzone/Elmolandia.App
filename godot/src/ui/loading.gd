@@ -92,7 +92,7 @@ func _monsters(phase: int) -> void:
 		(fly if m.flying else walk).append(id)
 	if walk.is_empty(): walk = ["gosma_1"]
 	for f in [[walk[0], 0.27, 1.9, false], [walk[-1], 0.15, 1.6, false]] + ([[fly[0], 0.2, 1.8, true]] if fly else []):
-		var im := Img.new(f[0] + "_0", Vector2(0.5, 1))
+		var im := Img.new(Art.mob(f[0], "walk", 0), Vector2(0.5, Art.mobs[f[0]].foot / Art.mobs[f[0]].h))
 		im.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
 		im.scale = Vector2.ONE * f[2]
 		add_child(im)
@@ -112,12 +112,10 @@ func _process(d: float) -> void:
 	for i in _foes.size():
 		var f: Array = _foes[i]
 		var p := _now * 5.2 + i * 1.7
-		f[0].texture = Art.tex("%s_%d" % [f[1], int(_now * (7.0 if f[2] else 4.5) + i) % 2])
+		f[0].texture = Art.mob(f[1], "walk", _now * (2.2 if f[2] else 1.5) + i * 0.37)
 		if f[2]: f[0].position = Vector2(size.x * f[3] + sin(p * 0.4) * 12, g - 120 + sin(p * 0.8) * 12)
 		else:
-			var hop := absf(sin(p))
-			f[0].position = Vector2(size.x * f[3] + hop * 6, g - hop * 20)
-			f[0].scale = Vector2(1.06 - hop * 0.1, 0.94 + hop * 0.1) * f[4]
+			f[0].position = Vector2(size.x * f[3] + sin(p * 0.3) * 10, g)
 	# até o mundo ficar pronto ela se aproxima do limite sem parar de vez
 	_shown = minf(100, lerpf(_shown, _goal, 1 - exp(-d * (9.0 if _goal > 99 else 1.7))))
 	_pct.text = "%d%%" % roundi(_shown)

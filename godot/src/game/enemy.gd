@@ -1,7 +1,14 @@
 class_name Enemy extends Node2D
 ## Monstro: patrulha, percebe, persegue, arma o bote e ataca. Mesmas regras da versão web.
 
-const BODY := {"gosma": [26, 18], "besouro": [26, 18], "morcego": [24, 16, 2], "cogumelo": [22, 22], "lobo": [28, 16], "esqueleto": [16, 28], "espirito": [22, 20, 4], "aranha": [26, 12], "golem": [60, 84]}
+## Caixa de colisão: largura, altura e o alto dela acima dos pés.
+const BODY := {"gosma": [26, 18, 18], "besouro": [26, 18, 18], "morcego": [24, 16, 20], "cogumelo": [22, 22, 22], "lobo": [28, 16, 16], "esqueleto": [16, 28, 28], "espirito": [22, 20, 26], "aranha": [26, 12, 12], "golem": [60, 84, 84]}
+## Ações na ordem em que viajam pela rede (igual à web).
+const ACTS := ["idle", "walk", "windup", "strike", "hurt", "salto", "pisao"]
+## Duração das ações que não repetem, em ms (o preparo e o bote dos comuns seguem o relógio da IA).
+const LAST := {"windup": 380.0, "strike": 300.0, "hurt": 150.0, "pisao": 380.0, "salto": 420.0}
+## Quanto chão cada bicho cobre num ciclo do passo: o pé não escorrega.
+const STRIDE := {"gosma": 42, "besouro": 28, "cogumelo": 26, "lobo": 66, "esqueleto": 34, "aranha": 32, "chefe_5": 62, "chefe_10": 54, "chefe_15": 46, "chefe_20": 46, "chefe_21": 72}
 enum {PATROL, NOTICE, CHASE, WINDUP, STRIKE, RECOVER}
 
 var w ## World
@@ -20,9 +27,19 @@ var chase_min: float
 var chase_max: float
 var _off: Vector2
 var _dir := 1
-var _ft := 0.0
-var _fr := 0
-var _tex := []
+var tall := 0.0 ## altura parado, para a barra de vida e os números
+var act := "idle"
+var _act_at := 0.0
+var _cycle := randf() ## volta do passo ou do respiro; cada um começa num ponto
+var _pose := "" ## pose passageira (apanhou, golpeou, caiu do salto)
+var _pose_until := 0.0
+var _pain_at := 0.0
+var _ghost_at := 0.0
+var _mode_at := 0.0
+var _p_act := "" ## marionete: a ação que o anfitrião mandou ("" = anfitrião antigo)
+var _p_speed := 0.0
+var _shade: Img
+var _floor := 0.0
 var _stun_until := 0.0
 var _stun_at := -1e9
 var _slow_until := 0.0
@@ -44,6 +61,7 @@ var _target := Vector2.ZERO
 var _p_strike: Variant = null
 var _alert: Txt
 var _hit_t: Tween
+var _fade: Tween
 var _bar_t := 0.0
 var _hp_show := 0.0
 var _sq := Vector2.ONE
@@ -67,19 +85,24 @@ func setup(world, s: Dictionary, i: int) -> void:
 	chase_min = min_x
 	chase_max = max_x
 	_target = home
-	_tex = [Art.tex(def.id + "_0"), Art.tex(def.id + "_1")]
 	z_index = 80
-	spr = Img.new(_tex[0], Vector2(0.5, 1))
+	var sheet: Dictionary = Art.mobs[def.id]
+	tall = sheet.tall * def.scale
+	if not def.flying:
+		_shade = Img.new(Art.glow(), Vector2(0.5, 0.5), -1)
+		_shade.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		_shade.modulate = Color(0, 0, 0, 0.55)
+		add_child(_shade)
+	spr = Img.new(Art.mob(def.id, "idle", _cycle), Vector2(0.5, sheet.foot / sheet.h))
 	spr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(spr)
 	_bar.e = self
 	_bar.z_index = 20
 	add_child(_bar)
-	var sz := spr.size
 	var d: Array = BODY[def.archetype]
 	var sc: float = def.scale
-	var top: float = d[2] if d.size() > 2 else sz.y - d[1]
-	_off = Vector2(-d[0] / 2.0 * sc, (top - sz.y) * sc)
+	_off = Vector2(-d[0] / 2.0, -d[2]) * sc
+	_floor = home.y
 	b = Phys.Body.new(home.x + _off.x, home.y + _off.y, d[0] * sc, d[1] * sc)
 	b.gravity = not def.flying
 	spr.scale = Vector2.ONE * sc
@@ -89,8 +112,6 @@ var px: float:
 	get: return b.x - _off.x
 var py: float:
 	get: return b.y - _off.y
-var tall: float:
-	get: return spr.size.y * def.scale
 
 func _place(p: Vector2) -> void:
 	b.x = p.x + _off.x
@@ -104,7 +125,9 @@ func tick(delta: float, tx: float, ty: float) -> void:
 	var dx := tx - px
 	var dy := ty - py
 	var aggro: bool = Vector2(dx, dy).length() < def.aggroRange
-	if time < _stun_until: return
+	if time < _stun_until:
+		_animate(delta, b.vx)
+		return
 	var sees: bool = aggro and absf(dy) < 220
 	if sees:
 		_seen = Vector2(tx, ty)
@@ -125,13 +148,68 @@ func tick(delta: float, tx: float, ty: float) -> void:
 	if time < _slow_until:
 		b.vx *= 0.4
 		if def.flying: b.vy *= 0.4
-	spr.flip = not def.flying and _dir == -1
-	if def.flying or absf(b.vx) > 1: _ft += delta
-	if _ft > (140 if def.flying else 260):
-		_ft = 0
-		_fr = 1 - _fr
-		spr.texture = _tex[_fr]
-		if def.archetype == "gosma": _sq = Vector2(1.1, 0.9)
+	spr.flip = _dir == -1
+	_animate(delta, b.vx)
+
+# ---------- animação ----------
+
+## O que ele está fazendo, para escolher os quadros.
+func _pick(vx: float) -> String:
+	var time: float = w.now
+	if _pose != "" and time < _pose_until: return _pose
+	_pose = ""
+	if puppet and _p_act != "": return _p_act
+	if puppet and _p_strike and not def.boss: return "strike"
+	if def.boss and not puppet:
+		if _airborne: return "salto"
+		# agacha um instante antes de pular: o aviso para o herói se preparar
+		if _seen_at == time and _next_jump > 0 and _next_jump - time < 380: return "windup"
+	if _mode == WINDUP: return "windup"
+	if _mode == STRIKE: return "strike"
+	return "walk" if absf(vx) > 8 or (def.flying and _mode != PATROL) else "idle"
+
+func _pace(vx: float) -> float:
+	if def.archetype == "espirito": return 1.1 + absf(vx) / 400
+	if def.flying: return 1.7 + absf(vx) / 160
+	return minf(3.2, absf(vx) / (STRIDE.get(def.id if def.boss else def.archetype, 40) * def.scale))
+
+func _animate(delta: float, vx: float) -> void:
+	var time: float = w.now
+	var a := _pick(vx)
+	if a != act:
+		act = a
+		_act_at = time
+		if a == "strike" and not def.flying: w.fx.dust(position - Vector2(_dir * 12 * def.scale, 0), 4, -_dir)
+	_cycle += delta / 1000 * (_pace(vx) if a == "walk" else 1.35 if def.flying else 0.85)
+	var k := _cycle
+	if a == "salto": k = (time - _act_at) / LAST.salto if puppet else 0.0 if b.vy < 0 else 0.9
+	elif a != "idle" and a != "walk":
+		var timed: bool = not puppet and not def.boss and ((a == "windup" and _mode == WINDUP) or (a == "strike" and _mode == STRIKE))
+		k = (time - _mode_at) / maxf(1, _mode_until - _mode_at) if timed else (time - _act_at) / LAST[a]
+	spr.texture = Art.mob(def.id, a, k)
+	# rastro de vulto no bote de quem voa e do lobo
+	if a == "strike" and Settings.trails and (def.flying or def.archetype == "lobo") and time > _ghost_at:
+		_ghost_at = time + 55
+		var g: Img = w.fx.img(spr.texture, position, 79, {"origin": spr.origin, "scale": spr.scale, "tint": Color(Art.rgb(int(def.color)), 0.35)})
+		g.flip = spr.flip
+		w.fx.go(g, 220, {"modulate:a": 0.0})
+	if _shade: _place_shade()
+
+## Sombra no chão: encolhe quando ele salta.
+func _place_shade() -> void:
+	if act != "salto" if puppet else b.down: _floor = py
+	var up := clampf((_floor - py) / 160, 0, 1)
+	var wd: float = BODY[def.archetype][0] * def.scale * (1.5 - 0.6 * up)
+	_shade.position.y = _floor - py
+	_shade.scale = Vector2(wd, wd * 0.2) / 64
+	# caindo num buraco não há chão para a sombra
+	_shade.modulate.a = 0.0 if py > _floor + 4 else 0.55 - 0.3 * up
+
+## Uma pose passageira por cima do que ele estiver fazendo.
+func _show(a: String) -> void:
+	_pose = a
+	_pose_until = w.now + LAST[a]
+	act = "" # repetir a mesma pose recomeça os quadros
 
 func _visual(delta: float) -> void:
 	_sq = _sq.lerp(Vector2.ONE, minf(1, delta / 110))
@@ -145,6 +223,7 @@ func _visual(delta: float) -> void:
 
 func _go(m: int, until: float) -> void:
 	_mode = m
+	_mode_at = w.now
 	_mode_until = until
 	if m != WINDUP: spr.rotation = 0
 
@@ -173,6 +252,9 @@ func landed() -> void:
 	if puppet or def.boss: return
 	_go(RECOVER, w.now + randf_range(500, 800))
 	_next_attack = w.now + _cooldown
+	# o golpe termina de aparecer antes de ele recuar
+	_pose = "strike"
+	_pose_until = w.now + 150
 
 func _ground(delta: float, tx: float, ty: float, sees: bool) -> void:
 	var time: float = w.now
@@ -201,11 +283,9 @@ func _ground(delta: float, tx: float, ty: float, sees: bool) -> void:
 			return
 		WINDUP:
 			_steer(0, delta, 1400)
-			spr.rotation_degrees = sin(time / 28) * 7 * _dir
-			_sq = Vector2(1.12, 0.88)
+			spr.rotation_degrees = sin(time / 24) * 2
 			if time > _mode_until:
 				_go(STRIKE, time + 240)
-				_sq = Vector2(0.85, 1.18)
 				b.vx = _dir * maxf(240, sp * 2.2)
 				if b.down: b.vy = -300 if def.archetype == "gosma" else -140
 			return
@@ -261,7 +341,7 @@ func _fly(delta: float, tx: float, ty: float) -> void:
 			if h.distance_to(Vector2(px, py)) < 50 and time > _next_attack and time - _seen_at < 200: _go(WINDUP, time + _windup + 120)
 		WINDUP:
 			_fly_to(px, py - 10, sp, 500, delta)
-			spr.rotation_degrees = sin(time / 26) * 10
+			spr.rotation_degrees = sin(time / 24) * 2.5
 			if time > _mode_until:
 				var d := Vector2(tx - px, ty - 22 - py)
 				var s := maxf(260, sp * 2.6)
@@ -275,22 +355,24 @@ func _fly(delta: float, tx: float, ty: float) -> void:
 		RECOVER:
 			_fly_to(px - (signf(_swoop.x) if _swoop.x else 1.0) * 40, _seen.y - 90, sp, 260, delta)
 			if time > _mode_until: _go(CHASE, 0)
-	_dir = -1 if b.vx < 0 else 1
+	# de frente para o herói quando briga; no passeio e no rasante, para onde vai
+	var ahead := b.vx if _mode in [PATROL, RECOVER] else _swoop.x if _mode == STRIKE else _seen.x - px
+	if absf(ahead) > 10: _dir = -1 if ahead < 0 else 1
 
 func _golem(aggro: bool, dx: float) -> void:
 	var time: float = w.now
 	if _airborne and b.down and b.vy >= 0:
 		_airborne = false
-		_sq = Vector2(1.18, 0.82)
+		_show("pisao")
 		w.slam(self, true)
 		b.vx = 0
 	if not b.down: return
 	if aggro:
-		_dir = -1 if dx < 0 else 1
+		# com o herói embaixo dele, não fica virando de um lado para o outro
+		if absf(dx) > 14: _dir = -1 if dx < 0 else 1
 		if time > _next_jump:
 			_next_jump = time + 2600
 			_airborne = true
-			_sq = Vector2(0.88, 1.14)
 			Sfx.play("golemJump")
 			b.vel(clampf(clampf(px + dx, min_x, max_x) - px, -220, 220), -560)
 			return
@@ -305,11 +387,9 @@ func _golem(aggro: bool, dx: float) -> void:
 func lunge(tx: float) -> void:
 	if not alive: return
 	var s := -1 if tx < px else 1
-	if not def.flying and not puppet: _dir = s
-	spr.flip = not def.flying and s == -1
-	var t := spr.create_tween()
-	t.tween_property(spr, "rotation_degrees", s * 16, 0.09)
-	t.tween_property(spr, "rotation_degrees", 0, 0.09)
+	if not puppet: _dir = s
+	spr.flip = s == -1
+	if act not in ["strike", "pisao", "salto"]: _show("strike")
 
 func slow(ms: float) -> void:
 	_slow_until = maxf(_slow_until, w.now + ms)
@@ -330,7 +410,11 @@ func react(dir: int, knock := 180.0) -> void:
 	_bar.queue_redraw()
 	spr.material = Art.fill_mat
 	spr.modulate = Color.WHITE
-	_sq = Vector2(0.86, 1.14)
+	_sq = Vector2(0.94, 1.06)
+	# a careta de dor não corta o golpe (nem deixa o chefe travado apanhando sem parar)
+	if act in ["idle", "walk"] and w.now > _pain_at:
+		_pain_at = w.now + (900 if def.boss else 260)
+		_show("hurt")
 	if _hit_t: _hit_t.kill()
 	_hit_t = create_tween()
 	_hit_t.tween_callback(func():
@@ -358,21 +442,26 @@ func puppet_to(p: Array) -> void:
 	_p_strike = p[5] == 1 if p.size() > 5 else null
 	_target = Vector2(p[1], p[2])
 	_dir = int(p[3])
-	_fr = int(p[4]) & 1
-	spr.texture = _tex[_fr]
+	_p_act = ACTS[int(p[6])] if p.size() > 6 and int(p[6]) >= 0 and int(p[6]) < ACTS.size() else ""
 
 func puppet_tick(delta: float) -> void:
 	if not alive: return
 	var at := Vector2(px, py)
-	at = _target if at.distance_to(_target) > 200 else at.lerp(_target, minf(1, delta / 90))
+	var from := at.x
+	var far := at.distance_to(_target) > 200
+	at = _target if far else at.lerp(_target, minf(1, delta / 90))
+	# a velocidade do passo vem do quanto ele andou, amaciada
+	if delta > 0: _p_speed = lerpf(_p_speed, 0.0 if far else (at.x - from) / delta * 1000, minf(1, delta / 120))
 	_place(at)
 	b.vel(0, 0)
-	spr.flip = not def.flying and _dir == -1
+	spr.flip = _dir == -1
 	position = at
+	_animate(delta, _p_speed)
 	_visual(delta)
 
 func net_state() -> Array:
-	return [idx, roundi(px), roundi(py), _dir, _fr, 1 if _mode == STRIKE else 0]
+	var old := 1 if act == "walk" and int(_cycle * 2) % 2 else 0
+	return [idx, roundi(px), roundi(py), _dir, old, 1 if _mode == STRIKE else 0, maxi(0, ACTS.find(act))]
 
 func go_home() -> void:
 	_place(home)
@@ -395,11 +484,17 @@ func kill() -> void:
 	w.fx.dust(position, 6, 0)
 	if _hit_t: _hit_t.kill()
 	spr.material = null
-	spr.modulate = Color(1.0, 0.6, 0.6)
-	var t := create_tween().set_parallel()
-	t.tween_property(spr, "modulate:a", 0.0, 0.28)
-	t.tween_property(spr, "scale", Vector2(1.3, 0.15) * def.scale, 0.28).set_trans(Tween.TRANS_QUAD)
-	t.chain().tween_callback(hide)
+	spr.modulate = Color.WHITE
+	spr.rotation = 0
+	spr.scale = Vector2.ONE * def.scale
+	_pose = ""
+	# cai, se desmancha e some
+	var s := 1.0 if def.boss else 0.42
+	if _fade: _fade.kill()
+	_fade = create_tween().set_parallel()
+	_fade.tween_method(func(k: float): spr.texture = Art.mob(def.id, "death", k), 0.0, 1.0, s)
+	_fade.tween_property(self, "modulate:a", 0.0, s * 0.5).set_delay(s * 0.7)
+	_fade.chain().tween_callback(hide)
 	if not networked: revive_later()
 
 func revive_later() -> void:
@@ -416,8 +511,17 @@ func respawn() -> void:
 	_seen_at = -1e9
 	_target = home
 	spr.modulate = Color.WHITE
-	_sq = Vector2(0.4, 0.4)
+	_next_jump = 0
+	_airborne = false
+	_floor = home.y
+	act = "idle"
+	_pose = ""
 	go_home()
+	# aparece aos poucos em vez de surgir do nada
+	if _fade: _fade.kill()
+	modulate.a = 0
+	_fade = create_tween()
+	_fade.tween_property(self, "modulate:a", 1.0, 0.26)
 	show()
 	_bar.hide()
 

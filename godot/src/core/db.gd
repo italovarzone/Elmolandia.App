@@ -295,7 +295,7 @@ func _build_quest(id: String, phase: int, kind: String, seed_: int) -> Dictionar
 			var boss = monsters["chefe_%d" % phase]
 			mons = [boss.id]
 			title = t("Derrube {name}", {"name": boss.name})
-			text = t("{name} domina o fim de {place}. Derrote-o (ajudar outro jogador também vale).", {"name": boss.name, "place": place})
+			text = t("{name} domina o fim de {place}. Acabe com esse reinado (ajudar outro jogador também vale).", {"name": boss.name, "place": place})
 			effort = 40
 		"ouro":
 			var avg_gold := 0.0

@@ -140,6 +140,7 @@ func setup(id: String, o := {}) -> void:
 	phys.world_w = zone.widthTiles * T
 	add_child(fx)
 	Art.drop_villages("v%d" % int(zone.phase))
+	Art.drop_mobs(zone.spawns.map(func(s): return s.monster))
 	if zone.get("interior", false): _hall()
 	else: _background()
 	_platforms()
@@ -1277,12 +1278,12 @@ func slam(g: Enemy, mine := false) -> void:
 	shake(220, 0.008)
 	fx.dust(g.position + Vector2(-40, 0), 7, -1)
 	fx.dust(g.position + Vector2(40, 0), 7, 1)
-	fx.burst(g.position, Color("#9aa0aa"), 16, 60)
-	fx.ring(g.position, Color(1, 0.9, 0.7, 0.7), 0.3, 2.4, 300)
+	fx.burst(g.position, Color("#d8ccb8"), 16, 60)
+	fx.wave(g.position, "onda_%d" % int(g.def.phase))
 	var p := player
 	if p.b.down and absf(p.px - g.px) < 170 and absf(p.py - g.py) < 40 and now >= p.inv_until:
 		_hurt(roundf(g.def.damage * 0.8), -1 if p.px < g.px else 1, g)
-		State.say(t("A onda de choque do Golem te atingiu! Pule na hora da queda."), "#ff9f8a")
+		State.say(t("A onda de choque de {name} te atingiu! Pule na hora da queda.", {"name": g.def.name}), "#ff9f8a")
 
 func _hurt(raw: float, dir: int, from: Enemy) -> void:
 	var p := player

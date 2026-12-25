@@ -147,6 +147,21 @@ func ring(at: Vector2, c: Color, from: float, to: float, ms: float, delay := 0.0
 		r.create_tween().tween_callback(r.show).set_delay(delay / 1000)
 	go(r, ms, {"scale": Vector2.ONE * to, "modulate:a": 0.0, "rotation": 1.5}, Tween.TRANS_QUAD, Tween.EASE_OUT, delay)
 
+## A onda do chefe corre pelo chão até onde alcança: raízes, cristais, areia, lava ou fogo.
+func wave(at: Vector2, key: String) -> void:
+	for side in [-1, 1]:
+		for i in 5:
+			var p := img(key, at + Vector2(side * (46 + i * 29), 2), 90, {"origin": Vector2(0.5, 1), "scale": Vector2(0.5, 0.01), "rot": side * 0.14})
+			p.flip = side < 0
+			var k := (0.78 - i * 0.07) * randf_range(0.92, 1.08)
+			var t := p.create_tween()
+			t.tween_interval(0.034 * i + 0.001)
+			t.tween_property(p, "scale", Vector2(k, k), 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			t.tween_interval(0.12)
+			t.tween_property(p, "scale:y", 0.01, 0.19).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.parallel().tween_property(p, "modulate:a", 0.2, 0.19)
+			t.tween_callback(p.queue_free)
+
 func sword(at: Vector2, f: int, step: int) -> void:
 	if step == 2:
 		var e := img("estocada", at + Vector2(f * 8, -22), 120, {"origin": Vector2(0, 0.5), "scale": Vector2(f, 1), "add": true})
