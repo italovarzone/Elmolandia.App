@@ -73,12 +73,13 @@ static func info(row: int, me := {}, away := false) -> VBoxContainer:
 
 ## Os atributos que ele dá agora e no outro modo; sem o mascote, os do nível máximo.
 static func _gives(id: String, me: Dictionary, away: bool) -> String:
-	if me.is_empty(): return Ui.t("{list} no nível {n}", {"list": Pet.attr_text(Pet.attrs(id, Pet.MAX_LEVEL, false)), "n": Pet.MAX_LEVEL})
+	if me.is_empty(): return Ui.t("{list} no nível {n}", {"list": _list(id, Pet.MAX_LEVEL, false), "n": Pet.MAX_LEVEL})
 	if me.hp <= 0: return Ui.t("nada enquanto estiver desmaiado")
-	var text := func(a: bool) -> String:
-		var l := Pet.attr_text(Pet.attrs(id, me.level, a))
-		return l if l else Ui.t("nada ainda")
-	return "%s (%s)" % [text.call(away), Ui.t("acompanhando: {list}" if away else "guardado: {list}", {"list": text.call(not away)})]
+	return "%s (%s)" % [_list(id, me.level, away), Ui.t("acompanhando: {list}" if away else "guardado: {list}", {"list": _list(id, me.level, not away)})]
+
+static func _list(id: String, level: int, away: bool) -> String:
+	var l := Pet.attr_text(Pet.attrs(id, level, away))
+	return l if away else l + ", " + Pet.bond_text(level)
 
 static func card(left: Control, right: Control, end: Control, on: bool) -> Control:
 	var top := Ui.row([left, right], 10)
@@ -119,9 +120,9 @@ func build() -> Control:
 	if _owned == null: return Ui.hint("" if note_bad else t("Carregando..."), 16)
 	var cards := []
 	for row in Pet.LIST.size(): if "pet_" + Pet.LIST[row][0] in _owned: cards.append(_card(row))
-	var k := [Ui.hint(t("Só um acompanha por vez: ele luta, busca o que cai no chão, usa as passivas e aprende toda a experiência. Cada guardado vira uma essência em volta do herói e aprende 20%. Todos dão atributos ao herói, que crescem com o nível deles: bem mais acompanhando do que guardado. O nome e o nível são separados em cada personagem.") if cards.size() else t("Você ainda não tem nenhum pet. Escolha o seu na Loja: ele luta do seu lado, busca as moedas e sobe de nível com você."), 15)]
+	var k := [Ui.hint(t("Só um acompanha por vez: ele luta, busca o que cai no chão, usa as passivas e aprende toda a experiência. Cada guardado vira uma essência em volta do herói e aprende 20%. Todos deixam o herói mais forte, e mais ainda conforme sobem de nível: quem acompanha dá até 40 pontos de atributo e aumenta o dano e a vida; cada guardado dá até 12 pontos. O nome e o nível são separados em cada personagem.") if cards.size() else t("Você ainda não tem nenhum pet. Escolha o seu na Loja: ele luta do seu lado, busca as moedas e sobe de nível com você."), 15)]
 	if cards.size():
-		var sum := Ui.row([Ui.label(t("{n} de {max} pets", {"n": cards.size(), "max": Pet.MAX_PETS}), 16, Ui.GOLD, false, true), Ui.label("%s %s" % [t("Bônus de todos juntos:"), Pet.attr_text(State.pet_bonus)], 15, Ui.OK, true)], 14)
+		var sum := Ui.row([Ui.label(t("{n} de {max} pets", {"n": cards.size(), "max": Pet.MAX_PETS}), 16, Ui.GOLD, false, true), Ui.label("%s %s" % [t("Bônus de todos juntos:"), ", ".join([Pet.attr_text(State.pet_bonus)] + ([Pet.bond_text(State.pet_of(State.pet_out).level)] if State.pet_out != null else []))], 15, Ui.OK, true)], 14)
 		sum.get_child(1).size_flags_horizontal = SIZE_EXPAND_FILL
 		k.append(Ui.card(sum))
 		var g := Ui.grid(2, cards, 10)

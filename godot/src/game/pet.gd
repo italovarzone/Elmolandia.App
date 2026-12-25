@@ -20,14 +20,14 @@ const FLIES := ["morceguim", "assombrinho"]
 const PASSIVES := {
 	"gosmito": [["slow", "Baba Grudenta", "A mordida gruda: o monstro fica lento por {n} s.", 1, 3]],
 	"cogumirim": [["heal", "Esporos do Bem", "A cada 6 segundos, cura {n}% da sua vida.", 1, 3]],
-	"besourico": [["shell", "Casco Emprestado", "Você recebe {n}% menos dano.", 3, 12]],
-	"uivinho": [["pack", "Instinto de Matilha", "O monstro que ele morde leva {n}% mais dano seu.", 4, 15]],
-	"morceguim": [["vamp", "Mordida Vampira", "{n}% do dano da mordida vira vida para você.", 20, 60], ["crit", "Sonar", "Acha o ponto fraco: +{n}% de chance de crítico.", 2, 8]],
+	"besourico": [["shell", "Casco Emprestado", "Você recebe {n}% menos dano.", 5, 18]],
+	"uivinho": [["pack", "Instinto de Matilha", "O monstro que ele morde leva {n}% mais dano seu.", 6, 25]],
+	"morceguim": [["vamp", "Mordida Vampira", "{n}% do dano da mordida vira vida para você.", 20, 60], ["crit", "Sonar", "Acha o ponto fraco: +{n}% de chance de crítico.", 4, 14]],
 	"oitopatas": [["poison", "Veneno Caseiro", "A mordida envenena: mais {n}% do dano em 3 segundos.", 40, 150], ["loot", "Teia da Sorte", "Monstros soltam itens {n}% mais vezes.", 5, 25]],
 	"ossudo": [["dig", "Cova do Tesouro", "A cada {n} monstros derrotados, desenterra um saco de moedas.", 12, 6], ["double", "Faro de Osso", "{n}% de chance de o material cair em dobro.", 4, 15]],
 	"assombrinho": [["dodge", "Corpo de Fumaça", "{n}% de chance de o golpe atravessar você.", 4, 12], ["soul", "Colhe-almas", "Cada monstro derrotado devolve {n}% da sua mana.", 1, 4], ["save", "Ainda Não!", "Um golpe fatal deixa você com 1 de vida. Recarrega em {n} s.", 180, 90]],
 	"mordebau": [["gold", "Barriga de Moeda", "Monstros soltam {n}% mais moedas.", 5, 25], ["reach", "Linguão", "Busca o que caiu {n}% mais longe.", 20, 100], ["gift", "Baú Surpresa", "{n}% de chance de cuspir uma poção quando um monstro cai.", 2, 8]],
-	"pedrusco": [["hp", "Pele de Pedra", "+{n}% de vida máxima.", 4, 15], ["quake", "Terremoto", "A cada 4 mordidas, treme o chão: {n}% do dano em todos por perto.", 60, 150], ["thorns", "Bateu, Levou", "Devolve {n}% do dano que você recebe.", 15, 60]],
+	"pedrusco": [["hp", "Pele de Pedra", "+{n}% de vida máxima.", 6, 25], ["quake", "Terremoto", "A cada 4 mordidas, treme o chão: {n}% do dano em todos por perto.", 60, 150], ["thorns", "Bateu, Levou", "Devolve {n}% do dano que você recebe.", 15, 60]],
 }
 const COLORS := {"gosmito": Color("#5fd35a"), "cogumirim": Color("#e5483f"), "besourico": Color("#7f5cf0"), "uivinho": Color("#e0913a"), "morceguim": Color("#e0407a"), "oitopatas": Color("#b04ad8"), "ossudo": Color("#f2e6c4"), "assombrinho": Color("#7fe0ff"), "mordebau": Color("#ffb02e"), "pedrusco": Color("#8fa8bc")}
 const MAX_LEVEL := 50
@@ -60,15 +60,20 @@ static func max_hp(pet: Variant, level: int) -> int: return roundi((60 + 20 * le
 ## Parte do dano do monstro que ele leva: aprende a se defender.
 static func taken(level: int) -> float: return at_level(0.6, 0.3, level)
 
-## Os atributos que ele dá ao herói: o principal (60% dos pontos) e o segundo. Valem como pontos gastos.
-const ATTRS := {"gosmito": ["vida", "recuperacao"], "cogumirim": ["recuperacao", "vida"], "besourico": ["defesa", "vida"], "uivinho": ["forca", "velocidade"], "morceguim": ["agilidade", "velocidade"], "oitopatas": ["agilidade", "mana"], "ossudo": ["forca", "defesa"], "assombrinho": ["mana", "recuperacao"], "mordebau": ["vida", "forca"], "pedrusco": ["defesa", "forca"]}
-## Acompanhando vai de 1 a 10 pontos; guardado, de 0 a 4. Com 8 no nível 50 são 38: uns 13% do que o herói junta até o 100.
+## Os atributos que ele dá ao herói: o principal (metade dos pontos), o segundo e o terceiro. Valem como pontos gastos.
+const ATTRS := {"gosmito": ["vida", "recuperacao", "forca"], "cogumirim": ["recuperacao", "vida", "defesa"], "besourico": ["defesa", "vida", "forca"], "uivinho": ["forca", "velocidade", "agilidade"], "morceguim": ["agilidade", "velocidade", "forca"], "oitopatas": ["agilidade", "mana", "forca"], "ossudo": ["forca", "defesa", "vida"], "assombrinho": ["mana", "recuperacao", "forca"], "mordebau": ["vida", "forca", "defesa"], "pedrusco": ["defesa", "forca", "vida"]}
+## Acompanhando vai de 4 a 40 pontos; guardado, de 1 a 12. Com 8 no nível 50 são 124: uns 40% do que o herói junta.
 static func attr_points(level: int, away: bool) -> int:
-	return floori(level * 4.0 / MAX_LEVEL) if away else 1 + floori(level * 9.0 / MAX_LEVEL)
+	return 1 + floori(level * 11.0 / MAX_LEVEL) if away else 4 + floori(level * 36.0 / MAX_LEVEL)
+## Metade no principal, 30% no segundo e o resto no terceiro.
 static func attrs(pet: String, level: int, away: bool) -> Dictionary:
 	var n := attr_points(level, away)
-	var second := floori(n * 0.4)
-	return {ATTRS[pet][0]: n - second, ATTRS[pet][1]: second}
+	var second := floori(n * 0.3 + 0.5)
+	var third := floori(n * 0.2)
+	return {ATTRS[pet][0]: n - second - third, ATTRS[pet][1]: second, ATTRS[pet][2]: third}
+## Laço: quem acompanha ainda aumenta o dano e a vida máxima do herói, em porcentagem.
+static func bond(level: int) -> float: return at_level(3, 15, level)
+static func bond_text(level: int) -> String: return Ui.t("+{n}% de dano e de vida", {"n": _short(bond(level))})
 static func attr_text(sum: Dictionary) -> String:
 	var l := []
 	for a in Db.attributes: if sum.get(a.id, 0): l.append("+%d %s" % [sum[a.id], a.name])

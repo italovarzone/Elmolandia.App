@@ -278,6 +278,13 @@ var pet_bonus: Dictionary:
 			for k in a: _bonus[k] = _bonus.get(k, 0) + a[k]
 		return _bonus
 
+## O laço com quem acompanha: aumento do dano e da vida máxima, em fração.
+var pet_bond: float:
+	get:
+		if _peek or character.get("id", "") == "": return 0.0
+		var out = pet_out
+		return Pet.bond(pet_of(out).level) / 100 if out != null else 0.0
+
 func set_pet(pet: Variant, away := false) -> void:
 	character.pet = pet
 	character.petAway = away
@@ -546,13 +553,13 @@ var full_kit: int:
 var max_hp: float:
 	get:
 		var b: float = helmet.baseHp + helmet.hpPerLevel * (level - 1) + attr_total("vida") * 12 + gear_sum("hp")
-		return roundf(b * (1.0 + Db.SET_HP if full_kit else 1.0) * (1.0 + pet_stat("hp") / 100))
+		return roundf(b * (1.0 + Db.SET_HP if full_kit else 1.0) * (1.0 + pet_stat("hp") / 100 + pet_bond))
 var max_mp: float:
 	get: return roundf(helmet.baseMp + helmet.mpPerLevel * (level - 1) + attr_total("mana") * 8 + gear_sum("mp"))
 var attack: float:
 	get: return roundf(helmet.baseAtk + helmet.atkPerLevel * (level - 1) + gear_sum("atk"))
 var damage_mult: float:
-	get: return (1.0 + attr_total("forca") * 0.04) * (1.0 + Db.SET_DAMAGE if full_kit else 1.0)
+	get: return (1.0 + attr_total("forca") * 0.04) * (1.0 + Db.SET_DAMAGE if full_kit else 1.0) * (1.0 + pet_bond)
 var move_speed: float:
 	get: return helmet.speed * (1.0 + minf(0.6, attr_total("velocidade") * 0.02) + passive("pes_leves", "speed") + gear_sum("speed"))
 var run_speed: float:

@@ -1395,7 +1395,8 @@ func _pickup(at: Vector2, id: String, qty: int) -> void:
 	p.id = id
 	p.qty = qty
 	p.n = Img.new("moeda" if id == "moeda" else "item_" + id, Vector2(0.5, 0.5), 90)
-	var s := p.n.size
+	if id.begins_with("eq_"): p.n.scale = Vector2(0.8, 0.8)
+	var s := p.n.size * p.n.scale
 	p.b = Phys.Body.new(at.x - s.x / 2, at.y - s.y / 2, s.x, s.y)
 	p.b.bounce = 0.4
 	p.b.drag = 300
@@ -1955,7 +1956,7 @@ func _sync_ground() -> void:
 			_ignored.erase(g)
 	for g in Net.ground.values():
 		if _ground.has(g.gid): continue
-		var n := fx.img("item_" + g.item if Art.has("item_" + g.item) else "moeda", Vector2(g.x, g.y - 14), 90)
+		var n := fx.img("item_" + g.item if Art.has("item_" + g.item) else "moeda", Vector2(g.x, g.y - 14), 90, {"scale": Vector2(0.8, 0.8)} if g.item.begins_with("eq_") else {})
 		if _last_drop and _last_drop.item == g.item and _last_drop.qty == int(g.qty) and now - _last_drop.at < 3000:
 			_ignored[g.gid] = true
 			_last_drop = {}

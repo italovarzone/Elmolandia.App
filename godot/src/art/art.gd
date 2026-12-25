@@ -9,6 +9,9 @@ const BONE := 6.0
 const FOOT_H := 2.0
 const HERO_H := 48
 const HERO_W := 32
+## Tela do corpo inteiro, em pixels da imagem: os pés ficam no meio da borda de baixo.
+const BODY_W := 112
+const BODY_H := 124
 
 var fill_mat: ShaderMaterial
 var add_mat: CanvasItemMaterial
@@ -22,6 +25,9 @@ var mobs: Dictionary ## folhas de quadros dos monstros (data/folhas.json)
 var _acts: Dictionary
 var _mob_pages := {}
 var _mob_frames := {}
+var _pieces: Dictionary ## peças dos kits (data/kits.json): [x, y, largura, altura, deslocamento x, y]
+var _kits: Image
+var _leg_px := {} ## pontos das peças das pernas já usadas
 
 func _ready() -> void:
 	A = Db.art.hero
@@ -31,6 +37,13 @@ func _ready() -> void:
 	var faces: Texture2D = load("res://art/mob/retratos.webp")
 	for id in mobs: _tex[id + "_0"] = _cut(faces, mobs[id].face)
 	for n in f.ondas: _tex["onda_" + n] = _cut(faces, f.ondas[n])
+	var k: Dictionary = Db.read_json("res://data/kits.json")
+	_pieces = k.pecas
+	_kits = (load("res://art/kits.webp") as Texture2D).get_image()
+	if _kits.is_compressed(): _kits.decompress()
+	_kits.convert(Image.FORMAT_RGBA8)
+	var icons: Texture2D = load("res://art/kits_icones.webp")
+	for id in k.icones: _tex["item_" + id] = _cut(icons, k.icones[id])
 	fill_mat = ShaderMaterial.new()
 	fill_mat.shader = load("res://shaders/cor.gdshader")
 	add_mat = CanvasItemMaterial.new()
@@ -164,7 +177,7 @@ func reach_bonus(helmet: String, gear: String) -> float:
 	if helmet == "mago": return roundf(t * 1.5) + roundf(t * 0.3)
 	return 0.0
 
-func _palette(id: String, look: Dictionary) -> Dictionary:
+func _palette(look: Dictionary) -> Dictionary:
 	var d := Db.art
 	var skin = d.skins[look.skin]
 	var tunic = d.tunics[look.tunic]
@@ -176,12 +189,58 @@ func _palette(id: String, look: Dictionary) -> Dictionary:
 		"r": int(hair.base), "R": int(hair.shade), "z": int(hair.shade), "G": 0x2a2a30, "L": 0x16161e, "W": 0xffffff,
 		"V": mix(int(tunic.base), 0xffffff, 0.35), "X": mix(int(tunic.shade), 0, 0.25), "C": int(cape.base), "c": int(cape.shade),
 	}
-	for k in A.HELMET_PALETTES[id]:
-		p[k] = int(A.HELMET_PALETTES[id][k])
 	return p
 
-func _kit(helmet: String, tier: int) -> Array:
-	return Db.kits[helmet][tier - 1].colors.map(func(c): return int(c))
+## Pinta uma peça com a origem dela (pés, ombro, quadril...) em x, y.
+func _piece(img: Image, key: String, x: int, y: int) -> void:
+	var p: Array = _pieces[key]
+	img.blend_rect(_kits, Rect2i(p[0], p[1], p[2], p[3]), Vector2i(x + int(p[4]), y + int(p[5])))
+
+## Pontos cheios de uma peça da perna, por linha, para girar depressa.
+func _piece_px(key: String) -> PackedInt32Array:
+	if not _leg_px.has(key):
+		var p: Array = _pieces[key]
+		_leg_px[key] = _kits.get_region(Rect2i(p[0], p[1], p[2], p[3])).get_data().to_int32_array()
+	return _leg_px[key]
+
+## Peça da perna girada em torno da origem (graus, no sentido do relógio), sem borrar.
+func _piece_turned(out: PackedInt32Array, px: PackedInt32Array, p: Array, at: Vector2, deg: float) -> void:
+	var t := Transform2D(deg_to_rad(deg), at)
+	var pw := int(p[2])
+	var ph := int(p[3])
+	var box := t * Rect2(p[4], p[5], pw, ph)
+	var inv := t.affine_inverse()
+	var x0 := maxi(0, floori(box.position.x))
+	var x1 := mini(BODY_W, ceili(box.end.x))
+	var du := inv.x.x
+	var dv := inv.x.y
+	for y in range(maxi(0, floori(box.position.y)), mini(BODY_H, ceili(box.end.y))):
+		var q := inv * Vector2(x0 + 0.5, y + 0.5)
+		var u := q.x - float(p[4])
+		var v := q.y - float(p[5])
+		var o := y * BODY_W
+		for x in range(x0, x1):
+			if u >= 0.0 and v >= 0.0 and u < pw and v < ph:
+				var c := px[int(v) * pw + int(u)]
+				if c < 0: out[o + x] = c # opaco: o alfa cheio deixa o número negativo
+			u += du
+			v += dv
+
+## As peças de cada parte do boneco: a do kit vestido ou a da aparência.
+func _worn(helmet: String, look: Dictionary, gear: String) -> Dictionary:
+	var t := []
+	for c in gear: t.append("0123456789a".find(c))
+	var kit := func(part: String, tier: int) -> String: return "%s_%s_%d" % [part, helmet, tier]
+	return {
+		"arma": kit.call("arma", t[0]),
+		"elmo": kit.call("elmo", t[1]) if t[1] else "",
+		"peito": kit.call("peito", t[2]) if t[2] else "",
+		"manga": kit.call("manga", t[2]) if t[2] else "%s_roupa_%d" % ["longa" if helmet == "arqueiro" else "manga", look.tunic],
+		"tras": kit.call("tras", t[2]) if t[2] else "tras_roupa_%d" % look.tunic,
+		"coxa": ["coxa", "_%s_%d" % [helmet, t[3]] if t[3] else "_calca_%d" % look.pants],
+		"canela": ["canela", "_%s_%d" % [helmet, t[4]] if t[4] else "_pele_%d" % look.skin if t[3] else "_calca_%d" % look.pants],
+		"pe": ["pe", "_%s_%d" % [helmet, t[4]] if t[4] else "_bota_%d" % look.boots],
+	}
 
 ## Conjunto de texturas do herói vestido: {idle, n_<quadro>, cape0..2, arm, back}. Gerado uma vez por combinação.
 func hero(helmet: String, look: Dictionary, gear := "00000", motion := true) -> Dictionary:
@@ -191,54 +250,32 @@ func hero(helmet: String, look: Dictionary, gear := "00000", motion := true) -> 
 	var set_: Dictionary = _hero.get(key, {})
 	if set_ and (set_.motion or not motion):
 		return set_
-	var tier := []
-	for c in gear:
-		tier.append("0123456789a".find(c))
-	var arma: int = tier[0]
-	var elmo: int = tier[1]
-	var peitoral: int = tier[2]
-	var shorts: int = tier[3]
-	var bota: int = tier[4]
-	var pal := _palette(helmet, look)
-	var helmet_layers := []
-	if elmo:
-		helmet_layers.append(A.HELMET_ART[helmet])
-		var k := _kit(helmet, elmo)
-		pal.h = k[0]; pal.H = k[2]; pal.g = k[1]
-		if elmo >= 4: helmet_layers.append(A.HELMET_ORNAMENTS[helmet][1 if elmo >= 7 else 0])
-		if elmo >= 10: helmet_layers.append(A.WINGS)
-	var torso := []
-	if peitoral:
-		var k := _kit(helmet, peitoral)
-		pal.t = k[0]; pal.T = k[2]; pal.y = k[1]; pal.b = k[2]
-		if peitoral >= 4: torso.append(A.PAULDRONS)
-		if peitoral >= 7: torso.append(A.EMBLEM)
-	var thigh: int = _kit(helmet, shorts)[0] if shorts else pal.p
-	var shin: int = _kit(helmet, bota)[2] if bota else (pal.s if shorts else pal.p)
-	var boot: int = _kit(helmet, bota)[0] if bota else pal.o
-	var front := [[] if peitoral else A.OUTFIT_LAYERS[look.outfit], A.EYE_LAYERS[look.eyes], A.BROW_LAYERS[look.brows], A.BEARD_LAYERS[look.beard], A.GLASSES_LAYERS[look.glasses], A.HAIR_LAYERS[look.hair] if elmo else []]
+	var worn := _worn(helmet, look, gear)
+	var pal := _palette(look)
+	var front := [[] if worn.peito else A.OUTFIT_LAYERS[look.outfit], A.EYE_LAYERS[look.eyes], A.BROW_LAYERS[look.brows], A.BEARD_LAYERS[look.beard], A.GLASSES_LAYERS[look.glasses], A.HAIR_LAYERS[look.hair] if worn.elmo else []]
 	var hi := [A.FACE_DETAIL]
-	if not elmo: hi.append(A.EAR_DETAIL)
-	if peitoral < 4: hi.append(A.OUTFIT_DETAIL)
-	if not elmo: hi.append(A.HAIR_HI[look.hair])
+	if not worn.elmo: hi.append(A.EAR_DETAIL)
+	# a túnica do mago tem cintura fina: o tronco reto de baixo não aparece
+	var robe: bool = helmet == "mago" and worn.peito != ""
+	if not robe: hi.append(A.OUTFIT_DETAIL)
+	if not worn.elmo: hi.append(A.HAIR_HI[look.hair])
 	if look.eyes == 0 and look.glasses == 0: hi.append(A.EYE_SPARKLE)
-	var body: Array = [A.HEAD + A.TORSO] + front + torso + helmet_layers
-	var jobs := [] # [nome, quadro, camadas, detalhes]
+	var body: Array = [A.HEAD if robe else A.HEAD + A.TORSO] + front
+	# cabeça e tronco são os mesmos em todos os quadros, menos no que pisca
+	var top := _upper(body, hi, pal)
+	var jobs := [] # [nome, quadro, tronco]
 	if not set_:
-		jobs.append(["idle", "idle", ([A.CAPE_LAYER] if look.cape else []) + body, hi])
-		jobs.append(["n_idle", "idle", body, hi])
+		jobs.append(["idle", "idle", _upper([A.CAPE_LAYER] + body, hi, pal) if look.cape else top])
+		jobs.append(["n_idle", "idle", top])
 	if motion:
 		for f in A.HERO_POSES:
 			if f != "idle":
-				jobs.append(["n_" + f, f, body, hi + [A.BLINK_DETAIL] if f == "blink" and look.glasses == 0 else hi])
+				jobs.append(["n_" + f, f, _upper(body, hi + [A.BLINK_DETAIL], pal) if f == "blink" and look.glasses == 0 else top])
 	var out := []
 	out.resize(jobs.size())
-	var work := func(i: int) -> void:
-		var j: Array = jobs[i]
-		var px := _epx(_low(j[2], pal, 16, 24), 16, 24)
-		_stamp_hi(px, j[3], pal)
-		_legs(px, A.HERO_POSES[j[1]], thigh, shin, boot)
-		out[i] = _finish(px, HERO_W, HERO_H)
+	for p in [worn.canela, worn.pe, worn.coxa]: # antes dos trabalhos em paralelo, que só leem
+		for fill in ["", "_"]: _piece_px(p[0] + fill + p[1])
+	var work := func(i: int) -> void: out[i] = _body(jobs[i][2], worn, A.HERO_POSES[jobs[i][1]])
 	if jobs.size() > 3:
 		var id := WorkerThreadPool.add_group_task(work, jobs.size(), -1, true)
 		WorkerThreadPool.wait_for_group_task_completion(id)
@@ -250,14 +287,8 @@ func hero(helmet: String, look: Dictionary, gear := "00000", motion := true) -> 
 		if look.cape:
 			for i in 3:
 				set_["cape%d" % i] = ImageTexture.create_from_image(_finish(_epx(_low([A.CAPE_FRAMES[i]], pal, 4, 10), 4, 10), 8, 20))
-		var skin = Db.art.skins[look.skin]
-		var sk := [int(skin.base), int(skin.shade)]
-		var tun = Db.art.tunics[look.tunic]
-		set_.arm = _arm(helmet, arma, sk, _kit(helmet, peitoral)[0] if peitoral else int(tun.base))
-		var p := Painter.new(10, 16)
-		p.sleeve(5, _kit(helmet, peitoral)[2] if peitoral else int(tun.shade))
-		p.fist(5, 8, [sk[1], mix(sk[1], 0, 0.25)])
-		set_.back = p.done()
+		set_.arm = _arm([worn.arma, worn.manga], "punho_%d" % look.skin, 16 if helmet == "arqueiro" else 12)
+		set_.back = _arm([worn.tras], "punho_tras_%d" % look.skin, 12)
 	set_.motion = motion or set_.get("motion", false)
 	set_.key = key
 	# guarda os conjuntos mais recentes: trocar de roupa muitas vezes não acumula memória
@@ -305,41 +336,53 @@ func _stamp_hi(px: PackedInt32Array, hi: Array, pal: Dictionary) -> void:
 				var c = pal.get(row[x])
 				if c != null: px[y * HERO_W + x] = c
 
-func _legs(px: PackedInt32Array, pose: Dictionary, thigh: int, shin: int, boot: int) -> void:
-	var upper := px.duplicate()
-	px.fill(-1)
-	var drop := int(pose.drop)
-	for leg in [[14.0, pose.far, -0.28], [18.0, pose.near, 0.0]]:
-		var a := deg_to_rad(leg[1].a)
-		var ak := deg_to_rad(leg[1].a - leg[1].k)
-		var hip := Vector2(leg[0], HIP_Y + drop - 1)
-		var knee := hip + Vector2(sin(a), cos(a)) * BONE
-		var ank := knee + Vector2(sin(ak), cos(ak)) * BONE
-		var tilt := deg_to_rad(maxf(-12, (leg[1].k - leg[1].a) * 0.55))
-		var toe := ank + Vector2(cos(tilt), sin(tilt)) * 4
-		var parts := [[hip, knee, 2.3, thigh], [knee, ank, 2.0, shin], [ank, ank, 2.3, boot], [ank, toe, 1.5, boot]]
-		for p in parts: _bone(px, p[0], p[1], p[2] + 1, OUTLINE)
-		for p in parts: _bone(px, p[0], p[1], p[2], tone(p[3], leg[2]) if leg[2] != 0.0 else p[3])
-	for y in HERO_H - drop:
-		for x in HERO_W:
-			var c := upper[y * HERO_W + x]
-			if c >= 0: px[(y + drop) * HERO_W + x] = c
+func _upper(layers: Array, hi: Array, pal: Dictionary) -> Image:
+	var px := _epx(_low(layers, pal, 16, 24), 16, 24)
+	_stamp_hi(px, hi, pal)
+	return _finish(px, HERO_W, HERO_H, false)
 
-func _bone(px: PackedInt32Array, a: Vector2, b: Vector2, r: float, c: int) -> void:
-	var n := maxi(1, ceili(a.distance_to(b) * 2))
-	var span := ceili(r)
-	for i in n + 1:
-		var cx := floori(a.x + (b.x - a.x) * i / n + 0.5)
-		var cy := floori(a.y + (b.y - a.y) * i / n + 0.5)
-		for dy in range(-span, span + 1):
-			for dx in range(-span, span + 1):
-				var x := cx + dx
-				var y := cy + dy
-				if dx * dx + dy * dy <= r * r and x >= 0 and y >= 0 and x < HERO_W and y < HERO_H:
-					px[y * HERO_W + x] = c
+## Um quadro do corpo: a perna de trás na sombra, a da frente, o tronco, o peitoral e o elmo.
+func _body(top: Image, worn: Dictionary, pose: Dictionary) -> Image:
+	var px := PackedInt32Array()
+	px.resize(BODY_W * BODY_H)
+	var drop := int(pose.drop)
+	for leg in [[-4, pose.far], [4, pose.near]]:
+		var bend: float = leg[1].k - leg[1].a
+		var a := deg_to_rad(leg[1].a)
+		var hip := Vector2(BODY_W / 2.0 + leg[0], BODY_H + (HIP_Y + drop - 1 - HERO_H) * 2)
+		var knee := hip + Vector2(sin(a), cos(a)) * BONE * 2
+		var ank := knee + Vector2(sin(deg_to_rad(-bend)), cos(deg_to_rad(-bend))) * BONE * 2
+		# primeiro todos os contornos, depois os miolos: não fica risco nas juntas
+		for fill in ["", "_"]:
+			for p in [[worn.canela, knee, bend], [worn.pe, ank, maxf(-12, bend * 0.55)], [worn.coxa, hip, -leg[1].a]]:
+				var key: String = p[0][0] + fill + p[0][1]
+				_piece_turned(px, _leg_px[key], _pieces[key], (p[1] + Vector2(0.5, 0.5)).floor(), p[2])
+		if leg[0] < 0: # a de trás fica na sombra
+			for i in range(BODY_W * (BODY_H - 60), px.size()):
+				var c := px[i]
+				if c: px[i] = (((c & 255) * 184) >> 8) | ((((c >> 8) & 255) * 184) & 0xff00) | (((((c >> 16) & 255) * 184) & 0xff00) << 8) | -16777216
+	var img := Image.create_from_data(BODY_W, BODY_H, false, Image.FORMAT_RGBA8, px.to_byte_array())
+	img.blend_rect(top, Rect2i(0, 0, top.get_width(), top.get_height()), Vector2i((BODY_W - top.get_width()) / 2, BODY_H - top.get_height() + drop * 2))
+	for k in [worn.peito, worn.elmo]: if k: _piece(img, k, BODY_W / 2, BODY_H + drop * 2)
+	img.fix_alpha_edges()
+	return img
+
+## Um braço apontado para baixo, com o ombro no meio da borda de cima; `hand` é a altura da mão.
+func _arm(keys: Array, fist: String, hand: int) -> Texture2D:
+	var half := 2
+	var tall := (hand + 6) * 2
+	for k in keys:
+		var p: Array = _pieces[k]
+		half = maxi(half, maxi(-int(p[4]), int(p[4] + p[2])))
+		tall = maxi(tall, int(p[5] + p[3]))
+	var img := Image.create_empty(half * 2, tall, false, Image.FORMAT_RGBA8)
+	for k in keys: _piece(img, k, half, 0)
+	_piece(img, fist, half, hand * 2)
+	img.fix_alpha_edges()
+	return ImageTexture.create_from_image(img)
 
 ## Luz na borda de cima, sombra embaixo e contornos internos na cor da parte; depois amplia mais uma vez.
-func _finish(px: PackedInt32Array, w: int, h: int) -> Image:
+func _finish(px: PackedInt32Array, w: int, h: int, bleed := true) -> Image:
 	var out := px.duplicate()
 	for y in h:
 		for x in w:
@@ -373,144 +416,5 @@ func _finish(px: PackedInt32Array, w: int, h: int) -> Image:
 		bytes[i * 4 + 2] = c & 255
 		bytes[i * 4 + 3] = 255
 	var img := Image.create_from_data(w * 2, h * 2, false, Image.FORMAT_RGBA8, bytes)
-	img.fix_alpha_edges()
+	if bleed: img.fix_alpha_edges()
 	return img
-
-func _arm(helmet: String, tier: int, skin: Array, sleeve: int) -> Texture2D:
-	var m := 0
-	var l := 0
-	var a := 0
-	if tier:
-		var k := _kit(helmet, tier)
-		m = k[0]; l = k[1]; a = k[2]
-	var p: Painter
-	if helmet == "guerreiro":
-		var blade := 24 + tier * 2 if tier else 26
-		var w := 22 if tier >= 5 else 16
-		var h := 18 + blade + 6 if tier else 48
-		var cx := w / 2.0
-		p = Painter.new(w, h)
-		if tier >= 8: p.rect(cx - 6, 16, 12, blade + 6, l, 0.3)
-		p.sleeve(cx, sleeve)
-		p.rect(1, 14, w - 2, 5, OUTLINE)
-		p.rect(2, 15, w - 4, 3, a if tier else 0xd9b24a)
-		p.rect(cx - 4, 18, 8, blade, OUTLINE)
-		p.tri(cx - 4, 18 + blade, cx + 4, 18 + blade, cx, h, OUTLINE)
-		p.rect(cx - 3, 18, 6, blade - 1, l if tier else 0xdfe6ee)
-		p.tri(cx - 3, 17 + blade, cx + 3, 17 + blade, cx, h - 2, l if tier else 0xdfe6ee)
-		if tier: p.rect(cx, 20, 2, blade - 6, m)
-		p.rect(cx - 3, 18, 1 if tier else 2, blade - 2, 0xffffff)
-		p.fist(cx, 8, skin)
-	elif helmet == "arqueiro":
-		var r := 16 + roundi(tier * 0.8)
-		var w := r * 2 + 6 if tier else 36
-		p = Painter.new(w, maxi(24, r + 8))
-		var cx := w / 2.0
-		p.sleeve(cx, sleeve)
-		p.arc(cx, 2, r, 15, 165, 5, OUTLINE)
-		p.arc(cx, 2, r, 17, 163, 3, m if tier else 0x9a6a35)
-		if tier:
-			for d in [17.0, 163.0]:
-				p.circle(cx + cos(deg_to_rad(d)) * r, 2 + sin(deg_to_rad(d)) * r, 3 if tier >= 6 else 2, a)
-		var ey := 2 + sin(deg_to_rad(15)) * r
-		var ex := cos(deg_to_rad(15)) * r - 0.5
-		p.rect(cx - ex, ey - 0.5, ex * 2, 1, l if tier else 0xf4efe0)
-		p.fist(cx, 12, skin)
-	else:
-		var staff := 40 + roundi(tier * 1.5)
-		var orb := 5 + roundi(tier * 0.3)
-		var w := orb * 2 + 12 if tier else 18
-		p = Painter.new(w, staff + orb + 6 if tier else 54)
-		var cx := w / 2.0
-		var oy := staff + 2 if tier else 47
-		p.rect(cx - 3, 4, 6, staff, OUTLINE)
-		p.rect(cx - 2, 4, 4, staff, a if tier else 0x7a4f2c)
-		p.sleeve(cx, sleeve)
-		p.fist(cx, 8, skin)
-		p.circle(cx, oy, orb + 3, l if tier else 0xffe066, 0.35)
-		if tier >= 5:
-			p.tri(cx - orb - 3, oy - orb, cx - orb + 1, oy - 1, cx - orb - 1, oy + orb + 2, OUTLINE)
-			p.tri(cx + orb + 3, oy - orb, cx + orb - 1, oy - 1, cx + orb + 1, oy + orb + 2, OUTLINE)
-		p.circle(cx, oy, orb + 1, OUTLINE)
-		p.circle(cx, oy, orb, m if tier else 0x8ad8ff)
-		p.rect(cx - 2, oy - 3, 2, 2, l if tier else 0xffffff)
-	return p.done()
-
-## Desenho de formas com bordas suaves, no dobro da resolução.
-class Painter:
-	var img: Image
-	var w: int
-	var h: int
-
-	func _init(w_: int, h_: int) -> void:
-		w = w_ * 2
-		h = h_ * 2
-		img = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
-
-	func done() -> Texture2D:
-		img.fix_alpha_edges()
-		return ImageTexture.create_from_image(img)
-
-	func _shape(r: Rect2, c: int, a: float, sdf: Callable) -> void:
-		var col := Art.rgb(c)
-		var x0 := maxi(0, floori(r.position.x * 2) - 1)
-		var y0 := maxi(0, floori(r.position.y * 2) - 1)
-		for y in range(y0, mini(h, ceili(r.end.y * 2) + 1)):
-			for x in range(x0, mini(w, ceili(r.end.x * 2) + 1)):
-				var d: float = sdf.call(Vector2(x + 0.5, y + 0.5) / 2.0)
-				var k := clampf(0.5 - d * 2.0, 0, 1) * a
-				if k > 0.0:
-					col.a = k
-					img.set_pixel(x, y, img.get_pixel(x, y).blend(col))
-
-	func rect(x: float, y: float, rw: float, rh: float, c: int, a := 1.0) -> void:
-		var r := Rect2(x, y, rw, rh)
-		var ctr := r.get_center()
-		var hs := r.size / 2
-		_shape(r, c, a, func(p: Vector2) -> float:
-			var q := (p - ctr).abs() - hs
-			return maxf(q.x, q.y))
-
-	func rrect(x: float, y: float, rw: float, rh: float, rad: float, c: int) -> void:
-		var r := Rect2(x, y, rw, rh)
-		var ctr := r.get_center()
-		var hs := r.size / 2 - Vector2(rad, rad)
-		_shape(r, c, 1.0, func(p: Vector2) -> float:
-			var q := (p - ctr).abs() - hs
-			return q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0) - rad)
-
-	func circle(x: float, y: float, rad: float, c: int, a := 1.0) -> void:
-		_shape(Rect2(x - rad, y - rad, rad * 2, rad * 2), c, a, func(p: Vector2) -> float: return p.distance_to(Vector2(x, y)) - rad)
-
-	func arc(x: float, y: float, rad: float, d0: float, d1: float, wid: float, c: int) -> void:
-		_shape(Rect2(x - rad - wid, y - rad - wid, (rad + wid) * 2, (rad + wid) * 2), c, 1.0, func(p: Vector2) -> float:
-			var v := p - Vector2(x, y)
-			var ang := rad_to_deg(v.angle())
-			if ang < d0 or ang > d1: return 9.0
-			return absf(v.length() - rad) - wid / 2)
-
-	func tri(x0: float, y0: float, x1: float, y1: float, x2: float, y2: float, c: int) -> void:
-		var pts := [Vector2(x0, y0), Vector2(x1, y1), Vector2(x2, y2)]
-		var sg := signf((pts[1] - pts[0]).cross(pts[2] - pts[0]))
-		var r := Rect2(pts[0], Vector2.ZERO).expand(pts[1]).expand(pts[2])
-		_shape(r, c, 1.0, func(p: Vector2) -> float:
-			var d := -99.0
-			for i in 3:
-				var e: Vector2 = pts[(i + 1) % 3] - pts[i]
-				d = maxf(d, -sg * e.cross(p - pts[i]) / e.length())
-			return d)
-
-	func sleeve(cx: float, c: int) -> void:
-		rect(cx - 4, 0, 8, 10, Art.OUTLINE)
-		rect(cx - 3, 1, 6, 8, c)
-		rect(cx - 3, 7, 6, 2, Art.mix(c, 0, 0.3))
-
-	func fist(cx: float, y: float, skin: Array) -> void:
-		rrect(cx - 5, y, 10, 8, 3, Art.OUTLINE)
-		rect(cx + 3, y + 2, 3, 4, Art.OUTLINE)
-		rrect(cx - 4, y + 1, 8, 6, 2, skin[0])
-		rect(cx + 4, y + 3, 1, 2, skin[0])
-		rect(cx - 4, y + 5, 8, 1, skin[1])
-		rect(cx - 3, y + 6, 6, 1, skin[1])
-		for dx in [-3, -1, 1]: rect(cx + dx, y + 3, 1, 2, skin[1])
-		rect(cx - 3, y + 1, 3, 1, Art.mix(skin[0], 0xffffff, 0.35))

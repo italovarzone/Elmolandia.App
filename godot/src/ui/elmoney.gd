@@ -119,7 +119,7 @@ func build() -> Control:
 		k.append(Ui.row([Ui.title(t("Mascotes")), Ui.spacer(), Ui.btn(t("Meus pets"), "ouro", see_pets.emit, 15)]))
 		k.append(Ui.hint(t("Acompanhando, o mascote ataca sozinho os monstros por perto, busca o que cai no chão, usa as passivas e aprende toda a experiência que você ganha. Guardado, vira uma essência em volta do herói e aprende só 20%. O nível vai até 50, separado em cada personagem, e nada disso tira experiência de você.")))
 		k.append(Ui.label(t("Você tem {n} de {max} pets.", {"n": _pet_count(), "max": Pet.MAX_PETS}), 16, Ui.GOLD, false, true))
-		k.append(Ui.hint(t("Cada conta pode ter até {n}, e a compra não tem troca: escolha com calma. Só um acompanha por vez, e todos dão atributos ao herói.", {"n": Pet.MAX_PETS})))
+		k.append(Ui.hint(t("Cada conta pode ter até {n}, e a compra não tem troca: escolha com calma. Só um acompanha por vez, e todos deixam o herói bem mais forte.", {"n": Pet.MAX_PETS})))
 		k.append(Ui.hint(t("Os monstros revidam. Quase sem vida, ele recua e se recupera; se desmaiar, só volta com a Poção Pet, do Mercador Bento.")))
 		var g := Ui.grid(2, pets, 10)
 		g.size_flags_horizontal = SIZE_EXPAND_FILL

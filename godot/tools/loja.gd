@@ -323,8 +323,9 @@ func luta(g: Game) -> void:
 	var cr := State.crit_chance
 	var tk := State.damage_taken_mult
 	var b0 := State.pet_bonus.duplicate()
+	var vida := func() -> float: return (State.pet_bonus.get("vida", 0) - b0.get("vida", 0)) * 12.0
 	leva("pedrusco", 50)
-	check_("pele de pedra", absf(State.max_hp / hp0 - 1.15) < 0.01)
+	check_("pele de pedra", absf(State.max_hp / ((hp0 + vida.call()) * 1.4) - 1) < 0.005)
 	w._pet_bites = 3
 	await bate(w, e, 1500)
 	check_("terremoto", w._pet_bites >= 4)
@@ -333,11 +334,11 @@ func luta(g: Game) -> void:
 	w._hurt(40, 1, e)
 	check_("devolve", e.hp < 1e6)
 	leva("pedrusco", 50, true)
-	check_("guardado nao da vida", State.max_hp == hp0)
+	check_("guardado nao da vida", absf(State.max_hp - hp0 - vida.call()) < 2)
 	leva("morceguim", 50)
-	check_("sonar", absf(State.crit_chance - cr - 0.08 - (State.pet_bonus.get("agilidade", 0) - b0.get("agilidade", 0)) * 0.005) < 0.0001 and State.pet_bonus.agilidade == 6)
+	check_("sonar", absf(State.crit_chance - cr - 0.14 - (State.pet_bonus.get("agilidade", 0) - b0.get("agilidade", 0)) * 0.005) < 0.0001 and State.pet_bonus.agilidade >= 20)
 	leva("besourico", 50)
-	check_("casco", absf(State.damage_taken_mult / tk - 0.88 * Db.defense_mult(State.attr_total("defesa")) / Db.defense_mult(State.attr("defesa") + b0.get("defesa", 0))) < 0.0001 and State.pet_bonus.defesa >= 6)
+	check_("casco", absf(State.damage_taken_mult / tk - 0.82 * Db.defense_mult(State.attr_total("defesa")) / Db.defense_mult(State.attr("defesa") + b0.get("defesa", 0))) < 0.0001 and State.pet_bonus.defesa >= 20)
 	check_("perfil de outro nao usa o meu", absf(State.stats_of({"helmet": "guerreiro", "level": 30, "attributes": {}, "powers": {}, "equipment": {}}).taken - 1) < 0.0001)
 	leva("assombrinho", 50)
 	w._pet_save_at = 0
@@ -583,14 +584,14 @@ func oito(g: Game) -> void:
 	var soma := func(): return State.pet_bonus.values().reduce(func(a, b): return a + b, 0)
 	for id in ids: State.data.pets[id].level = 50
 	State.set_pet("gosmito")
-	check_("8 no nivel 50: 38 pontos", soma.call() == 38)
+	check_("8 no nivel 50: 124 pontos", soma.call() == 124)
 	var hp50 := State.max_hp
 	var free := State.attr_points
 	State.set_pet("gosmito", true)
-	check_("todos guardados: 32", soma.call() == 32 and State.max_hp < hp50 and State.attr_points == free)
+	check_("todos guardados: 96", soma.call() == 96 and State.max_hp < hp50 and State.attr_points == free)
 	for id in ids: State.data.pets[id].level = 1
 	State.set_pet("gosmito", true)
-	check_("no nivel 1, guardados: nada", soma.call() == 0)
+	check_("no nivel 1, guardados: 8", soma.call() == 8)
 	check_("perfil dos outros nao conta os meus", State.stats_of({"helmet": "guerreiro", "level": 1, "equipment": {}, "attributes": {}, "powers": {}}).hp == 120)
 	for i in 8: State.data.pets[ids[i]] = {"level": lv[i], "xp": 0}
 	State.set_pet("gosmito")
