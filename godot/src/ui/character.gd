@@ -368,7 +368,12 @@ func _bestiary() -> Control:
 			var info := [Ui.label(m.name if n else (t("Chefe ???") if m.boss else "???"), 15, Ui.DANGER if m.boss else Ui.TEXT, true, true)]
 			if n:
 				info.append(Ui.hint("%s · %s HP · %s XP" % [t("Nv {n}", {"n": int(m.level)}), Db.big(m.hp), Db.num(m.xp)], 13))
-				info.append(Ui.hint("%s×" % Db.num(n) + ("  " + t("Solta: {v}", {"v": Db.items[m.drops[0].item].name}) if m.drops.size() else ""), 13, Ui.OK))
+				var common: Array = m.drops.filter(func(d): return not d.item.begins_with("eq_")).map(func(d): return "%s %s" % [Db.items[d.item].name, Db.chance(d.chance)])
+				info.append(Ui.hint("%s×  %s" % [Db.num(n), t("Solta: {v}", {"v": ", ".join(common)})], 13, Ui.OK))
+				var rare: Array = m.drops.filter(func(d): return d.item.begins_with("eq_")).map(func(d): return d.chance)
+				var lo := Db.chance(rare.min())
+				var hi := Db.chance(rare.max())
+				info.append(Ui.hint(t("Raro: {n} peças do Bento ({a} cada)", {"n": rare.size(), "a": lo}) if lo == hi else t("Raro: {n} peças do Bento ({a} a {b} cada)", {"n": rare.size(), "a": lo, "b": hi}), 13, Ui.GOLD))
 			var c := Ui.card(Ui.row([Ui.monster(id, 50, n > 0), Ui.col(info, 0)], 8))
 			c.custom_minimum_size.x = 300
 			cards.append(c)

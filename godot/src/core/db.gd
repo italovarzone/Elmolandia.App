@@ -125,6 +125,17 @@ func num(v: float) -> String:
 	return big(v)
 
 ## Número com separador de milhar do idioma.
+## Achado que merece festa: qualquer peça de equipamento e a Poção Pet.
+static func is_rare(id: String) -> bool:
+	return id.begins_with("eq_") or id == "pocao_pet"
+
+## Chance para ler, com dois algarismos: "15%", "1,5%", "0,021%".
+func chance(c: float) -> String:
+	var v := c * 100
+	var places := clampi(1 - floori(log(v) / log(10) + 1e-9), 0, 4)
+	var s := String.num(v, places).trim_suffix(".0")
+	return (s if Settings.lang == "en" else s.replace(".", ",")) + "%"
+
 func big(v: float) -> String:
 	var s := str(absi(int(v)))
 	var sep := "," if Settings.lang == "en" else "."

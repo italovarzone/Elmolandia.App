@@ -1209,6 +1209,9 @@ func _reward(e: Enemy) -> void:
 		var material: bool = Db.items[x.item].kind == "material"
 		var twice := 2 if material and randf() * 100 < State.pet_stat("double") else 1
 		_pickup(e.position + Vector2(0, -20), x.item, qty * twice if material else 1)
+		if not Db.is_rare(x.item): continue
+		State.say(t("Que sorte! {name} soltou {item}!", {"name": d.name, "item": Db.items[x.item].name}), "#ffd34d")
+		Sfx.play("learn")
 	_pet_kill(e)
 	if d.boss:
 		State.say(t("{name} foi derrotado! Ele vai se reerguer em 1 minuto.", {"name": d.name}), "#ffcf5a")
@@ -1402,9 +1405,12 @@ func _pickup(at: Vector2, id: String, qty: int) -> void:
 	p.b.drag = 300
 	p.b.vel(randf_range(-140, 140), randf_range(-380, -260))
 	p.ready = now + 300
-	p.dies = now + 20000
+	# achado raro espera um minuto: dá tempo de abrir espaço na mochila
+	var rare := Db.is_rare(id)
+	p.dies = now + (60000 if rare else 20000)
 	p.n.position = at
-	if id != "moeda" and Settings.lights:
+	if rare: _shine(p.n)
+	elif id != "moeda" and Settings.lights:
 		var g := Img.new(Art.glow(), Vector2(0.5, 0.5), -1)
 		g.scale = Vector2.ONE * 0.6
 		g.modulate = Color(0.8, 1, 0.75, 0.5)
@@ -1412,6 +1418,21 @@ func _pickup(at: Vector2, id: String, qty: int) -> void:
 		p.n.add_child(g)
 	add_child(p.n)
 	_picks.append(p)
+
+## Coluna de luz dourada em volta do item raro no chão.
+func _shine(n: Img) -> void:
+	var beam: Img
+	for big in [Vector2(0.6, 3.4), Vector2(1.3, 1.3)]:
+		var g := Img.new(Art.glow(), Vector2(0.5, 0.78 if big.y > 2 else 0.5), -1)
+		g.scale = big / n.scale
+		g.modulate = Color(1, 0.83, 0.3, 0.75 if big.y > 2 else 0.5)
+		g.material = Art.add_mat
+		g.show_behind_parent = true
+		n.add_child(g)
+		if not beam: beam = g
+	var tw := beam.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(beam, "scale:x", 0.9 / n.scale.x, 0.7)
+	tw.tween_property(beam, "scale:x", 0.6 / n.scale.x, 0.7)
 
 ## Chão onde o mascote pisa: o mais perto abaixo da altura do herói, ou a própria altura sobre um buraco.
 func _pet_floor(x: float, y: float) -> float:
@@ -1651,7 +1672,7 @@ func _collect(p: Pick) -> void:
 			State.say(t("Mochila cheia! Venda materiais ao mercador ou descarte itens."), "#ff9f8a")
 		return
 	Sfx.play("pickup")
-	fx.say(at, "+" + Db.items[p.id].name, Color("#c6f5c2"), 12)
+	fx.say(at, "+" + Db.items[p.id].name, Color("#ffd34d" if Db.is_rare(p.id) else "#c6f5c2"), 14 if Db.is_rare(p.id) else 12)
 	if left > 0: p.qty = left
 	else: _drop_pick(p)
 
