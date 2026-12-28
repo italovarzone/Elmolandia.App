@@ -234,7 +234,7 @@ func _equipment() -> Control:
 				say("%s · %s · %s · %s" % [g.name, Db.phase_name(int(g.phase)), t("{n} moedas", {"n": Db.num(g.price)}), g.bonus])
 				, 44, false, not State.owns_gear(id)))
 		var k: Dictionary = Db.kits[State.data.current][i]
-		list.append(Ui.card(Ui.row([Ui.col([Ui.label(k.name, 15, Ui.TEXT, false, true), Ui.hint(t("Nv {n}", {"n": tier * 10}), 13)], 0), Ui.row(kit, 4)], 8), Ui.WOOD3, Ui.WOOD2, 7))
+		list.append(Ui.card(Ui.row([Ui.col([Ui.label(k.name, 15, Ui.TEXT, false, true), Ui.hint(t("Nv {n}", {"n": Db.kit_levels(State.data.current, tier)}), 13)], 0), Ui.row(kit, 4)], 8), Ui.WOOD3, Ui.WOOD2, 7))
 	var r := Ui.row([left, Ui.scroll(Ui.col(list))], 16)
 	r.set_meta("fixo", true)
 	return r

@@ -1,10 +1,12 @@
 """Monta art/mapa_<região>.webp: a paisagem do mapa ilustrado, dos cartões de missão e da tela do herói.
-Usa as camadas do cenário do jogo em cima e um chão com enfeites embaixo, por onde passa a trilha."""
-import json, math, random
+Usa as camadas do cenário do jogo em cima e um chão com enfeites embaixo, por onde passa a trilha.
+uso: python3 tools/mapa.py [regiões]   (sem nada, faz todas)"""
+import json, math, random, sys
 from PIL import Image, ImageDraw
 W, H, SKY = 912, 624, 270  # 570x390 no jogo, com 1,6x de definição
 A = json.load(open('data/atlas.json'))
-GROUND = {'campos': '#6fbd5e', 'floresta': '#3a6b45', 'pantano': '#5c6a43', 'gruta': '#352a57', 'deserto': '#e6b473', 'neve': '#e3ecf8', 'vulcao': '#3a1c17'}
+GROUND = {'campos': '#6fbd5e', 'floresta': '#3a6b45', 'pantano': '#5c6a43', 'gruta': '#352a57', 'deserto': '#e6b473', 'neve': '#e3ecf8', 'vulcao': '#3a1c17',
+          'ceu': '#dfeefb', 'mar': '#2c6f86', 'doces': '#f6bcd0', 'relogio': '#8a6440', 'noite': '#3d3357', 'lua': '#8b8f9f', 'jurassico': '#4f8a3a', 'sombra': '#2b1d3d', 'divino': '#efe2bd'}
 pages = {}
 
 def deco(k):
@@ -17,6 +19,7 @@ def shade(c, k):
     return tuple(max(0, min(255, round(v * k))) for v in c)
 
 for n, (th, hexa) in enumerate(GROUND.items()):
+    if len(sys.argv) > 1 and th not in sys.argv[1:]: continue
     rnd = random.Random(n + 3)
     im = Image.open(f'art/solo/ceu_{th}.png').convert('RGB').resize((W, SKY + 90)).convert('RGBA')
     full = Image.new('RGBA', (W, H)); full.paste(im, (0, 0)); im = full

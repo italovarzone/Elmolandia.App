@@ -9,7 +9,7 @@ func _ready() -> void:
 	for i in range(int(a[0]), ids.size(), int(a[1])):
 		var cls: String = Db.HELMET_ORDER[n % 3]
 		State.data = State.fresh(cls)
-		State.data.progress[cls].level = 60
+		State.data.progress[cls].level = 60 if i < 128 else 60 + (i - 128) * 5
 		for p in Db.powers: State.data.powers[p] = 12
 		State.character = {"id": "", "name": "Elmo", "helmet": cls, "appearance": State.random_look()}
 		State.full_restore()

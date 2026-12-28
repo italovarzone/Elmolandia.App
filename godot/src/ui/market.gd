@@ -2,7 +2,7 @@ class_name MarketPanel extends Modal
 ## Banca dos jogadores no Mercadão: comprar, anunciar e retirar.
 
 const MAX := 10
-const MAX_PRICE := 1000000
+const MAX_PRICE := 100000000
 
 var _all := []
 var _mine := []

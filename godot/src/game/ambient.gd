@@ -9,6 +9,10 @@ const DEF := {
 	"poeira": ["p_poeira", 34, 7.0, [-6, 6], [2, 10], [0.5, 1.2], true, "tela"],
 	"areia": ["p_areia", 60, 4.5, [260, 420], [-10, 10], [1, 1], false, "lado"],
 	"neve": ["p_neve", 170, 10.0, [5, 30], [45, 85], [0.5, 1.3], false, "topo"],
+	"bolhas": ["p_bolha", 50, 9.0, [-12, 12], [-70, -35], [0.4, 1.4], false, "base"],
+	"confeitos": ["p_confeito", 30, 9.0, [-14, 14], [34, 60], [0.9, 1.1], false, "topo"],
+	"faiscas": ["p_faisca", 16, 2.6, [-16, 16], [-50, -16], [0.5, 1.0], true, "tela"],
+	"estrelas": ["p_estrela", 24, 4.2, [-4, 4], [-4, 6], [0.4, 1.1], true, "tela"],
 	"brasas": ["p_brasa", 56, 5.0, [-20, 20], [-100, -45], [0.5, 1.0], true, "base"],
 }
 
@@ -48,7 +52,7 @@ func _init(kind: String, view: Vector2) -> void:
 	g.offsets = PackedFloat32Array([0, 0.25, 0.75, 1])
 	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0)])
 	p.color_ramp = g
-	if kind == "folhas":
+	if kind == "folhas" or kind == "confeitos":
 		p.angular_velocity_min = -60
 		p.angular_velocity_max = 60
 	if d[6]: p.material = Art.add_mat

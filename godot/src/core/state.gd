@@ -12,7 +12,7 @@ signal quest_offer(q: Dictionary)
 signal rewarded(gold: int, xp: int, items: Array) ## recompensa de missão entregue
 signal synced(text: String)
 
-const MAX_POCKET_GOLD := 10000000
+const MAX_POCKET_GOLD := 1000000000
 
 var data: Dictionary
 var character := {"id": "", "name": "", "helmet": "guerreiro", "appearance": {}}
@@ -435,6 +435,7 @@ func push_remote() -> void:
 	if f:
 		f.store_string(JSON.stringify(snap))
 		f.close()
+	snap.world = Db.PHASES # diz ao servidor que este aplicativo conhece as regiões distantes
 	var r := await Api.put_save(id, snap)
 	_pushing = false
 	if r.ok:
@@ -538,7 +539,7 @@ static func gear_key_of(eq: Dictionary) -> String:
 	var k := ""
 	for slot in Db.GEAR_SLOTS:
 		var id = eq.get(slot)
-		k += "0123456789a"[int(Db.gear[id].tier)] if id is String and Db.gear.has(id) else "0"
+		k += Art.TIERS[int(Db.gear[id].tier)] if id is String and Db.gear.has(id) else "0"
 	return k
 
 var gear_key: String:
@@ -548,7 +549,7 @@ var gear_key: String:
 var full_kit: int:
 	get:
 		var k := gear_key
-		return k.substr(0, 1).hex_to_int() if k[0] != "0" and k == k[0].repeat(5) else 0
+		return Art.TIERS.find(k[0]) if k[0] != "0" and k == k[0].repeat(5) else 0
 
 var max_hp: float:
 	get:
@@ -558,8 +559,9 @@ var max_mp: float:
 	get: return roundf(helmet.baseMp + helmet.mpPerLevel * (level - 1) + attr_total("mana") * 8 + gear_sum("mp"))
 var attack: float:
 	get: return roundf(helmet.baseAtk + helmet.atkPerLevel * (level - 1) + gear_sum("atk"))
+const FASTEST := 0.2 ## os ataques por segundo param de crescer aqui; a Agilidade que sobra vira dano, até o triplo
 var damage_mult: float:
-	get: return (1.0 + attr_total("forca") * 0.04) * (1.0 + Db.SET_DAMAGE if full_kit else 1.0) * (1.0 + pet_bond)
+	get: return (1.0 + attr_total("forca") * 0.04) * clampf((1.0 + attr_total("agilidade") * 0.03) * FASTEST, 1, 3) * (1.0 + Db.SET_DAMAGE if full_kit else 1.0) * (1.0 + pet_bond)
 var move_speed: float:
 	get: return helmet.speed * (1.0 + minf(0.6, attr_total("velocidade") * 0.02) + passive("pes_leves", "speed") + gear_sum("speed"))
 var run_speed: float:
@@ -571,7 +573,7 @@ var mana_regen: float:
 var jump_power: float:
 	get: return helmet.jump * (1.0 + minf(0.15, attr_total("velocidade") * 0.005))
 var attack_cooldown_mult: float:
-	get: return 1.0 / (1.0 + attr_total("agilidade") * 0.03)
+	get: return maxf(FASTEST, 1.0 / (1.0 + attr_total("agilidade") * 0.03))
 var crit_chance: float:
 	get: return minf(0.75, 0.1 + attr_total("agilidade") * 0.005 + passive("olho_aguia", "crit") + gear_sum("crit") + pet_stat("crit") / 100)
 var dash_cooldown_mult: float:
@@ -638,6 +640,9 @@ const PLAN := {
 	"mago": {"forca": 3, "mana": 2, "recuperacao": 2, "vida": 2, "defesa": 1},
 }
 
+## Pontos a partir dos quais o atributo quase não rende mais: o botão passa a investir nos outros.
+const CAP := {"velocidade": 30, "agilidade": 135, "mana": 250, "recuperacao": 200}
+
 ## Gasta todos os pontos de atributo conforme a classe. Devolve {atributo: pontos dados}.
 func spread_points() -> Dictionary:
 	var plan: Dictionary = PLAN[data.current]
@@ -649,6 +654,7 @@ func spread_points() -> Dictionary:
 		var to := ""
 		var low := INF
 		for id in plan:
+			if attr(id) >= CAP.get(id, INF): continue
 			var k: float = (attr(id) + 1.0) / plan[id]
 			if k < low:
 				low = k
@@ -778,7 +784,7 @@ func best_gear() -> Array:
 	if not any: return []
 	var plans := [{}]
 	for s in have: if have[s].size(): plans[0][s] = have[s].keys().max()
-	for tier in range(1, 11):
+	for tier in range(1, Art.TIERS.length()):
 		if have.values().all(func(h): return h.has(tier)):
 			var kit := {}
 			for s in have: kit[s] = tier

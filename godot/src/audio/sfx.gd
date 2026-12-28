@@ -11,6 +11,16 @@ const VOICES := {
 	"espirito": [["sombra1", "sombra2", "sombra3", "sombra4", "sombra5"], 1.0],
 	"lobo": [["lobisomem", "fera1", "fera2"], 1.15],
 	"esqueleto": [["fera3", "fera4", "fera5", "fera6"], 1.3],
+	"harpia": [["fera1", "fera2"], 1.8],
+	"peixe": [["gosma1", "gosma2", "gosma3", "gosma4", "gosma5"], 1.35],
+	"caranguejo": [["mordida1", "mordida2", "mordida3"], 0.75],
+	"biscoito": [["mordida1", "mordida2", "mordida3"], 1.4],
+	"robo": [["cota1", "cota2", "armadura"], 1.3],
+	"abobora": [["sombra1", "sombra2", "sombra3", "sombra4", "sombra5"], 0.8],
+	"alien": [["gosma1", "gosma2", "gosma3", "gosma4", "gosma5"], 1.7],
+	"dino": [["lobisomem", "fera1", "fera2"], 0.85],
+	"olho": [["sombra1", "sombra2", "sombra3", "sombra4", "sombra5"], 1.25],
+	"armadura": [["armadura", "cota1", "cota2"], 0.75],
 	"golem": [["gigante1", "gigante2", "gigante3", "gigante4", "gigante5"], 1.0],
 }
 const AMB := {
@@ -21,6 +31,15 @@ const AMB := {
 	"deserto": [[0.4], [[6, 13, 1.0]]],
 	"neve": [[0.38], [[4, 9, 1.0]]],
 	"vulcao": [[0.32, 0.4], [[2, 5, 0.3], [18, 36, 0.15]]],
+	"ceu": [[0.32], [[10, 22, 0.18], [6, 12, 1.0]]],
+	"mar": [[0.34], [[2, 5, 0.3]]],
+	"doces": [[0.3], [[4, 9, 0.2]]],
+	"relogio": [[0.14], [[0.96, 1.04, 0.1], [8, 16, 0.16], [5, 11, 1.0]]],
+	"noite": [[0.2, 0.18], [[14, 30, 0.12]]],
+	"lua": [[0.24], [[9, 18, 0.12]]],
+	"jurassico": [[0.26, 0.18], [[10, 22, 0.16], [22, 44, 0.1]]],
+	"sombra": [[0.36, 0.12], [[9, 20, 0.14]]],
+	"divino": [[0.22, 0.1], [[6, 13, 1.0], [20, 36, 0.12]]],
 }
 
 var listener_x := NAN

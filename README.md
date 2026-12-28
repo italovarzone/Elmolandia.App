@@ -26,7 +26,7 @@ Testes (dentro de `godot/`):
 
 ```bash
 godot --headless -s tools/teste.gd                    # regras iguais às da web
-godot --headless res://tools/zonas.tscn -- 0 1        # joga em todas as 128 zonas
+godot --headless res://tools/zonas.tscn -- 0 1        # joga em todas as zonas
 godot res://tools/bichos.tscn -- pasta fase_5_6:chefe # fotografa os monstros em ação
 ```
 
@@ -40,6 +40,9 @@ Com janela (precisam de vídeo):
 | `tools/comeco.tscn` | o começo de quem nunca jogou: conta, classe, visual, tutorial inteiro e chegada ao acampamento |
 | `tools/mapa.py` | monta as paisagens do mapa (`art/mapa_*.webp`) com as camadas do cenário |
 | `tools/premio.tscn` | prêmio diário, missões rápidas e festas, num servidor de verdade |
+| `tools/longe.tscn` | vila, loja, herói e mapa de quem passou do nível 100 |
+| `tools/exportar.ts` + `tools/acrescentar.py` | trazem da versão web só os cenários e dados que faltam |
+| `tools/sons.ts` + `tools/sons.js` | gravam a música e os sons das regiões que a web toca na hora |
 | `tools/bau.py` | desenha o baú das recompensas |
 | `tools/avisos.tscn` | avisos de missão (aceitar e receber uma vez só), perda de conexão, ajuste de resolução |
 | `tools/online.tscn` | dois jogadores num servidor: conta, chat, amizade, troca, banca, item no chão, save |
@@ -48,7 +51,7 @@ Com janela (precisam de vídeo):
 
 A variável `ELMO_SERVIDOR` troca o endereço do servidor, só na versão de desenvolvimento.
 
-Cada capacete é um herói diferente: **Guerreiro**, **Arqueiro** e **Mago**, com 21 fases (6 áreas cada), 5 chefes, 15 poderes, atributos, equipamentos em kits, inventário, banco, loja, bestiário e multijogador com chat.
+Cada capacete é um herói diferente: **Guerreiro**, **Arqueiro** e **Mago**, com 48 fases (6 áreas cada) em 16 regiões, até o nível 1000, 14 chefes, 15 poderes, atributos, equipamentos em kits, inventário, banco, loja, bestiário e multijogador com chat.
 
 ## O que mudou em relação à versão web
 

@@ -5,7 +5,7 @@ extends Node
 signal unauthorized
 signal outdated
 
-const VERSION := "0.29.0" ## versão das regras (a mesma do servidor), não a do aplicativo
+const VERSION := "0.45.0" ## versão das regras (a mesma do servidor), não a do aplicativo
 
 var username := ""
 var token := ""

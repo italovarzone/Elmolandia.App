@@ -3,6 +3,8 @@ extends Node
 ## a partir da aparência e do equipamento. Tamanhos sempre em unidades do jogo (metade dos pixels).
 
 const S := 0.5
+## Uma letra por kit na chave do equipamento: 0 é sem peça, j é o kit 19.
+const TIERS := "0123456789abcdefghij"
 const OUTLINE := 0x1b1b2a
 const HIP_Y := 34
 const BONE := 6.0
@@ -171,7 +173,7 @@ func step_frame(kind: String, phase: float) -> String:
 	return "%s%d" % [kind, posmod(floori(phase / TAU * 8.0), 8)]
 
 func reach_bonus(helmet: String, gear: String) -> float:
-	var t := gear.substr(0, 1).hex_to_int()
+	var t := maxi(0, TIERS.find(gear.substr(0, 1)))
 	if t == 0: return 0.0
 	if helmet == "guerreiro": return t * 2.0
 	if helmet == "mago": return roundf(t * 1.5) + roundf(t * 0.3)
@@ -229,7 +231,7 @@ func _piece_turned(out: PackedInt32Array, px: PackedInt32Array, p: Array, at: Ve
 ## As peças de cada parte do boneco: a do kit vestido ou a da aparência.
 func _worn(helmet: String, look: Dictionary, gear: String) -> Dictionary:
 	var t := []
-	for c in gear: t.append("0123456789a".find(c))
+	for c in gear: t.append(maxi(0, TIERS.find(c)))
 	var kit := func(part: String, tier: int) -> String: return "%s_%s_%d" % [part, helmet, tier]
 	return {
 		"arma": kit.call("arma", t[0]),

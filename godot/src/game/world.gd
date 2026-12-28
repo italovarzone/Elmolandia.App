@@ -16,7 +16,8 @@ const ARROW_V := 720.0
 const ARROW_G := 650.0
 const ARROW_RANGE := 640.0
 const FIRE_RANGE := 560.0
-const DARK := {"gruta": Color(0.79, 0.78, 0.88), "vulcao": Color(0.89, 0.83, 0.83), "pantano": Color(0.92, 0.96, 0.92)}
+const DARK := {"gruta": Color(0.79, 0.78, 0.88), "vulcao": Color(0.89, 0.83, 0.83), "pantano": Color(0.92, 0.96, 0.92),
+	"noite": Color(0.88, 0.86, 0.93), "sombra": Color(0.84, 0.82, 0.92)}
 
 class Proj:
 	var n: Img
@@ -366,7 +367,7 @@ func _decorations() -> void:
 				d.position = Vector2(x, g.y * T + 2)
 				d.modulate.a = 0.85 if front else 1.0
 				d.flip = r.frac() < 0.5
-				if Settings.scenery and zone.theme in ["campos", "floresta", "pantano"]: d.material = sway
+				if Settings.scenery and zone.theme in ["campos", "floresta", "pantano", "ceu", "jurassico", "mar"]: d.material = sway
 				fx.add_child(d)
 			x += r.between(40, 110)
 
@@ -1190,8 +1191,7 @@ func _steal(d: float) -> void:
 	if a > 0: State.heal(a)
 
 func _give_xp(e: Enemy, k: float) -> void:
-	var gap: float = State.level - e.def.level
-	var xp := maxi(1, roundi(e.def.xp * clampf(1 - (gap - 3) * 0.15, 0.2, 1.2) * k))
+	var xp := maxi(1, roundi(e.def.xp * Db.xp_factor(State.level, int(e.def.level), int(e.def.phase)) * k))
 	fx.say(e.position + Vector2(0, -e.tall - 18), "+%d XP" % xp + ("" if k == 1 else " (%s)" % t("ajuda")), Color("#9fe0ff"), 13)
 	if State.gain_xp(xp) > 0: celebrate()
 	State.quest_kill(e.def.id)
@@ -2076,6 +2076,42 @@ class Supports extends Node2D:
 		Sheet.rect(self, Rect2(x, y, wd, h), c)
 	func _tri(a: Vector2, b: Vector2, c: Vector2, col: Color) -> void:
 		draw_primitive(PackedVector2Array([a, b, c]), PackedColorArray([col, col, col]), PackedVector2Array())
+	## O mesmo, nas regiões distantes: a cor e o jeito vêm do cenário.
+	func _far(s: Dictionary, x: float, y: float, wd: float) -> void:
+		var main := Art.rgb(int(s.main))
+		var accent := Art.rgb(int(s.accent))
+		var dark := main.darkened(0.45)
+		match s.style:
+			"andaime": # dois postes listrados (bastão doce, cano de latão)
+				for px in [x + 6, x + wd - 13]:
+					var bt := _ground_top(px + 3)
+					_box(px - 1, y, 9, bt - y, dark)
+					_box(px, y, 7, bt - y, main)
+					var k := y + 4
+					while k < bt - 6:
+						_tri(Vector2(px, k + 6), Vector2(px + 7, k), Vector2(px + 7, k + 5), accent)
+						_tri(Vector2(px, k + 6), Vector2(px, k + 11), Vector2(px + 7, k + 5), accent)
+						k += 14
+			"tronco":
+				var cx := x + wd / 2
+				var bt := _ground_top(cx)
+				_box(cx - 10, y - 2, 20, bt - y + 2, dark)
+				_box(cx - 8, y - 2, 16, bt - y + 2, main)
+				var k := y + 10
+				while k < bt:
+					_box(cx - 4, k, 3, 8, Color(0, 0, 0, 0.18))
+					k += 18
+				for o in [[-14, 7], [14, 7], [-6, 9], [7, 9]]: Sheet.put(self, Sheet.DISC, Vector2(cx + o[0], y + 4), o[1], accent)
+			"nuvem":
+				var n := maxi(3, roundi(wd / 26))
+				for l in [[accent, 7], [main, 2]]:
+					for k in n: Sheet.put(self, Sheet.DISC, Vector2(x + (k + 0.5) * wd / n, y + l[1]), 13 - absf(k - (n - 1) / 2.0) * 1.5, l[0])
+			_:
+				var n := maxi(2, floori(wd / 18))
+				for k in n:
+					var kx := x + k * wd / n
+					_tri(Vector2(kx, y - 2), Vector2(kx + wd / n, y - 2), Vector2(kx + wd / n / 2, y + 16 + (k * 13) % 22), main)
+				_box(x + wd / 2 - 1, y + 2, 2, 12, Color(accent, 0.85))
 	# tudo sai da mesma folha de formas; os triângulos usam um comando que a placa de vídeo agrupa
 	func _draw() -> void:
 		var th: String = w.zone.theme
@@ -2093,6 +2129,10 @@ class Supports extends Node2D:
 					var to := Vector2(x + 5 + (wd - 10) * k / 12.0, top + 2 + sin(k / 12.0 * PI) * 10)
 					Sheet.line(self, at, to, 2, Color("#c8a070"))
 					at = to
+				continue
+			var far: Dictionary = Db.art.themes[th].get("support", {})
+			if far:
+				_far(far, x, y, wd)
 				continue
 			match th:
 				"campos", "deserto":

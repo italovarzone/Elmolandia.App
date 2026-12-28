@@ -11,7 +11,7 @@ func _ready() -> void:
 	if int(a[2]) > 20:
 		for s in Db.GEAR_SLOTS:
 			for g in Db.gear.values():
-				if g.helmet == a[1] and g.slot == s and int(g.tier) == 6: State.data.equipment[a[1]][s] = g.id
+				if g.helmet == a[1] and g.slot == s and int(g.tier) == (6 if int(a[2]) <= 100 else 10 + ceili((int(a[2]) - 100) / 100.0)): State.data.equipment[a[1]][s] = g.id
 	State.full_restore()
 	w = World.new()
 	add_child(w)

@@ -2,13 +2,17 @@ class_name Enemy extends Node2D
 ## Monstro: patrulha, percebe, persegue, arma o bote e ataca. Mesmas regras da versão web.
 
 ## Caixa de colisão: largura, altura e o alto dela acima dos pés.
-const BODY := {"gosma": [26, 18, 18], "besouro": [26, 18, 18], "morcego": [24, 16, 20], "cogumelo": [22, 22, 22], "lobo": [28, 16, 16], "esqueleto": [16, 28, 28], "espirito": [22, 20, 26], "aranha": [26, 12, 12], "golem": [60, 84, 84]}
+const BODY := {"gosma": [26, 18, 18], "besouro": [26, 18, 18], "morcego": [24, 16, 20], "cogumelo": [22, 22, 22], "lobo": [28, 16, 16], "esqueleto": [16, 28, 28], "espirito": [22, 20, 26], "aranha": [26, 12, 12], "golem": [60, 84, 84],
+	"harpia": [26, 20, 24], "peixe": [28, 18, 22], "caranguejo": [32, 20, 20], "biscoito": [20, 32, 32], "robo": [24, 36, 36], "abobora": [24, 34, 34], "alien": [18, 34, 34], "dino": [30, 28, 28], "olho": [24, 22, 27], "armadura": [22, 40, 40]}
 ## Ações na ordem em que viajam pela rede (igual à web).
 const ACTS := ["idle", "walk", "windup", "strike", "hurt", "salto", "pisao"]
 ## Duração das ações que não repetem, em ms (o preparo e o bote dos comuns seguem o relógio da IA).
 const LAST := {"windup": 380.0, "strike": 300.0, "hurt": 150.0, "pisao": 380.0, "salto": 420.0}
 ## Quanto chão cada bicho cobre num ciclo do passo: o pé não escorrega.
-const STRIDE := {"gosma": 42, "besouro": 28, "cogumelo": 26, "lobo": 66, "esqueleto": 34, "aranha": 32, "chefe_5": 62, "chefe_10": 54, "chefe_15": 46, "chefe_20": 46, "chefe_21": 72}
+const STRIDE := {"gosma": 42, "besouro": 28, "cogumelo": 26, "lobo": 66, "esqueleto": 34, "aranha": 32,
+	"caranguejo": 30, "biscoito": 34, "robo": 30, "abobora": 32, "alien": 34, "dino": 60, "armadura": 34,
+	"chefe_24": 66, "chefe_27": 44, "chefe_30": 44, "chefe_33": 50, "chefe_36": 46, "chefe_39": 56, "chefe_42": 72, "chefe_45": 50, "chefe_48": 58,
+	"chefe_5": 62, "chefe_10": 54, "chefe_15": 46, "chefe_20": 46, "chefe_21": 72}
 enum {PATROL, NOTICE, CHASE, WINDUP, STRIKE, RECOVER}
 
 var w ## World

@@ -1,9 +1,9 @@
 class_name MapPanel extends Modal
-## Mapa ilustrado: a trilha pelos 21 lugares, até onde você chegou e para onde vão as missões.
+## Mapa ilustrado: a trilha pelos 48 lugares, até onde você chegou e para onde vão as missões.
 
 signal teleport(phase: int)
 
-const THEMES := ["campos", "floresta", "pantano", "gruta", "deserto", "neve", "vulcao"]
+const THEMES := ["campos", "floresta", "pantano", "gruta", "deserto", "neve", "vulcao", "ceu", "mar", "doces", "relogio", "noite", "lua", "jurassico", "sombra", "divino"]
 const TALL := 326.0 ## altura da trilha
 const WIDE := TALL * 912 / 624 ## largura de uma região (3 lugares)
 

@@ -52,11 +52,13 @@ const SAFE_MS := 1500.0 ## tempo sem levar outro golpe
 const TIRED := 0.2 ## abaixo disto ele recua, e só volta à briga com BACK
 const BACK := 0.5
 
+## Além do nível 100 ele cresce junto com o herói, senão ficaria para trás.
+static func hero_growth() -> float: return maxf(1, State.level / 100.0)
 ## Até que nível de monstro ele luta com a força toda: cada nível dele vale por dois.
-static func match_level(level: int) -> int: return level * 2
+static func match_level(level: int) -> int: return roundi(level * 2 * hero_growth())
 ## Contra monstro forte demais, a mordida perde 3% por nível de diferença (sobra ao menos 30%).
-static func power(level: int, monster: int) -> float: return maxf(0.3, 1 - 0.03 * maxi(0, monster - match_level(level)))
-static func max_hp(pet: Variant, level: int) -> int: return roundi((60 + 20 * level + 0.5 * level * level) * HP.get(pet, 1.0))
+static func power(level: int, monster: int) -> float: return maxf(0.3, 1 - 0.03 * maxi(0, monster - match_level(level) - (25 if State.level > 100 else 0)) / hero_growth())
+static func max_hp(pet: Variant, level: int) -> int: return roundi((Db.life_growth[State.level - 100] if State.level > 100 else 1.0) * (60 + 20 * level + 0.5 * level * level) * HP.get(pet, 1.0))
 ## Parte do dano do monstro que ele leva: aprende a se defender.
 static func taken(level: int) -> float: return at_level(0.6, 0.3, level)
 
@@ -64,7 +66,7 @@ static func taken(level: int) -> float: return at_level(0.6, 0.3, level)
 const ATTRS := {"gosmito": ["vida", "recuperacao", "forca"], "cogumirim": ["recuperacao", "vida", "defesa"], "besourico": ["defesa", "vida", "forca"], "uivinho": ["forca", "velocidade", "agilidade"], "morceguim": ["agilidade", "velocidade", "forca"], "oitopatas": ["agilidade", "mana", "forca"], "ossudo": ["forca", "defesa", "vida"], "assombrinho": ["mana", "recuperacao", "forca"], "mordebau": ["vida", "forca", "defesa"], "pedrusco": ["defesa", "forca", "vida"]}
 ## Acompanhando vai de 4 a 40 pontos; guardado, de 1 a 12. Com 8 no nível 50 são 124: uns 40% do que o herói junta.
 static func attr_points(level: int, away: bool) -> int:
-	return 1 + floori(level * 11.0 / MAX_LEVEL) if away else 4 + floori(level * 36.0 / MAX_LEVEL)
+	return floori((1 + floori(level * 11.0 / MAX_LEVEL) if away else 4 + floori(level * 36.0 / MAX_LEVEL)) * hero_growth())
 ## Metade no principal, 30% no segundo e o resto no terceiro.
 static func attrs(pet: String, level: int, away: bool) -> Dictionary:
 	var n := attr_points(level, away)

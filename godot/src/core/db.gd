@@ -5,10 +5,11 @@ const TILE := 32.0
 const GAME_H := 540.0
 const GROUND_ROW := 15
 const GRAVITY := 1100.0
-const PHASES := 21
+const PHASES := 48
+const FAR_PHASE := 22 ## daqui em diante são as regiões distantes, além do nível 100
 const AREAS := 6
-const BOSS_PHASES := [5, 10, 15, 20, 21]
-const MAX_LEVEL := 100
+const BOSS_PHASES := [5, 10, 15, 20, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48]
+const MAX_LEVEL := 1000
 const HELMET_ORDER := ["guerreiro", "arqueiro", "mago"]
 const GEAR_SLOTS := ["arma", "elmo", "peitoral", "shorts", "bota"]
 const SET_DAMAGE := 0.1
@@ -30,6 +31,7 @@ var zones: Dictionary
 var villages: Dictionary
 var art: Dictionary
 var atlas: Dictionary
+var life_growth: Array ## quantas vezes a vida cresce do nível 100 em diante (balance.ts)
 var strips: Dictionary ## linhas usadas de cada camada do fundo
 
 var names: Dictionary
@@ -63,6 +65,7 @@ func _init() -> void:
 	zones = w.zones
 	villages = w.villages
 	art = w.art
+	life_growth = w.lifeGrowth
 	atlas = read_json("res://data/atlas.json")
 	strips = read_json("res://data/faixas.json")
 	_dicts = read_json("res://data/dic.json")
@@ -180,6 +183,16 @@ func normalize_zone(id: Variant) -> String:
 func xp_to_next(level: int) -> int:
 	return floori(25.0 * pow(level, 1.55))
 
+## Parte da experiência que um monstro rende pela diferença de nível; nas terras distantes os níveis contam menos.
+func xp_factor(hero: int, monster: int, phase: int) -> float:
+	var gap := (hero - monster) * (0.25 if phase >= FAR_PHASE else 1.0)
+	return clampf(1 - (gap - 3) * 0.15, 0.2, 1.2)
+
+## Faixa de níveis do kit: "30" ou "105 a 175" (nas regiões distantes, cada peça pede um).
+func kit_levels(helmet: String, tier: int) -> String:
+	var l := GEAR_SLOTS.map(func(s): return int(gear["eq_%s_%d_%s" % [helmet, tier, s]].level))
+	return str(l.min()) if l.min() == l.max() else t("{a} a {b}", {"a": l.min(), "b": l.max()})
+
 func power_level_cost(level: int) -> int:
 	return 1 + 3 * floori((level - 1) / 5.0)
 
@@ -296,7 +309,7 @@ func _build_quest(id: String, phase: int, kind: String, seed_: int) -> Dictionar
 			effort = goal
 		"coleta":
 			var m = _pick(species)
-			item = archetypes[m.archetype].drop
+			item = m.drops[0].item
 			source = m.id
 			goal = _between(2, 4) + floori(phase / 6.0)
 			title = _pick([t("Encomenda da vila"), t("Pedido do mercador"), t("Material para a guarda")])

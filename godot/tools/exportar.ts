@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import * as T from './src/textures';
 import * as V from './src/villages';
-import { THEME_ART, LAYER_W } from './src/scenery';
+import { farGrowth } from './src/balance';
+import { THEME_ART, THEME_IDS, ensureTheme } from './src/scenery';
 import { getZone, MONSTERS, PHASE_COUNT, AREAS_PER_PHASE, PHASE_MONSTERS, BOSS_PHASES, ARCHETYPES, phaseName, phaseTheme, levelRange, portalDestination } from './src/phases';
 import { GEAR, KITS, SLOT_LABEL, describeStats } from './src/gear';
 import { POWERS } from './src/powers';
@@ -113,10 +114,12 @@ W.run = (scene: any) => {
   return {
     zones, villages,
     lang: { names, monsters: MONSTERS, archetypes: ARCHETYPES, phases: ph, items, gear, kits: KITS, slots: SLOT_LABEL, powers: pw, helmets: HELMETS, npcs: NPCS, attributes: ATTRIBUTES, stories: STORIES, vendors: VENDORS, tips: TIPS, changelog: CHANGELOG, help: HELP_TOUCH, looks: A.APPEARANCE_FIELDS },
+    // quantas vezes a vida (de monstros e mascotes) cresce do nível 100 ao 1000
+    lifeGrowth: Array.from({ length: 901 }, (_, i) => Number(farGrowth(100 + i).damage.toFixed(5))),
     art: { hero: T.HERO_ART, skins: A.SKIN_TONES, tunics: A.TUNIC_COLORS, hairs: A.HAIR_COLORS, eyes: A.EYE_COLORS, pants: A.PANTS_COLORS, boots: A.BOOT_COLORS, capes: A.CAPE_COLORS, themes: THEME_ART },
     dict: { en, es }, server: KNOWN.map((k: any) => ({ src: k.match.source, fields: k.fields, out: k.out })), icons: PATHS,
   };
 };
-W.start = () => new Promise((ok) => new Phaser.Game({ type: Phaser.CANVAS, width: 64, height: 64, scene: { create(this: any) { patch(this.textures); T.generateTextures(this); W.scene = this; ok(1); } } }));
+W.start = () => new Promise((ok) => new Phaser.Game({ type: Phaser.CANVAS, width: 64, height: 64, scene: { create(this: any) { patch(this.textures); T.generateTextures(this); for (const t of THEME_IDS) ensureTheme(this, t); W.scene = this; ok(1); } } }));
 W.keys = () => W.scene.textures.getTextureKeys().filter((k: string) => !k.startsWith('__'));
 W.png = (k: string) => { const s = W.scene.textures.get(k).getSourceImage(); const c = s as HTMLCanvasElement; return c.toDataURL('image/png').split(',')[1]; };

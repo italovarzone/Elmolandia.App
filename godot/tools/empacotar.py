@@ -3,21 +3,9 @@ uso: python3 empacotar.py <pasta com png/, dims.json e data_*.json> <projeto god
 import json, sys, os, glob
 import numpy as np
 from PIL import Image
+from epx import epx
 src, out = sys.argv[1], sys.argv[2]
 dims = json.load(open(f'{src}/dims.json'))
-def epx(a):
-    """Amplia 2x arredondando as diagonais (mesma regra usada pelo herói)."""
-    h, w = a.shape[:2]
-    c = (a[..., 0].astype(np.int64) << 24) | (a[..., 1].astype(np.int64) << 16) | (a[..., 2].astype(np.int64) << 8) | a[..., 3]
-    c[a[..., 3] == 0] = 0
-    p = np.pad(c, 1)
-    P, A, B, C, D = p[1:-1, 1:-1], p[:-2, 1:-1], p[1:-1, 2:], p[1:-1, :-2], p[2:, 1:-1]
-    r = np.zeros((h * 2, w * 2), np.int64)
-    r[::2, ::2] = np.where((C == A) & (C != D) & (A != B), A, P)
-    r[::2, 1::2] = np.where((A == B) & (A != C) & (B != D), B, P)
-    r[1::2, ::2] = np.where((D == C) & (D != B) & (C != A), C, P)
-    r[1::2, 1::2] = np.where((B == D) & (B != A) & (D != C), D, P)
-    return np.stack([(r >> 24) & 255, (r >> 16) & 255, (r >> 8) & 255, r & 255], -1).astype(np.uint8)
 TILE = ('chao_', 'plat_', 'nuvens_', 'longe_', 'meio_', 'perto_', 'nevoa_', 'teto_')
 SOLO = {'hall_parede', 'hall_rodape', 'hall_piso'}
 SKIP = {'ceu', 'nuvens', 'colinas', 'arvores', 'gruta_ceu', 'estalactites', 'rochas', 'grama', 'terra', 'pedra', 'pedra_fundo', 'tabua'}
@@ -54,7 +42,7 @@ json.dump(meta, open(f'{out}/data/atlas.json', 'w'), separators=(',', ':'))
 base = json.load(open(f'{src}/data_pt.json'))
 for l in ('pt', 'en', 'es'):
     json.dump(json.load(open(f'{src}/data_{l}.json'))['lang'] | {'server': json.load(open(f'{src}/data_{l}.json'))['server'], 'villages': {k: [[i, o['text']] for i, o in enumerate(v['ops']) if o['t'] == 'text'] for k, v in json.load(open(f'{src}/data_{l}.json'))['villages'].items()}, 'stalls': json.load(open(f'{src}/data_{l}.json'))['villages']['hall']['stalls']}, open(f'{out}/data/lang_{l}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-json.dump({k: base[k] for k in ('zones', 'villages', 'art')}, open(f'{out}/data/mundo.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({k: base[k] for k in ('zones', 'villages', 'art', 'lifeGrowth')}, open(f'{out}/data/mundo.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(base['dict'], open(f'{out}/data/dic.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 os.makedirs(f'{out}/art/ico', exist_ok=True)
 for n, p in base['icons'].items():
