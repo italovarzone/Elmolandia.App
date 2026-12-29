@@ -75,7 +75,7 @@ func build() -> Control:
 				for g in [["novidades", t("Novidades")], ["ajustes", t("Ajustes")], ["correcoes", t("Correções")]]:
 					if v.has(g[0]):
 						k.append(Ui.label(g[1], 14, Ui.FOCUS))
-						for x in v[g[0]]: k.append(Ui.hint("• " + x, 14, Ui.TEXT))
+						for x in v[g[0]]: k.append(Ui.hint("• " + t(x), 14, Ui.TEXT))
 				l.append(Ui.card(Ui.col(k, 3)))
 			return Ui.col(l, 8)
 	var langs := []

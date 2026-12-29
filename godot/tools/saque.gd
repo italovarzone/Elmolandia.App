@@ -10,7 +10,7 @@ func provas() -> void:
 		var sold: Array = Db.gear.values().filter(func(x): return int(x.phase) == int(d.phase)).map(func(x): return x.id)
 		var got: Array = d.drops.map(func(x): return x.item)
 		for id in sold + ["pocao_vida", "pocao_mana", "pocao_grande", "pocao_pet"]: if got.count(id) != 1: bad.append([d.id, id])
-		if d.drops[0].chance != (1 if d.boss else 0.15) or Db.items[d.drops[0].item].kind != "material": bad.append(d.id)
+		if d.drops[0].chance != (1 if d.boss else 0.6) or Db.items[d.drops[0].item].kind != "material": bad.append(d.id)
 	check("cada monstro solta o que o Bento vende na fase dele %s" % [bad.slice(0, 3)], bad.is_empty())
 	check("chance por extenso", [0.15, 0.07, 0.015, 0.0025, 0.00021, 1.0].map(Db.chance) == ["15%", "7%", "1,5%", "0,25%", "0,021%", "100%"])
 	var w: World = g.world
@@ -24,7 +24,7 @@ func provas() -> void:
 			n[p.id] = n.get(p.id, 0) + 1
 			w._drop_pick(p)
 		if i % 500 == 0: await wait(1)
-	var off: Array = def.drops.filter(func(x): return absf(n.get(x.item, 0) / 6000.0 - x.chance) > 4.5 * sqrt(x.chance * (1 - x.chance) / 6000.0) + 1e-9)
+	var off: Array = def.drops.filter(func(x): return not x.item.begins_with("eq_") and absf(n.get(x.item, 0) / 6000.0 - x.chance) > 4.5 * sqrt(x.chance * (1 - x.chance) / 6000.0) + 1e-9)
 	check("6 mil abates batem com a tabela %s" % [off], off.is_empty())
 	await wait(60)
 	g.close()

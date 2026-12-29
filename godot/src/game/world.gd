@@ -1208,9 +1208,10 @@ func _reward(e: Enemy) -> void:
 		if randf() >= x.chance * (1 + State.pet_stat("loot") / 100): continue
 		var material: bool = Db.items[x.item].kind == "material"
 		var twice := 2 if material and randf() * 100 < State.pet_stat("double") else 1
-		_pickup(e.position + Vector2(0, -20), x.item, qty * twice if material else 1)
-		if not Db.is_rare(x.item): continue
-		State.say(t("Que sorte! {name} soltou {item}!", {"name": d.name, "item": Db.items[x.item].name}), "#ffd34d")
+		var item: String = Db.own_drop(x.item, State.data.current)
+		_pickup(e.position + Vector2(0, -20), item, qty * twice if material else 1)
+		if not Db.is_rare(item): continue
+		State.say(t("Que sorte! {name} soltou {item}!", {"name": d.name, "item": Db.items[item].name}), "#ffd34d")
 		Sfx.play("learn")
 	_pet_kill(e)
 	if d.boss:

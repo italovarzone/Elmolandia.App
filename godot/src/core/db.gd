@@ -193,6 +193,12 @@ func kit_levels(helmet: String, tier: int) -> String:
 	var l := GEAR_SLOTS.map(func(s): return int(gear["eq_%s_%d_%s" % [helmet, tier, s]].level))
 	return str(l.min()) if l.min() == l.max() else t("{a} a {b}", {"a": l.min(), "b": l.max()})
 
+## A peça que cai para este herói: metade das de outra classe vem na versão da classe dele.
+func own_drop(item: String, helmet: String) -> String:
+	if not gear.has(item) or gear[item].helmet == helmet or randf() >= 0.5: return item
+	var own := "eq_%s_%d_%s" % [helmet, int(gear[item].tier), gear[item].slot]
+	return own if gear.has(own) else item
+
 func power_level_cost(level: int) -> int:
 	return 1 + 3 * floori((level - 1) / 5.0)
 
