@@ -436,16 +436,16 @@ func vida(g: Game, w: World, e: Enemy) -> void:
 	Net.left.emit(9998)
 	await touch(g.hud._pet.get_global_rect().get_center())
 	check_("sem pocao nao volta", State.pet_down)
-	State.data.gold = 1500
+	State.data.gold = 6500
 	g._show(ShopPanel.new("bento", 21), "shopOpen")
 	await wait(10)
 	g._modal.tab = "pocoes"
 	g._modal.refresh()
 	await wait(10)
 	await shot("bento")
-	check_("1000 em qualquer fase", Db.shop_price("pocao_pet", 1) == 1000 and Db.shop_price("pocao_pet", 21) == 1000)
+	check_("pocao pet acompanha a fase", Db.shop_price("pocao_pet", 1) == 1000 and Db.shop_price("pocao_pet", 21) == 6000)
 	await want(Db.t("{name} (tem {n})", {"name": "Poção Pet", "n": 0}))
-	check_("comprou por 1000", State.data.gold == 500 and State.count_item("pocao_pet") == 1)
+	check_("comprou por 6000", State.data.gold == 500 and State.count_item("pocao_pet") == 1)
 	g.close()
 	await wait(10)
 	await touch(g.hud._pet.get_global_rect().get_center())

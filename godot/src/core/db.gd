@@ -229,8 +229,10 @@ func defense_mult(points: float) -> float:
 	return 60.0 / (60.0 + points)
 
 func shop_price(id: String, phase: int) -> int:
-	if items[id].get("flat", false): return int(items[id].price)
-	return roundi(float(items[id].get("price", 0)) * (1.0 + maxi(0, phase - 1) * 0.25))
+	# o que cura uma fração da vida sobe mais depressa: continua valendo a pena em qualquer nível
+	var n := maxi(0, phase - 1)
+	var k := 1.0 + 0.35 * n + 0.05 * n * n if items[id].get("healPct") else 1.0 + 0.25 * n
+	return roundi(float(items[id].get("price", 0)) * k)
 
 # ---------- missões ----------
 
