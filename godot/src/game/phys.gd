@@ -54,12 +54,15 @@ var world_w := 0.0
 var now := 0.0
 var _cols := {}
 
-func add(r: Rect2, one_way: bool) -> void:
+## `reach`: a faixa toda por onde uma plataforma móvel passa.
+func add(r: Rect2, one_way: bool, reach := Rect2()) -> Solid:
 	var s := Solid.new(r, one_way)
 	solids.append(s)
-	for c in range(floori(r.position.x / TILE), ceili(r.end.x / TILE)):
+	var span := r.merge(reach) if reach.size.x > 0 else r
+	for c in range(floori(span.position.x / TILE), ceili(span.end.x / TILE)):
 		if not _cols.has(c): _cols[c] = []
 		_cols[c].append(s)
+	return s
 
 func step(b: Body, dt: float) -> void:
 	b.prev_y = b.y
@@ -118,8 +121,9 @@ func step(b: Body, dt: float) -> void:
 				b.y = r.position.y - b.h
 				b.vy = minf(0, b.vy)
 				b.down = true
-	if b.world and b.y < 0:
-		b.y = 0
+	# as torres sobem acima da primeira tela
+	if b.world and b.y < -1000:
+		b.y = -1000
 		b.vy = maxf(b.vy, 0)
 
 ## Topo do chão abaixo de um ponto.

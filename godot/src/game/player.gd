@@ -20,6 +20,7 @@ var _phase := 0.0
 var _step := 0
 var _was_ground := true
 var _fall := 0.0
+var _sprung := false
 var _jump_held := false
 var _coyote := 0.0
 var _jump_buf := -1000.0
@@ -92,7 +93,8 @@ func move(i: Dictionary, delta: float) -> void:
 				Sfx.play("jump")
 				squash(0.8, 1.2)
 				w.fx.dust(position, 4, 0)
-		if not i.jump and b.vy < -200: b.vy *= 0.85
+		if b.vy >= 0: _sprung = false
+		if not i.jump and not _sprung and b.vy < -200: b.vy *= 0.85
 	_jump_held = i.jump
 	if grounded and not _was_ground and _fall > 260:
 		var k := clampf(_fall / 900, 0.15, 0.4)
@@ -134,6 +136,16 @@ func _run(i: Dictionary, delta: float) -> void:
 		run_charge = 0
 		State.say(Db.t("A mana acabou: você parou de correr."), "#8fb8ff")
 		Sfx.play("noMana")
+
+## Pisou no trampolim: sobe sozinho, sem precisar segurar o pulo.
+func spring() -> void:
+	b.vy = -760
+	b.down = false
+	_coyote = 0
+	_sprung = true
+	Sfx.play("jump", {"pitch": 1.5})
+	squash(0.7, 1.35)
+	w.fx.dust(position, 6, 0)
 
 func start_run(dir: int) -> void:
 	if State.mp < 1:

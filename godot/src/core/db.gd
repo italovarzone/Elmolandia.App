@@ -28,6 +28,7 @@ const QUEST_OFFER_MS := 120000.0
 const QUEST_KINDS := ["caca", "dupla", "limpeza", "coleta", "chefe", "ouro", "intacto", "jornada"]
 
 var zones: Dictionary
+var ambience: Dictionary ## por fase: cores do dia e folha de desenhos do cenário
 var villages: Dictionary
 var art: Dictionary
 var atlas: Dictionary
@@ -63,6 +64,7 @@ var _quests := {}
 func _init() -> void:
 	var w: Dictionary = read_json("res://data/mundo.json")
 	zones = w.zones
+	ambience = w.ambience
 	villages = w.villages
 	art = w.art
 	life_growth = w.lifeGrowth

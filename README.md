@@ -27,8 +27,11 @@ Testes (dentro de `godot/`):
 ```bash
 godot --headless -s tools/teste.gd                    # regras iguais às da web
 godot --headless res://tools/zonas.tscn -- 0 1        # joga em todas as zonas
+godot --headless res://tools/escala.tscn -- 0 6        # o mago sobe sozinho até o portal (partes 0 a 5)
 godot res://tools/bichos.tscn -- pasta fase_5_6:chefe # fotografa os monstros em ação
 ```
+
+Mapas e ambientação das fases vêm do jogo web: `node tools/cenario.cjs <pasta do elmos-lendarios>` (precisa do Playwright).
 
 Com janela (precisam de vídeo):
 

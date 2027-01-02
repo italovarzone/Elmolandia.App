@@ -1107,6 +1107,7 @@ func set_zone(z: String) -> void:
 	save()
 
 func set_spot(p: Vector2) -> void:
+	if p.y < 0: return # o servidor não aceita posições acima da primeira tela: fica a última mais baixa
 	data.spot = {"x": roundi(p.x), "y": roundi(p.y)}
 
 func record_kill(id: String) -> bool:

@@ -88,6 +88,9 @@ var _picks: Array[Pick] = []
 var _portals := []
 var _npcs := []
 var _doors := []
+var clock_test := -1.0 ## os testes adiantam o relógio das plataformas móveis
+var _movers := []
+var _springs := []
 var _bg: CanvasLayer
 var _layers := []
 var _sun: Img
@@ -146,6 +149,7 @@ func setup(id: String, o := {}) -> void:
 	else: _background()
 	_platforms()
 	if not zone.get("interior", false): _decorations()
+	_ambience()
 	_build_portals()
 	_village()
 	_signs()
@@ -189,9 +193,9 @@ func _arrival(o: Dictionary) -> Vector2:
 		var land := {}
 		for p in zone.platforms:
 			var inside: bool = px >= p.x * T and px < (p.x + p.w) * T
-			if inside and p.get("oneWay", false) and absf(p.y * T - o.spot.y) < 4: return Vector2(px, p.y * T)
+			if inside and p.get("oneWay", false) and not p.has("move") and absf(p.y * T - o.spot.y) < 4: return Vector2(px, p.y * T)
 			if inside and not p.get("oneWay", false) and land.is_empty(): land = p
-		if land: return Vector2(px, clampf(minf(o.spot.y, land.y * T), T, GROUND))
+		if land: return Vector2(px, clampf(minf(o.spot.y, land.y * T), 0, GROUND))
 	var col: float = o.get("col", 4)
 	return Vector2(col * T + 16, phys.ground_below(col * T + 16, 200))
 
@@ -201,7 +205,7 @@ func _camera(at: Vector2) -> void:
 	cam.limit_left = 0
 	cam.limit_right = int(zone.widthTiles * T)
 	cam.limit_bottom = int(BOTTOM)
-	cam.limit_top = -400
+	cam.limit_top = -800
 	add_child(cam)
 	_cam_y = minf(BOTTOM - VIEW_H / 2, at.y + 90)
 	cam.position = Vector2(at.x, _cam_y)
@@ -242,6 +246,7 @@ func _background() -> void:
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg.add_child(sky)
+	if zone.phase > 0: sky.modulate = Art.rgb(int(Db.ambience[str(int(zone.phase))].sky))
 	if art.has("sun"):
 		var at := Vector2(view.x * art.sun.x, 540 * art.sun.y)
 		var halo := Img.new(Art.glow())
@@ -273,6 +278,7 @@ func _layer(key: String, y: float, factor: float, drift := 0.0, bottom := false,
 	s.region_enabled = true
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	s.scale = Vector2.ONE * 0.6
+	if zone.phase > 0: s.modulate = Art.rgb(int(Db.ambience[str(int(zone.phase))]["sky" if key.begins_with("nuvens") else "land"]))
 	s.modulate.a = a
 	s.set_meta("fog", key.begins_with("nevoa"))
 	_bg.add_child(s)
@@ -292,7 +298,7 @@ func _scenery() -> void:
 	add_child(_amb)
 	var view := get_viewport_rect().size
 	var art: Dictionary = Db.art.themes[zone.theme]
-	if Settings.ambient > 0: _amb.add_child(Ambient.new(art.particles, view))
+	if Settings.ambient > 0: _amb.add_child(Ambient.new(Db.ambience[str(int(zone.phase))].particles if zone.phase > 0 else art.particles, view))
 	if Settings.scenery:
 		var v := TextureRect.new()
 		v.texture = Art.tex("vinheta")
@@ -333,8 +339,21 @@ func _platforms() -> void:
 		var y: float = p.y * T
 		var w_: float = p.w * T
 		if p.get("oneWay", false):
+			if p.has("move"):
+				var d: float = p.move.dx * T
+				var tile := Mover.new(th, w_)
+				tile.position = Vector2(x, y)
+				tile.rail = d
+				add_child(tile)
+				_movers.append({"s": phys.add(Rect2(x, y, w_, 14), true, Rect2(x + minf(d, 0), y, w_ + absf(d), 14)), "x": x, "dx": d, "ms": float(p.move.ms), "tile": tile})
+				continue
 			_tile("plat_" + th, x, y, w_, 16, 20)
-			phys.add(Rect2(x, y, w_, 14), true)
+			var s := phys.add(Rect2(x, y, w_, 14), true)
+			if p.has("spring"):
+				var pad := SpringPad.new(minf(40, w_ / 2 - 4))
+				pad.position = Vector2(x + w_ / 2, y)
+				add_child(pad)
+				_springs.append([s, pad])
 			continue
 		var h := 720.0 - y
 		phys.add(Rect2(x, y, w_, h), false)
@@ -350,6 +369,62 @@ func _platforms() -> void:
 		add_child(s)
 		var depth := Depth.new(phys.world_w)
 		add_child(depth)
+
+## Plataformas móveis levam quem está em cima; o trampolim joga para o alto.
+func _ride() -> void:
+	var on := func(s: Phys.Solid) -> bool:
+		return player.b.down and absf(player.b.y + player.b.h - s.r.position.y) < 3 and player.b.x + player.b.w > s.r.position.x and player.b.x < s.r.end.x
+	var clock := Time.get_unix_time_from_system() * 1000 if clock_test < 0 else clock_test
+	for m in _movers:
+		var s: Phys.Solid = m.s
+		var to: float = m.x + (1 - cos(fmod(clock, m.ms) / m.ms * TAU)) / 2 * m.dx
+		if on.call(s): player.b.x += to - s.r.position.x
+		s.r.position.x = to
+		m.tile.position.x = to
+	for p in _springs:
+		if on.call(p[0]):
+			player.spring()
+			p[1].scale = Vector2(1, 0.45)
+			p[1].create_tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT).tween_property(p[1], "scale", Vector2.ONE, 0.45)
+
+## A ambientação da fase: torres, árvores, ruínas, pedras e mato (feitos por tools/cenario.cjs).
+func _ambience() -> void:
+	if zone.get("interior", false) or zone.phase < 1: return
+	var a: Dictionary = Db.ambience[str(int(zone.phase))]
+	var sheet: Texture2D = load("res://art/cenario/%d.webp" % int(zone.phase))
+	var sway := ShaderMaterial.new()
+	sway.shader = load("res://shaders/balanco.gdshader")
+	sway.set_shader_parameter("forca", 0.016)
+	var wall: int = a.ids.find("torre")
+	for t in zone.get("towers", []):
+		var y: float = t.top
+		while y < t.bottom:
+			_piece(a, sheet, wall, Vector2(t.x, y - a.pad), false, 2, 0.0)
+			y += a.wall
+		_piece(a, sheet, a.ids.find("topo"), Vector2(t.x, t.top + 12), false, 3, 1.0)
+	var shade := WallShade.new()
+	shade.w = self
+	add_child(shade)
+	var depth := [1, 5, 30, 110, 20]
+	var hang: int = a.ids.find("h")
+	var list: PackedFloat64Array = str(zone.get("scenery", "")).split_floats(",")
+	for i in range(0, list.size() - 4, 5):
+		var k := int(list[i])
+		var layer := int(list[i + 4])
+		# gráficos baixos: metade do mato
+		if not Settings.scenery and layer > 1 and layer < 4 and i % 2: continue
+		var up: float = a.pad / (a.frames[k][3] / 2.0)
+		var p := _piece(a, sheet, k, Vector2(list[i + 1], list[i + 2]), list[i + 3] > 0, depth[layer], up if k == hang else 1.0 - up)
+		if layer == 3: p.modulate.a = 0.92
+		if Settings.scenery and a.sway[k] and k != hang: p.material = sway
+
+func _piece(a: Dictionary, sheet: Texture2D, k: int, at: Vector2, flip: bool, z: int, oy: float) -> Piece:
+	var f: Array = a.frames[k]
+	var p := Piece.new(sheet, Rect2(f[0], f[1], f[2], f[3]), flip, oy)
+	p.position = at
+	p.z_index = z
+	add_child(p)
+	return p
 
 func _decorations() -> void:
 	var r := Db.Rng.new("deco-" + zone.id)
@@ -573,6 +648,7 @@ func _physics_process(_d: float) -> void:
 	phys.step(player.b, 1.0 / 60)
 	player.position = Vector2(player.px, player.py)
 	_shadow_tick()
+	_ride()
 	_bodies(delta)
 	_ground_items()
 	_monsters_attack()
@@ -605,6 +681,8 @@ func _camera_tick(delta: float) -> void:
 	var tx := clampf(player.px + _look, half, maxf(half, zone.widthTiles * T - half))
 	var top := BOTTOM - VIEW_H / 2
 	_cam_y = clampf(_cam_y, player.py - 85, player.py + 90)
+	# de pé: assenta aos poucos mostrando mais do que vem por cima
+	if player.b.down: _cam_y = lerpf(_cam_y, player.py - 62, 1 - exp(-delta / 420))
 	_cam_y = minf(top, _cam_y)
 	cam.position = Vector2(lerpf(cam.position.x, tx, 0.14), lerpf(cam.position.y, _cam_y, 0.12))
 
@@ -685,6 +763,7 @@ func _bodies(delta: float) -> void:
 
 func _firm(at: Vector2) -> bool:
 	for p in zone.platforms:
+		if p.has("move") or p.has("spring"): continue
 		if absf(p.y * T - at.y) < 6 and at.x >= p.x * T + 64 and at.x <= (p.x + p.w) * T - 64: return true
 	return false
 
@@ -2067,6 +2146,88 @@ class SignBoard extends Node2D:
 			draw_circle(r.get_center() + k * (s / 2 - Vector2(6, 5)), 1.6, Color("#5a3a1c"))
 
 ## Pontes, estacas, galhos e estalactites que seguram as plataformas.
+class Piece extends Node2D:
+	var tex: Texture2D
+	var src: Rect2
+	var flip: bool
+	var oy: float
+	func _init(t: Texture2D, s: Rect2, f: bool, o: float) -> void:
+		tex = t
+		src = s
+		flip = f
+		oy = o
+		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	func _draw() -> void:
+		var s := src.size / 2
+		if flip: draw_set_transform(Vector2.ZERO, 0, Vector2(-1, 1))
+		draw_texture_rect_region(tex, Rect2(Vector2(-s.x / 2, -s.y * oy), s), src)
+
+## Terra funda escurece nos paredões.
+class WallShade extends Node2D:
+	var w
+	func _init() -> void:
+		z_index = 21
+	func _draw() -> void:
+		var a := Color(0.03, 0.02, 0.06, 0)
+		var z := Color(0.03, 0.02, 0.06, 0.34)
+		for g in w.zone.platforms:
+			if g.get("oneWay", false) or g.y > 13: continue
+			var l: float = g.x * 32
+			var r: float = (g.x + g.w) * 32
+			draw_polygon(PackedVector2Array([Vector2(l, g.y * 32 + 64), Vector2(r, g.y * 32 + 64), Vector2(r, 572), Vector2(l, 572)]), PackedColorArray([a, a, z, z]))
+			draw_rect(Rect2(l, 572, r - l, 168), z)
+
+## Plataforma que vai e volta, com um brilho por baixo para não confundir com as paradas.
+class Mover extends Node2D:
+	var wd: float
+	var rail := 0.0
+	var tex: Texture2D
+	func _init(th: String, w_: float) -> void:
+		wd = w_
+		tex = Art.tex("plat_" + th)
+		z_index = 20
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	func _ready() -> void:
+		# o trilho pontilhado fica parado e mostra até onde ela vai
+		var r := Rail.new()
+		r.dx = rail
+		r.position = position + Vector2(wd / 2, 7)
+		add_sibling.call_deferred(r)
+	func _draw() -> void:
+		Sheet.put(self, Sheet.HALO, Vector2(wd / 2, 18), wd * 0.5, Color(1, 0.95, 0.69, 0.35))
+		draw_colored_polygon(PackedVector2Array([Vector2(6, 14), Vector2(wd - 6, 14), Vector2(wd / 2, 28)]), Color("#2a1c20"))
+		Sheet.put(self, Sheet.DISC, Vector2(wd / 2, 18), 4, Color("#ffe07a"))
+		draw_set_transform(Vector2.ZERO, 0, Vector2(0.5, 0.5))
+		draw_texture_rect(tex, Rect2(0, 0, wd * 2, 32), true)
+
+class Rail extends Node2D:
+	var dx := 0.0
+	func _init() -> void:
+		z_index = 9
+	func _draw() -> void:
+		var k := 0.0
+		while k <= absf(dx):
+			Sheet.put(self, Sheet.DISC, Vector2(k * signf(dx), 0), 2, Color(1, 1, 1, 0.4))
+			k += 16
+
+## Trampolim: cogumelo fofo com a seta para cima, igual em toda parte para ser reconhecido.
+class SpringPad extends Node2D:
+	var r: float
+	func _init(r_: float) -> void:
+		r = r_
+		z_index = 22
+	func _oval(x: float, y: float, wd: float, h: float, c: Color) -> void:
+		draw_set_transform(Vector2(x, y), 0, Vector2(wd / 2, h / 2) / 62.0)
+		Sheet.put(self, Sheet.DISC, Vector2.ZERO, 62, c)
+		draw_set_transform(Vector2.ZERO)
+	func _draw() -> void:
+		_oval(0, 1, r * 2 + 4, 20, Color("#4a1e2a"))
+		_oval(0, 0, r * 2, 16, Color("#e84a6a"))
+		_oval(0, -2.5, r * 1.6, 8, Color("#ff8aa0"))
+		_oval(-r * 0.62, 0, 9, 6, Color.WHITE)
+		_oval(r * 0.62, 0, 9, 6, Color.WHITE)
+		draw_colored_polygon(PackedVector2Array([Vector2(-7, 3), Vector2(7, 3), Vector2(0, -6)]), Color.WHITE)
+
 class Supports extends Node2D:
 	var w
 	func _ground_top(px: float) -> float:
@@ -2120,7 +2281,13 @@ class Supports extends Node2D:
 			var x: float = p.x * 32
 			var y: float = p.y * 32 + 14
 			var wd: float = p.w * 32
-			if not p.get("oneWay", false): continue
+			if not p.get("oneWay", false) or p.has("move"): continue
+			if p.kind == "ledge" or p.has("spring"):
+				# mãos-francesas: a saliência está presa na parede da torre
+				var a: Dictionary = Db.ambience[str(int(w.zone.phase))]
+				for q in [[5, 20, a.edge], [7, 13, a.light]]:
+					for o in [[x + q[0], 1], [x + wd - q[0], -1]]: _tri(Vector2(o[0], y), Vector2(o[0] + o[1] * q[1], y), Vector2(o[0], y + q[1]), Art.rgb(int(q[2])))
+				continue
 			if p.kind == "bridge":
 				var top := y - 36
 				_box(x + 2, top, 6, 24, Color("#5a3a1e"))
