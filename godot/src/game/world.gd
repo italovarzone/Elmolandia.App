@@ -16,6 +16,7 @@ const ARROW_V := 720.0
 const ARROW_G := 650.0
 const ARROW_RANGE := 640.0
 const FIRE_RANGE := 560.0
+const SPARK := 0.8 ## dano da faísca do mago sem mana, em vezes do ataque
 const DARK := {"gruta": Color(0.79, 0.78, 0.88), "vulcao": Color(0.89, 0.83, 0.83), "pantano": Color(0.92, 0.96, 0.92),
 	"noite": Color(0.88, 0.86, 0.93), "sombra": Color(0.84, 0.82, 0.92)}
 
@@ -127,6 +128,7 @@ var _drop_at := 0.0
 var _ground_warn := 0.0
 var _touched := 0.0 ## última vez que a pessoa mexeu nos controles
 var _potion_at := 0.0
+var _dry := false ## mago sem mana: solta faíscas até ela voltar
 var _potion_warn := 0.0
 var _cam_y := 395.0
 var _look := 0.0
@@ -740,11 +742,15 @@ func _bodies(delta: float) -> void:
 	for p in _projs.duplicate():
 		if not p.on: continue
 		if p.b.enable:
+			var was: Rect2 = p.b.rect()
 			phys.step(p.b, dt)
 			p.n.position = p.b.center()
 			if p.kind == "flecha": p.n.rotation = atan2(p.b.vy, p.b.vx)
-			if p.b.hit: _hit_ground(p)
-			else: _proj_hits(p)
+			if p.b.hit:
+				# a queda é rápida: num quadro a flecha está acima do monstro e no outro já cravou no chão
+				if p.kind == "flecha": _proj_hits(p, was.merge(p.b.rect()))
+				if p.on: _hit_ground(p)
+			else: _proj_hits(p, p.b.rect())
 			if p.on and p.b.enable: _trail(p, delta)
 		if p.on and now > p.dies:
 			if p.kind == "fogo": _explode(p)
@@ -875,21 +881,23 @@ func _attack() -> void:
 			_arrow(tip, shot[0], State.attack)
 			_share("arrow", {"x": tip.x, "y": tip.y, "a": shot[0], "arm": shot[1]}))
 	else:
-		if not State.use_mp(6):
-			State.say(t("Sem mana! Use uma poção ou troque de capacete."), "#9fb8ff")
+		# sem mana, faíscas de graça (mais fracas) até ela voltar a um bom tanto: o mago nunca fica sem atacar
+		if _dry and State.mp >= State.max_mp * 0.3: _dry = false
+		var spark := _dry or not State.use_mp(6)
+		if spark and not _dry:
+			_dry = true
+			State.say(t("Sem mana: o cajado solta faíscas até ela voltar. Uma poção resolve na hora."), "#9fb8ff")
 			Sfx.play("noMana")
-			_next_attack = now + 400
-			return
 		_next_attack = now + h.attackCooldown * State.attack_cooldown_mult
 		var to = _aim(FIRE_RANGE)
 		var arm := p.aim_angle(to) if to != null else -95.0
 		p.cast_pose(false, arm)
 		_act(110, func():
 			var tip := p.tip(arm)
-			fx.flash(tip, Color("#ffb03a"), 1)
-			Sfx.play("fire")
+			fx.flash(tip, Color("#ffb03a"), 0.5 if spark else 1.0)
+			Sfx.play("fire", {"pitch": 1.5 if spark else 1.0})
 			var a := (to - tip as Vector2).angle() if to != null else (0.0 if p.facing == 1 else PI)
-			_fireball(tip, a, State.attack * 1.4 * (1 + State.passive("chama_viva", "bonus")))
+			_fireball(tip, a, State.attack * (SPARK if spark else 1.4) * (1 + State.passive("chama_viva", "bonus")), false, 0.6 if spark else 1.0)
 			_share("fire", {"x": tip.x, "y": tip.y, "a": a, "arm": arm}))
 
 ## [ângulo do disparo, ângulo do braço]: compensa a queda da flecha.
@@ -1156,10 +1164,11 @@ func _glowing(p: Proj, c: Color, s: float) -> void:
 		g.material = Art.add_mat
 		p.n.add_child(g)
 
-func _fireball(at: Vector2, a: float, dmg: float, other := false) -> void:
+func _fireball(at: Vector2, a: float, dmg: float, other := false, size := 1.0) -> void:
 	var p := Proj.new()
 	p.kind = "fogo"
 	p.n = Img.new("bola_fogo")
+	p.n.scale *= size
 	p.b = Phys.Body.new(at.x - 10, at.y - 10, 20, 20)
 	p.b.gravity = false
 	p.b.vel(cos(a) * 440, sin(a) * 440)
@@ -1197,10 +1206,10 @@ func _trail(p: Proj, delta: float) -> void:
 	var i := fx.img("brilho" if p.kind != "flecha" else p.n.texture, p.n.position, 105, {"tint": c, "add": true, "rot": p.n.rotation, "scale": Vector2.ONE * (0.55 if p.kind != "flecha" else 1.0)})
 	fx.go(i, 260, {"scale": i.scale * 0.2 if p.kind != "flecha" else i.scale, "modulate:a": 0.0})
 
-func _proj_hits(p: Proj) -> void:
+func _proj_hits(p: Proj, box: Rect2) -> void:
 	for e in enemies:
 		if not p.on: return
-		if not e.alive or not p.b.overlaps(e.b): continue
+		if not e.alive or not box.intersects(e.b.rect()): continue
 		if p.kind == "fogo": _explode(p)
 		elif p.kind == "gelo":
 			if not p.other: _damage(e, p.dmg, p.dir, 120, p.slow)

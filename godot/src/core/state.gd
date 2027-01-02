@@ -405,6 +405,9 @@ func save() -> void:
 	_save_at = _now() + 1500
 
 func _stamp() -> void:
+	# além do teto o servidor recusaria o save inteiro
+	data.gold = mini(data.gold, MAX_POCKET_GOLD)
+	data.bank.gold = mini(data.bank.gold, MAX_POCKET_GOLD)
 	data.vitals = {"hp": ceili(hp), "mp": floori(mp)}
 	data.updatedAt = int(Time.get_unix_time_from_system() * 1000)
 
@@ -637,11 +640,13 @@ func add_attribute(id: String) -> bool:
 const PLAN := {
 	"guerreiro": {"forca": 3, "vida": 3, "defesa": 2, "agilidade": 1, "velocidade": 1},
 	"arqueiro": {"forca": 3, "agilidade": 3, "vida": 2, "defesa": 1, "velocidade": 1},
-	"mago": {"forca": 3, "mana": 2, "recuperacao": 2, "vida": 2, "defesa": 1},
+	"mago": {"forca": 3, "mana": 2, "recuperacao": 2, "vida": 2, "agilidade": 1, "defesa": 1},
 }
 
 ## Pontos a partir dos quais o atributo quase não rende mais: o botão passa a investir nos outros.
 const CAP := {"velocidade": 30, "agilidade": 135, "mana": 250, "recuperacao": 200}
+## Para o mago a Agilidade rende antes: a bola de fogo já explode em área.
+const CAP_MAGE_AGILITY := 40
 
 ## Gasta todos os pontos de atributo conforme a classe. Devolve {atributo: pontos dados}.
 func spread_points() -> Dictionary:
@@ -654,7 +659,7 @@ func spread_points() -> Dictionary:
 		var to := ""
 		var low := INF
 		for id in plan:
-			if attr(id) >= CAP.get(id, INF): continue
+			if attr(id) >= (CAP_MAGE_AGILITY if id == "agilidade" and data.current == "mago" else CAP.get(id, INF)): continue
 			var k: float = (attr(id) + 1.0) / plan[id]
 			if k < low:
 				low = k
