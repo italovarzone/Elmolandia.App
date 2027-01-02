@@ -30,6 +30,7 @@ signal dropped(why: String) ## o servidor encerrou de vez: não adianta tentar d
 
 var my_id := 0
 var online := false
+const TAKEN := "Sua conta entrou em outro aparelho."
 var stopped := "" ## motivo do encerramento definitivo
 var roster := {}
 var roster_zone := ""
@@ -130,7 +131,10 @@ func _process(_d: float) -> void:
 			_offline()
 			if not _want: return
 			match code:
-				4000: _drop(Db.t("Seu personagem entrou em outra aba ou dispositivo."))
+				4000:
+					_want = false
+					stopped = TAKEN
+					Api.taken_over()
 				4426: _drop(Db.t("Saiu uma versão nova do jogo. Atualize o aplicativo para continuar jogando."))
 				_: _again()
 

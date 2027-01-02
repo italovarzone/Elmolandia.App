@@ -49,7 +49,7 @@ func _item(id: String) -> Control:
 
 func build() -> Control:
 	var rows := [Ui.hint(Db.vendors[vendor].quote)]
-	if vendor == "bento" and tab != "vender": rows.append(Ui.hint(t("Os monstros desta fase também soltam o que está à venda aqui. Quanto mais caro, mais raro."), 13, Ui.OK))
+	if vendor == "bento" and tab != "vender": rows.append(Ui.hint(t("O equipamento desta fase só se compra aqui: dos monstros caem materiais, poções e peças de kits antigos."), 13, Ui.OK))
 	if vendor == "acougue":
 		for id in Db.items: if Db.items[id].get("food"): rows.append(_item(id))
 	elif tab == "pocoes":

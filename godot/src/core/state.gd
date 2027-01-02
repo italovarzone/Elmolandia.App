@@ -196,12 +196,15 @@ func load_character(id: String, helmet := "") -> Dictionary:
 	if not r.ok:
 		return r
 	var full: Dictionary = r.data
+	_frozen = false
 	character = {"id": str(full.id), "name": full.name, "helmet": full.helmet, "appearance": clamp_look(full.get("appearance")), "pet": full.get("pet"), "petAway": full.get("petAway") == true}
 	data = normalize(full.get("save"), full.helmet)
 	var from_local := false
 	if FileAccess.file_exists(_local_path(id)):
 		var l = JSON.parse_string(FileAccess.get_file_as_string(_local_path(id)))
-		if l is Dictionary and _int(l.get("updatedAt")) > data.updatedAt:
+		# outro aparelho salvou por último: a cópia daqui é progresso velho, seja qual for o relógio
+		if full.get("ownCopy") == false: DirAccess.remove_absolute(_local_path(id))
+		elif l is Dictionary and _int(l.get("updatedAt")) > data.updatedAt:
 			data = normalize(l, full.helmet)
 			from_local = true
 	# comprada: vale para todos os personagens, e também para uma cópia local de antes da compra
@@ -397,8 +400,16 @@ func _teach(id: String, n: float) -> void:
 		_bonus_frame = -1
 		pet_level.emit(p.level, id, before)
 
+var _frozen := false
+
+## A conta entrou em outro aparelho: nada mais é salvo daqui, nem no celular.
+func freeze() -> void:
+	_frozen = true
+	_save_at = -1.0
+	_dirty = false
+
 func save() -> void:
-	if character.id == "":
+	if character.id == "" or _frozen:
 		return
 	_stamp()
 	_dirty = true
@@ -409,10 +420,11 @@ func _stamp() -> void:
 	data.gold = mini(data.gold, MAX_POCKET_GOLD)
 	data.bank.gold = mini(data.bank.gold, MAX_POCKET_GOLD)
 	data.vitals = {"hp": ceili(hp), "mp": floori(mp)}
-	data.updatedAt = int(Time.get_unix_time_from_system() * 1000)
+	# sempre depois do save anterior: o relógio deste aparelho pode estar atrás do outro
+	data.updatedAt = maxi(int(Time.get_unix_time_from_system() * 1000), data.updatedAt + 1)
 
 func _vitals_changed() -> void:
-	if character.id != "" and _save_at < 0:
+	if character.id != "" and not _frozen and _save_at < 0:
 		_save_at = _now() + 5000
 
 ## Grava já (ao sair, trocar de personagem ou o app ir para segundo plano).
@@ -423,6 +435,7 @@ func flush() -> void:
 		await push_remote()
 
 func push_remote() -> void:
+	if _frozen: return
 	if _pushing:
 		_dirty = true
 		_save_at = _now() + 200
@@ -441,6 +454,7 @@ func push_remote() -> void:
 	snap.world = Db.PHASES # diz ao servidor que este aplicativo conhece as regiões distantes
 	var r := await Api.put_save(id, snap)
 	_pushing = false
+	if _frozen: return
 	if r.ok:
 		DirAccess.remove_absolute(_local_path(id))
 		if not online:

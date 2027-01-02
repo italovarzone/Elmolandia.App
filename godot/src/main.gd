@@ -23,6 +23,7 @@ func _ready() -> void:
 	add_child(_ask)
 	Ui.layer = _ask
 	Api.unauthorized.connect(_expired)
+	Api.replaced.connect(_replaced)
 	if Settings.token != "":
 		Api.token = Settings.token
 		Api.username = Settings.user
@@ -37,9 +38,9 @@ func _put(c: Control, back := Callable()) -> void:
 	_back = back
 	_ui.add_child(c)
 
-func _title() -> void:
+func _title(msg := "") -> void:
 	Sfx.music("campos")
-	var s := TitleScreen.new()
+	var s := TitleScreen.new(msg)
 	s.entered.connect(_select)
 	s.options.connect(_options)
 	_put(s, func(): if await Ui.ask(t("Sair do jogo?"), t("Sair")): get_tree().quit())
@@ -114,6 +115,16 @@ func _expired() -> void:
 	Settings.save()
 	if _game == null: _title()
 	else: _game._block(t("Sua sessão terminou. Entre de novo para continuar."), true)
+
+func _replaced() -> void:
+	Settings.token = ""
+	Settings.save()
+	Net.stop()
+	var why := t("Sua conta entrou em outro aparelho.") + "\n" + t("Só dá para jogar em um aparelho por vez. Seu progresso está salvo: continue por lá ou entre de novo aqui.")
+	if _game == null:
+		_unload()
+		_title(why)
+	else: _game._block(why, true)
 
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_GO_BACK_REQUEST: _go_back()

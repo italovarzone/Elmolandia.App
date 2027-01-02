@@ -371,9 +371,9 @@ func _bestiary() -> Control:
 				var common: Array = m.drops.filter(func(d): return not d.item.begins_with("eq_")).map(func(d): return "%s %s" % [Db.items[d.item].name, Db.chance(d.chance)])
 				info.append(Ui.hint("%s×  %s" % [Db.num(n), t("Solta: {v}", {"v": ", ".join(common)})], 13, Ui.OK))
 				var rare: Array = m.drops.filter(func(d): return d.item.begins_with("eq_")).map(func(d): return d.chance)
-				var lo := Db.chance(rare.min())
-				var hi := Db.chance(rare.max())
-				info.append(Ui.hint(t("Raro: {n} peças do Bento ({a} cada)", {"n": rare.size(), "a": lo}) if lo == hi else t("Raro: {n} peças do Bento ({a} a {b} cada)", {"n": rare.size(), "a": lo, "b": hi}), 13, Ui.GOLD))
+				var lo := Db.chance(rare.min()) if rare else ""
+				var hi := Db.chance(rare.max()) if rare else ""
+				if rare: info.append(Ui.hint(t("Raro: {n} peças de kits antigos ({a} cada)", {"n": rare.size(), "a": lo}) if lo == hi else t("Raro: {n} peças de kits antigos ({a} a {b} cada)", {"n": rare.size(), "a": lo, "b": hi}), 13, Ui.GOLD))
 			var c := Ui.card(Ui.row([Ui.monster(id, 50, n > 0), Ui.col(info, 0)], 8))
 			c.custom_minimum_size.x = 300
 			cards.append(c)

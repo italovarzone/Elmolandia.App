@@ -9,18 +9,22 @@ var _new := false
 var _user := ""
 var _pass := ""
 var _busy := false
+var _msg := "" ## por que voltou para cá
 var _form: Control
 var _status: Label
 
 func t(s: String, v: Dictionary = {}) -> String:
 	return Db.t(s, v)
 
+func _init(msg := "") -> void:
+	_msg = msg
+
 func _ready() -> void:
 	# quem nunca entrou neste aparelho começa criando a conta
 	_new = Settings.user == ""
 	_user = Settings.user
 	add_child(Backdrop.new())
-	_render()
+	_render(_msg)
 
 func _render(err := "") -> void:
 	if is_instance_valid(_form): _form.queue_free()

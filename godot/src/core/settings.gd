@@ -29,21 +29,25 @@ var shake := true
 var token := ""
 var user := ""
 var last_char := ""
+var device := "" ## sorteado uma vez: diz ao servidor qual aparelho salvou por último
 
 func _init() -> void:
 	var c := ConfigFile.new()
 	if c.load(FILE) == OK:
-		for k in ["lang", "quality", "auto_quality", "sharp", "res_step", "show_fps", "fx", "amb", "music", "music_on", "muted", "vibrate", "auto_attack", "auto_potion", "auto_seen", "shake", "token", "user", "last_char"]:
+		for k in ["lang", "quality", "auto_quality", "sharp", "res_step", "show_fps", "fx", "amb", "music", "music_on", "muted", "vibrate", "auto_attack", "auto_potion", "auto_seen", "shake", "token", "user", "last_char", "device"]:
 			set(k, c.get_value("o", k, get(k)))
 	else:
 		var l := OS.get_locale_language()
 		lang = l if l in ["pt", "en", "es"] else "pt"
 	if not quality in LEVELS:
 		quality = "alto"
+	if device == "":
+		device = Crypto.new().generate_random_bytes(16).hex_encode()
+		save()
 
 func save() -> void:
 	var c := ConfigFile.new()
-	for k in ["lang", "quality", "auto_quality", "sharp", "res_step", "show_fps", "fx", "amb", "music", "music_on", "muted", "vibrate", "auto_attack", "auto_potion", "auto_seen", "shake", "token", "user", "last_char"]:
+	for k in ["lang", "quality", "auto_quality", "sharp", "res_step", "show_fps", "fx", "amb", "music", "music_on", "muted", "vibrate", "auto_attack", "auto_potion", "auto_seen", "shake", "token", "user", "last_char", "device"]:
 		c.set_value("o", k, get(k))
 	c.save(FILE)
 	changed.emit()

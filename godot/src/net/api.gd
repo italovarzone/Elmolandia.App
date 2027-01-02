@@ -3,9 +3,10 @@ extends Node
 ## Toda chamada devolve {ok, status, error, data}.
 
 signal unauthorized
+signal replaced ## a conta entrou em outro aparelho
 signal outdated
 
-const VERSION := "0.49.0" ## versão das regras (a mesma do servidor), não a do aplicativo
+const VERSION := "0.50.0" ## versão das regras (a mesma do servidor), não a do aplicativo
 
 var username := ""
 var token := ""
@@ -30,7 +31,8 @@ func request(method: int, path: String, body: Variant = null, timeout := 8.0) ->
 	var h := HTTPRequest.new()
 	h.timeout = timeout
 	add_child(h)
-	var heads := ["X-Client-Version: " + VERSION]
+	var heads := ["X-Client-Version: " + VERSION, "X-Device: " + Settings.device]
+	var sent := token
 	if body != null:
 		heads.append("Content-Type: application/json")
 	if token != "":
@@ -52,9 +54,12 @@ func request(method: int, path: String, body: Variant = null, timeout := 8.0) ->
 		return ok(data)
 	if code == 426:
 		outdated.emit()
-	if code == 401 and token != "" and path != "/auth/login":
-		token = ""
-		unauthorized.emit()
+	# a resposta pode chegar depois de um novo login: só vale para a sessão que fez o pedido
+	if code == 401 and token != "" and token == sent and path != "/auth/login":
+		if data is Dictionary and data.get("code") == "replaced": taken_over()
+		else:
+			token = ""
+			unauthorized.emit()
 	var msg: String = data.error if data is Dictionary and data.has("error") else Db.t("Servidor indisponível.") if code >= 500 else Db.t("Erro {n}.", {"n": code})
 	return fail(code, Db.server_text(msg))
 
@@ -69,6 +74,13 @@ func sign(register: bool, user: String, password: String) -> Dictionary:
 		token = r.data.token
 		username = r.data.username
 	return r
+
+## Outro aparelho assumiu a conta: a sessão daqui acabou.
+func taken_over() -> void:
+	if token == "": return
+	token = ""
+	State.freeze()
+	replaced.emit()
 
 func health() -> Dictionary:
 	var r := await request(GET, "/health", null, 5.0)
